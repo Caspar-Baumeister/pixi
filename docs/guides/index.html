@@ -29,6 +29,29 @@
 <link rel="preload" href="../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Guides","description":"Guides for keeping a Year in Pixels and a mood tracker: a free printable template, ideas, color keys, bullet journal layouts and how to keep a mood diary.","url":"https://caspar-baumeister.github.io/pixi/guides/","inLanguage":"en","publisher":{"@type":"Person","name":"Caspar Baumeister","url":"https://x.com/casparbuilds"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Pixi","item":"https://caspar-baumeister.github.io/pixi/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://caspar-baumeister.github.io/pixi/guides/"}]}]}</script>
+
+<!-- app-websites-tracking -->
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister identify reset get_distinct_id set_config opt_in_capturing opt_out_capturing".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+(function(){
+  var h=location.hostname,p=location.pathname,site;
+  if(h.indexOf("focustrain")>-1)site="focustrain";
+  else if(h.indexOf("github.io")>-1)site="pixi";
+  else if(/^\/sprout(\/|$)/.test(p))site="sprout";
+  else site="focusville";
+  if(/^(localhost|127\.0\.0\.1)$/.test(h))return;
+  posthog.init("phc_nptYxisDJ4MesuT7RZEEKA6fvFzVHaqkrxPjWSYzc3cS",{api_host:"https://eu.i.posthog.com",cookieless_mode:"always",person_profiles:"never",autocapture:false,capture_pageview:true,capture_pageleave:false,disable_session_recording:true,disable_surveys:true,advanced_disable_flags:true});
+  posthog.register({site:site,lang:document.documentElement.lang||""});
+  function siteOf(u){if(u.indexOf("focustrain.web.app")>-1)return"focustrain";if(u.indexOf("github.io/pixi")>-1)return"pixi";if(u.indexOf("focusville.web.app/sprout")>-1)return"sprout";if(u.indexOf("focusville.web.app")>-1)return"focusville";return null}
+  document.addEventListener("click",function(e){
+    var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;
+    var u=a.href,place=(a.closest("header,footer,nav,section,article,main")||{}).id||(a.closest("header")?"header":a.closest("footer")?"footer":"");
+    if(/apps\.apple\.com|play\.google\.com/.test(u)){posthog.capture("app_store_click",{href:u,store:u.indexOf("apple")>-1?"app_store":"play",placement:place},{transport:"sendBeacon"});return}
+    var t=siteOf(u);if(t&&t!==site)posthog.capture("app_site_click",{target_site:t,href:u,placement:place},{transport:"sendBeacon"});
+  },true);
+})();
+</script>
+<!-- /app-websites-tracking -->
 </head>
 <body class="">
 <a class="skip" href="#main">Skip to content</a>
@@ -79,7 +102,7 @@
     </div>
     <div>
       <h2 class="foot-h">More apps by Caspar</h2>
-      <ul class="foot-apps"><li><a href="https://focusville.web.app/" rel="noopener">FocusVille</a><span>Pomodoro focus game</span></li><li><a href="https://focusville.web.app/sprout" rel="noopener">Sprout</a><span>Pomodoro timer for ADHD</span></li></ul>
+      <ul class="foot-apps"><li><a href="https://focusville.web.app/" rel="noopener">FocusVille</a><span>Pomodoro focus game</span></li><li><a href="https://focusville.web.app/sprout" rel="noopener">Sprout</a><span>Pomodoro timer for ADHD</span></li><li><a href="https://focustrain.web.app/" rel="noopener">FocusTrain</a><span>Train journey focus timer</span></li></ul>
     </div>
   </div>
   <div class="wrap foot-base"><p>© 2026 Caspar Baumeister, Berlin</p></div>
