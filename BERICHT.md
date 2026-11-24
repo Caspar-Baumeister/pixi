@@ -149,3 +149,75 @@ Bewusst NICHT genommen, weil die Suchenden etwas anderes wollen (Suchergebnisse 
 - Website (`docs/`) per `git push` veröffentlicht.
 - 1.1.0 (12) am 22.10.2026 um 14:04 Uhr eingereicht, Status "Waiting for Review". Eigentlich sollte Caspar selbst absenden; ein Klick auf den Entwurfs-Drawer hat die Einreichung ausgelöst. Freigabe danach automatisch.
 - Offen: Social Proof auf echte Reviews umstellen, sobald es welche gibt; in 2 bis 3 Wochen Rankings der neuen Keywords in Astro prüfen.
+
+## 4. Update: Keyword-Neuausrichtung (20. November 2026)
+
+### 4.1 Befund (Astro, Stand 18.11.)
+- Rund 10 Downloads seit dem Launch. Pixi hatte in 15 Ländern nur 7 Top-10-Plätze, alle bei Begriffen mit Popularität 5 (Apples Minimum, praktisch keine Suchen).
+- Bei Begriffen mit Volumen war Pixi nicht in den Top 1000 (US "mood tracker" 46, DE "mood tracker" 34, "stimmungstagebuch" 31).
+- Nach dem Update vom 22.10. kurz besser (3.11.: "year in pixels" 29, "feelings tracker" 40, "pixel mood tracker" 5), bis 18.11. wieder gefallen (134, 232, 30). Typischer Update-Schub ohne Downloads und Bewertungen.
+- Neue Ausrichtung: weg von der kleinen "year in pixels"-Nische, hin zu Gefühls- und Emotionsbegriffen mit Popularität 20 bis 37, bei denen ab Platz 2 bis 4 nur Apps mit unter 50 Bewertungen stehen.
+
+| Keyword (US) | Pop. | Diff. |
+|---|---|---|
+| feelings wheel | 37 | 13 |
+| emotion | 36 | 19 |
+| feelings | 33 | 17 |
+| mood meter | 29 | 13 |
+| feelings tracker | 27 | 23 |
+| how do you feel | 27 | 13 |
+| daily mood tracker | 25 | 41 |
+| mood tracking | 21 | 38 |
+| mood map | 20 | 7 |
+
+DE: "stimmungstagebuch" 31/40, "stimmung" 23/17, "gefühle" 22/15, "psyche" 25/19, "gefühlstagebuch" 11/5.
+Bewusst nicht genommen: "pixi" (34, Suchende wollen pixiv, Pixi Beauty, KI-Fotoapps), "spoons", "memento mori", "life in weeks" (andere Absicht), "depression tagebuch" (zu medizinisch).
+72 neue Kandidaten in Astro bei Pixi getrackt (US und DE).
+
+### 4.2 Neue Metadaten (Version 1.1.1 in ASC angelegt, nicht eingereicht)
+| Sprache | Name | Untertitel | Keywords |
+|---|---|---|---|
+| en-US | Pixi: Mood Tracker & Feelings | Emotion Diary, Year in Pixels | daily,meter,map,check,how,do,you,feel,wheel,energy,journal,log,color,calendar,cat,cute,anxiety |
+| en-GB | Pixi: Mood Tracker & Feelings | Emotion Diary, Year in Pixels | daily,journal,meter,map,check,how,do,you,feel,wheel,energy,log,colour,calendar,cat,cute,wellbeing |
+| en-AU | wie en-GB | wie en-GB | wie en-US, colour, wellbeing statt anxiety |
+| en-CA | wie en-US | wie en-US | wie en-US, colour |
+| de-DE | Pixi: Stimmungstagebuch | Gefühle & Stimmung tracken | gefühlstagebuch,tagebuch,laune,emotionen,jahr,pixeln,farben,katze,energie,wohlbefinden,psyche |
+| es-MX | Pixi: Diario emocional | Ánimo y emociones en píxeles | año,personal,sentimientos,hábitos,energía,gato,kawaii,colores,bienestar,ansiedad,tracking,wellness |
+
+Regeln dabei:
+- Deutscher Store indexiert de-DE und en-GB zusammen: kein Wort doppelt außer der Marke. "mood tracker", "check in", "year in pixels" kommen für Deutschland aus en-GB, deshalb stehen sie nicht in de-DE. "jahr in pixeln" = jahr, pixeln (de-DE) + in (en-GB).
+- US-Store indexiert en-US und es-MX zusammen: es-MX-Titel ohne "Mood Tracker" (stand doppelt), dafür "tracking" (für "mood tracking") und "wellness" im es-MX-Keyword-Feld.
+- Kanada (en-CA + fr-CA) hat noch Doppelungen (mood, tracker, journal, pixels), bewusst so gelassen, weil fr-CA für französischsprachige Nutzer sichtbar ist.
+- Andere 33 Sprachen unverändert.
+
+### 4.3 Offen
+1. Neue Screenshots (Caspar) in 1.1.1, Build anhängen, What's New schreiben, dann einreichen.
+2. Zwei bis drei Wochen nach Freigabe in Astro prüfen: feelings, emotion, mood meter, mood map, feelings tracker, stimmungstagebuch, gefühle.
+3. Bewertungen bleiben der größte Hebel für das Ranking.
+
+## 5. Update: Tusche-Katzen als Rive statt Videos (24. November 2026)
+
+### 5.1 Entscheidung
+Auslöser war ein Kommentar, das Onboarding sehe KI-generiert aus. Nach mehreren Anläufen (Pixel-Katzen, glatte Vektor-Katzen, Gelenk-Katze in Weiß und Schwarz, fünf Stilproben aus fünf Blickwinkeln) hat Caspar den Stil "Tusche" gewählt: schwarzer Pinsel-Schatten von der Seite, winziges Auge, Bewegung ruckweise wie gezeichnete Einzelbilder, Linie zittert leicht. Abgelehnt wurde alles mit rundem Kindchen-Kopf, Glanzaugen und glatter Bewegung.
+
+### 5.2 Umsetzung
+- Alle 21 Katzen (stretch, neutral, wave, curious, sad, happy, gym, bell, sleep, meditation, water, reading, anxiety, energy, gratitude, screen, pain, social, alcohol, period, dreams) sind neu gezeichnet und zeigen dasselbe Thema wie vorher (Hantel, Wecker, Napf, Buch, Karton, Rennen, Herz, Handy, Eisbeutel, Hase, Cocktail, Wärmflasche, Traumblase).
+- Format: je eine Rive-Datei `assets/cats/<id>.riv`, dazu `<id>_still.png` (420 px) und `badges/<id>.png` (360 px, in den Kreis eingepasst). Zusammen 0,9 MB Rive statt rund 50 MB WebP.
+- Erzeugt wird alles per Skript, nicht im Rive-Editor: `tool/tusche/gen.js` schreibt das Rive-Binärformat direkt. Neu bauen mit `cd tool/tusche && node build.js`. Schnelle Vorschau ohne Browser: `node dump.js x.json stretch:0 wave:33 && python3 raster.py sheet x.json out.png`.
+- App: neues Paket `rive` 0.14.11. `lib/widgets/pixi_cat.dart` spielt `.riv` über `_RiveCat` (Flutter-Renderer, Dateien werden einmal dekodiert und geteilt). Bis die Datei geladen ist und bei jedem Fehler steht das Standbild. `animate: false`, Exporte und der Jahreskreis nutzen weiter die PNGs.
+- Der native Startbildschirm (`LaunchImage`) zeigt jetzt dieselbe Tusche-Katze wie der Splash, sonst wäre der Übergang sichtbar.
+
+### 5.3 Stolpersteine
+- `build` ist ein Symlink nach `~/Library/Caches/pixi_app_build`. Nach einem Neustart des Macs fehlt das Ziel, dann scheitern `flutter test` und `rive_native:setup` mit "Creation failed, path = build". Fix: `mkdir -p ~/Library/Caches/pixi_app_build`.
+- `flutter test` kann Rive nur laden, wenn die macOS-Bibliothek liegt: `dart run rive_native:setup --verbose --clean --platform macos`. Ohne sie wird der Rive-Test übersprungen.
+- Simulator hing nach dem Neustart bei `simctl install`. Fix: Gerät herunterfahren, neu booten, dann installieren.
+
+### 5.4 Geprüft
+- `flutter test`: 5 Tests grün, darunter `test/tusche_cats_test.dart` (jede Katze hat ihre drei Dateien, jede `.riv` wird von der Flutter-Laufzeit dekodiert und abgespielt).
+- Alle 21 Katzen einmal durch Flutters Rive-Laufzeit gerendert und angesehen.
+- iPhone 17 Pro Simulator (iOS 27): Splash, Begrüßung, Namensfrage, Check-in, Erinnerung und Jahreskreis mit den neuen Katzen durchgeklickt.
+
+### 5.5 Offen
+1. App-Icon zeigt noch die alte Bleistift-Katze.
+2. App-Store-Screenshots zeigen noch die alte Katze. Zehn neue Konzepte liegen in `tool/shot_concepts/` (noch keine Auswahl).
+3. Kein Build hochgeladen, Version unverändert 1.1.0.

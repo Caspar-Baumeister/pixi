@@ -24,6 +24,7 @@ dependencies:
   in_app_review: ^2.0.10
   package_info_plus: ^9.0.1
   device_info_plus: ^12.4.0
+  rive: ^0.14.11
 
 dev_dependencies:
   flutter_test:
@@ -49,48 +50,48 @@ flutter:
   assets:
     - assets/cats/idle/
     - assets/cats/badges/
-    - assets/cats/stretch.webp
-    - assets/cats/neutral.webp
+    - assets/cats/stretch.riv
+    - assets/cats/neutral.riv
     - assets/cats/neutral_still.png
     - assets/cats/stretch_still.png
-    - assets/cats/wave.webp
+    - assets/cats/wave.riv
     - assets/cats/wave_still.png
-    - assets/cats/curious.webp
+    - assets/cats/curious.riv
     - assets/cats/curious_still.png
-    - assets/cats/sad.webp
+    - assets/cats/sad.riv
     - assets/cats/sad_still.png
-    - assets/cats/happy.webp
+    - assets/cats/happy.riv
     - assets/cats/happy_still.png
-    - assets/cats/gym.webp
+    - assets/cats/gym.riv
     - assets/cats/gym_still.png
-    - assets/cats/bell.webp
+    - assets/cats/bell.riv
     - assets/cats/bell_still.png
-    - assets/cats/sleep.webp
+    - assets/cats/sleep.riv
     - assets/cats/sleep_still.png
     - assets/cats/dreams_still.png
-    - assets/cats/dreams.webp
+    - assets/cats/dreams.riv
     - assets/cats/period_still.png
-    - assets/cats/period.webp
+    - assets/cats/period.riv
     - assets/cats/alcohol_still.png
-    - assets/cats/alcohol.webp
+    - assets/cats/alcohol.riv
     - assets/cats/social_still.png
-    - assets/cats/social.webp
+    - assets/cats/social.riv
     - assets/cats/pain_still.png
-    - assets/cats/pain.webp
+    - assets/cats/pain.riv
     - assets/cats/screen_still.png
-    - assets/cats/screen.webp
+    - assets/cats/screen.riv
     - assets/cats/gratitude_still.png
-    - assets/cats/gratitude.webp
+    - assets/cats/gratitude.riv
     - assets/cats/energy_still.png
-    - assets/cats/energy.webp
+    - assets/cats/energy.riv
     - assets/cats/anxiety_still.png
-    - assets/cats/anxiety.webp
+    - assets/cats/anxiety.riv
     - assets/cats/reading_still.png
-    - assets/cats/reading.webp
+    - assets/cats/reading.riv
     - assets/cats/water_still.png
-    - assets/cats/water.webp
+    - assets/cats/water.riv
     - assets/cats/meditation_still.png
-    - assets/cats/meditation.webp
+    - assets/cats/meditation.riv
     - assets/icon/
 
   fonts:
