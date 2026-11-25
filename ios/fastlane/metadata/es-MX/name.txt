@@ -1,1 +1,1 @@
-Pixi: Mood Tracker en pixeles
+Pixi: Diario emocional

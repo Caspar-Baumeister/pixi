@@ -1,1 +1,1 @@
-journal,emotion,energy,daily,wellbeing,habit,sleep,simple,cat,cute,self,care,anxiety,stress,color
+daily,journal,meter,map,check,how,do,you,feel,wheel,energy,log,colour,calendar,cat,cute,wellbeing

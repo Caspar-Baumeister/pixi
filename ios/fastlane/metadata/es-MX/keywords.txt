@@ -1,1 +1,1 @@
-año,emociones,sentimientos,ánimo,hábitos,energía,gato,kawaii,colores,bienestar,autocuidado,ansiedad
+año,personal,sentimientos,hábitos,energía,gato,kawaii,colores,bienestar,ansiedad,tracking,wellness

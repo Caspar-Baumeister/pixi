@@ -221,3 +221,28 @@ Auslöser war ein Kommentar, das Onboarding sehe KI-generiert aus. Nach mehreren
 1. App-Icon zeigt noch die alte Bleistift-Katze.
 2. App-Store-Screenshots zeigen noch die alte Katze. Zehn neue Konzepte liegen in `tool/shot_concepts/` (noch keine Auswahl).
 3. Kein Build hochgeladen, Version unverändert 1.1.0.
+
+## 6. Update: Neues Icon, neue Screenshots, 1.1.1 hochgeladen (25. November 2026)
+
+### 6.1 Entscheidungen
+- Caspar hat aus zehn Screenshot-Konzepten (`tool/shot_concepts/`) drei gewählt: 02 "Ein Handy, zwei Bilder" (gelb, lila Pixel), 04 "Tusche und Farbkleckse" (Aquarell), 08 "Mondjahr" (Nachthimmel, Neon). Zu jedem gibt es ein Icon, gewählt ist jeweils das erste: 02a, 04a, 08a.
+- Standardseite im Store ist Konzept 02 mit Icon 02a. 04 und 08 sollen als Testvarianten (Product Page Optimization) dagegen laufen.
+
+### 6.2 Umsetzung
+- Icon: `AppIcon` ist jetzt 02a (Quelle `assets/icon/icon.png`). `AppIcon-Ink` (04a) und `AppIcon-Moon` (08a) liegen als Alternativ-Icons im Asset-Katalog, `ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES` in allen drei Runner-Konfigurationen. Geprüft: `Assets.car` enthält alle drei, `Info.plist` listet beide unter `CFBundleAlternateIcons`.
+- Screenshots: je Konzept sechs Bilder in en-US und de-DE (1290 x 2796) mit echten Aufnahmen aus dem Screenshot-Modus (`--dart-define=SCREENSHOT=true`, iPhone 17 Pro, Statusleiste 9:41). Reihenfolge: Jahr in Pixeln, ein Fingertipp am Tag, Jahresrad, was zusammengehört, Vorlagen, alle Maps. Neu rendern: `cd tool/shot_concepts && python3 final.py`. Rohaufnahmen liegen in `_shots/raw_tusche/` (nicht im Repo), die fertigen Sets in `tool/shot_concepts/final/` (nicht im Repo, 70 MB).
+- Das Set von Konzept 02 liegt in `ios/fastlane/screenshots/` und ist per `fastlane metadata` hochgeladen.
+- "Was ist neu" für 1.1.1 in allen 39 Sprachen geschrieben (`release_notes.txt`).
+- Build 1.1.1 (13) per `fastlane beta` hochgeladen und an Version 1.1.1 gehängt. Die IPA hat 37 MB.
+
+### 6.3 Stolpersteine
+- `fastlane beta` endet mit "Error uploading ipa file ... CDUploaderStateInfoResumeFilePath. The file doesn't exist", obwohl altool direkt davor "UPLOAD SUCCEEDED with no errors" meldet. Der Build war nach wenigen Minuten in ASC und VALID. Bei dieser Meldung also erst in ASC nachsehen, nicht neu bauen.
+- Alternativ-Icons für einen Store-Test bietet Apple nur aus dem Build an, der gerade live ist. Der Test mit 04 und 08 kann deshalb erst nach der Freigabe von 1.1.1 angelegt werden.
+
+### 6.4 Stand in App Store Connect (zurückgelesen)
+Version 1.1.1: PREPARE_FOR_SUBMISSION, Build 13 angehängt, Freigabe automatisch nach Prüfung, en-US und de-DE mit je sechs Screenshots, "Was ist neu" gesetzt. Nichts eingereicht.
+
+### 6.5 Offen
+1. Caspar reicht 1.1.1 ein.
+2. Nach der Freigabe: Store-Test anlegen, Variante A = Set 04 mit Icon `AppIcon-Ink`, Variante B = Set 08 mit Icon `AppIcon-Moon`.
+3. Android-Icons sind noch die alten (App ist nur auf iOS veröffentlicht).
