@@ -246,3 +246,8 @@ Version 1.1.1: PREPARE_FOR_SUBMISSION, Build 13 angehängt, Freigabe automatisch
 1. Caspar reicht 1.1.1 ein.
 2. Nach der Freigabe: Store-Test anlegen, Variante A = Set 04 mit Icon `AppIcon-Ink`, Variante B = Set 08 mit Icon `AppIcon-Moon`.
 3. Android-Icons sind noch die alten (App ist nur auf iOS veröffentlicht).
+
+## 7. Stand nach Freigabe 1.1.1 (26. November 2026)
+- 1.1.1 seit 25.11.2026, 23:09 Uhr live. Neue Namen, Untertitel und Keywords (Update 4) sind in der Live-Version bestätigt.
+- Store-Test (Product Page Optimization) bewusst noch nicht angelegt: bei rund 10 Downloads im Monat bekäme jede Variante zu wenig Besucher für ein Ergebnis. Entscheidung Caspar: vorerst nur das gelbe Set 02, in ein paar Wochen manuell wechseln (Set 04 Aquarell oder 08 Mondjahr, fertige Sets in `tool/shot_concepts/final/`).
+- Mitte Dezember in Astro prüfen, ob die neuen Keywords greifen (feelings, emotion, mood meter, mood map, feelings tracker, stimmungstagebuch, gefühle). Erst danach die Screenshots wechseln, damit sich die Effekte nicht vermischen.
