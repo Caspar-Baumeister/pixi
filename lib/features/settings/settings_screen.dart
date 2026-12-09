@@ -244,17 +244,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   _Row('bell', s.t('reminders'), value: reminders == 0 ? s.t('off') : s.t('n_active', {'n': '$reminders'}), onTap: () => _push(const RemindersPage())),
                   _Row('list', s.t('reorder'), onTap: () => _push(const ReorderPage())),
                   _Row('grid', s.t('categories'), value: data.categories.isEmpty ? '' : '${data.categories.length}', onTap: () => _push(const CategoriesPage())),
-                  _Row('lock', s.t('archive_title'), value: data.archived.isEmpty ? '' : s.n('habits', data.archived.length), onTap: () => _push(const ArchivePage())),
+                  _Row('archive', s.t('archive_title'), value: data.archived.isEmpty ? '' : s.n('habits', data.archived.length), onTap: () => _push(const ArchivePage())),
                 ]),
                 _Group([
                   _Row('share', s.t('export_data'), key: _exportKey, onTap: _export),
-                  _Row('down', s.t('import_data'), onTap: _import),
+                  _Row('import', s.t('import_data'), onTap: _import),
                 ]),
                 _Group([
                   _Row('pen', s.t('send_feedback'), onTap: () => SupportService.sendFeedback()),
                   _Row('star', s.t('rate_pixi'), onTap: ReviewService.openStore),
                   _Row('repeat', s.t('restore'), onTap: _restore),
-                  _Row('lock', s.t('privacy'), onTap: () => launchUrl(Uri.parse(Links.privacy), mode: LaunchMode.externalApplication)),
+                  _Row('shield', s.t('privacy'), onTap: () => launchUrl(Uri.parse(Links.privacy), mode: LaunchMode.externalApplication)),
                   _Row('book', s.t('terms'), onTap: () => launchUrl(Uri.parse(Links.terms), mode: LaunchMode.externalApplication)),
                 ]),
                 if (kDebugMode)

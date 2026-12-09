@@ -16,5 +16,7 @@ import UserNotifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // Home screen widgets: snapshot out, check marks from the widgets in.
+    WidgetBridge.shared.register(messenger: engineBridge.applicationRegistrar.messenger())
   }
 }

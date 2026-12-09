@@ -51,7 +51,11 @@ class AppNotifier extends Notifier<AppData> {
   /// Takes over what was ticked on a home screen widget.
   Future<void> collectWidgetToggles() async {
     final list = await WidgetBridge.instance.takePending();
-    if (list.isEmpty) return;
+    if (list.isEmpty) {
+      // also on a quiet start, so the widgets get the day's state (cheap, skips equal data)
+      WidgetBridge.instance.push(state);
+      return;
+    }
     var next = state;
     for (final t in list) {
       if (next.habits.any((h) => h.id == t.habitId)) next = _withDone(next, t.habitId, t.day, t.done);

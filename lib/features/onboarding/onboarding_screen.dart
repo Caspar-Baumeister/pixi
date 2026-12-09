@@ -1,85 +1,78 @@
+import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:in_app_review/in_app_review.dart';
 
 import '../../core/dates.dart';
-import '../../core/dev_flow.dart';
-import '../../core/stats.dart';
 import '../../core/demo_data.dart';
+import '../../core/dev_flow.dart';
+import '../../core/icons.dart';
+import '../../core/stats.dart';
 import '../../core/strings.dart';
 import '../../core/theme.dart';
 import '../../data/providers.dart';
-import '../../models/pix_map.dart';
-import '../../models/templates.dart';
+import '../../models/habit.dart';
+import '../../models/habit_templates.dart';
 import '../../services/analytics.dart';
 import '../../services/notification_service.dart';
-import '../../widgets/circle_year.dart';
-import '../../widgets/hero_ring.dart';
-import '../../widgets/links.dart';
-import '../../widgets/patterns.dart';
-import '../../widgets/pixel_grid.dart';
-import '../../widgets/pixi_cat.dart';
 import '../../widgets/ui.dart';
+import '../../widgets/year_mosaic.dart';
+import '../home/home_screen.dart' show HabitCard;
 
-enum _Step { hi, name, pick, how, time, circle, stats, corr, go }
+/// The steps, in order. The enum names are the `name` of
+/// `onboarding_step_viewed`, so renaming one changes the funnel.
+enum _Step { welcome, goals, pace, pick, tick, preview, reminder, review }
 
-/// Long, personal onboarding (structure modelled on Amy): progress bar,
-/// sketched cat, one question per screen, full-width CTA.
+/// First run: a promise, two light questions, pick up to four habits, tick
+/// the first one, see where it leads, allow a reminder, done. Nothing is
+/// written before the end: the habits, today's check mark and
+/// `onboardingDone` are stored together in [_OnboardingState._finish]. The
+/// app shell shows the paywall once afterwards, then the home screen.
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({super.key, this.startStep});
-
-  /// Screenshot mode only: jump straight to a step ('pick', 'how', 'circle' ...).
-  final String? startStep;
+  const OnboardingScreen({super.key});
 
   @override
-  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
+  ConsumerState<OnboardingScreen> createState() => _OnboardingState();
 }
 
-class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  _Step _step = _Step.hi;
+class _OnboardingState extends ConsumerState<OnboardingScreen> {
+  _Step _step = _Step.welcome;
   bool _forward = true;
 
-  final _name = TextEditingController();
-  static const _carouselIds = ['mood', 'dreams', 'training', 'sleep', 'energy'];
+  final Set<String> _goals = {};
+  String? _pace;
 
-  /// Colour sets the start ring glides through: purple, night, green …
-  static final _ringSets = [
-    for (final id in ['mood', 'sleep', 'training', 'energy', 'cry', 'social', 'meditation', 'dreams', 'gratitude', 'period'])
-      templateById(id),
-  ];
-  static const _extraIds = ['mood', 'dreams', 'training', 'sleep', 'cry'];
+  /// Template keys, at most [kFreeHabitLimit].
+  final Set<String> _picked = {};
+  bool _pickTouched = false;
 
-  String _pickedTemplate = 'mood';
-  PixMap? _map; // the real first map, created at "pick"
-  int? _howLevel;
-  TimeOfDay _time = const TimeOfDay(hour: 8, minute: 30);
-  final Set<String> _extraAdded = {};
-  bool _busy = false;
-  bool? _reminderOn;
+  /// What fits the answers, shown first in the list.
+  List<String> _suggested = const [];
+
+  /// Today's check mark of the first habit, and whether it was ever set.
+  bool _ticked = false, _tickedOnce = false;
+  String? _tickKey;
+
+  int _hour = 20, _minute = 0;
+  bool _timeTouched = false;
+  bool _reminderOn = false;
+  bool _busy = false, _finished = false;
 
   @override
   void initState() {
     super.initState();
     _trackStep();
-    final start = widget.startStep;
-    if (start != null) {
-      _step = _Step.values.firstWhere((e) => e.name == start, orElse: () => _Step.hi);
-      if (_Step.values.indexOf(_step) > _Step.values.indexOf(_Step.pick)) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _createFirstMap());
-      }
-    }
   }
 
-  int get _index => _Step.values.indexOf(_step);
-  int get _total => _Step.values.length;
+  int get _index => _step.index;
 
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
+  void _trackStep() => Analytics.instance.track('onboarding_step_viewed', {'step': _index + 1, 'name': _step.name});
+
+  void _answer(String question, String answer) => Analytics.instance.track('onboarding_answer', {'question': question, 'answer': answer});
 
   void _go(_Step s, {bool forward = true}) {
     HapticFeedback.selectionClick();
@@ -90,760 +83,1221 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _trackStep();
   }
 
-  void _trackStep() => Analytics.instance.track('onboarding_step_viewed', {'step': _index + 1, 'name': _step.name});
-
-  void _answer(String question, String answer) =>
-      Analytics.instance.track('onboarding_answer', {'question': question, 'answer': answer});
-
-  void _next() {
-    switch (_step) {
-      case _Step.hi:
-        _go(_Step.name);
-        break;
-      case _Step.name:
-        _answer('name', _name.text.trim().isEmpty ? 'skipped' : 'given');
-        _go(_Step.pick);
-        break;
-      case _Step.pick:
-        _answer('first_map', _pickedTemplate);
-        _createFirstMap();
-        _go(_Step.how);
-        break;
-      case _Step.how:
-        Analytics.instance.track('onboarding_first_pixel', {'level': _howLevel ?? -1});
-        _go(_Step.time);
-        break;
-      case _Step.time:
-        _go(_Step.circle);
-        break;
-      case _Step.circle:
-        _go(_Step.stats);
-        break;
-      case _Step.stats:
-        _go(_Step.corr);
-        break;
-      case _Step.corr:
-        _answer('extra_maps', _extraAdded.isEmpty ? 'none' : (_extraAdded.toList()..sort()).join(','));
-        _go(_Step.go);
-        break;
-      case _Step.go:
-        break;
-    }
-  }
-
   void _back() {
-    if (_index == 0) return;
+    if (_index == 0 || _busy) return;
     _go(_Step.values[_index - 1], forward: false);
   }
 
-  void _createFirstMap() {
-    final notifier = ref.read(appProvider.notifier);
-    if (_map != null && _map!.templateId == _pickedTemplate) return;
-    if (_map != null) notifier.deleteMap(_map!.id);
-    final map = templateById(_pickedTemplate).toMap(notifier.newId());
-    notifier.addMap(map);
-    setState(() {
-      _map = map;
-      _howLevel = null;
+  /// The chosen templates in the order of the list (morning to evening).
+  List<HabitTemplate> get _chosen => [for (final t in kHabitTemplates) if (_picked.contains(t.key)) t];
+
+  void _next() {
+    switch (_step) {
+      case _Step.welcome:
+        _go(_Step.goals);
+      case _Step.goals:
+        _answer('goals', _goals.isEmpty ? 'none' : (_goals.toList()..sort()).join(','));
+        _go(_Step.pace);
+      case _Step.pace:
+        final pace = _pace;
+        if (pace == null) return;
+        _answer('pace', pace);
+        final count = switch (pace) { 'one' => 1, 'four' => 4, _ => _goals.length >= 3 ? 3 : 2 };
+        _suggested = suggestTemplates(_goals, 4);
+        if (!_pickTouched) {
+          _picked
+            ..clear()
+            ..addAll(_suggested.take(count));
+        }
+        _go(_Step.pick);
+      case _Step.pick:
+        final chosen = _chosen;
+        if (chosen.isEmpty) return;
+        _answer('habits', chosen.map((t) => t.key).join(','));
+        if (_tickKey != chosen.first.key) {
+          _tickKey = chosen.first.key;
+          _ticked = _tickedOnce = false;
+        }
+        if (!_timeTouched) {
+          final (h, m) = switch (chosen.first.group) { 'morning' => (7, 30), 'body' => (18, 0), 'evening' => (21, 0), _ => (20, 0) };
+          _hour = h;
+          _minute = m;
+        }
+        _go(_Step.tick);
+      case _Step.tick:
+        if (!_tickedOnce) return;
+        _go(_Step.preview);
+      case _Step.preview:
+        _go(_Step.reminder);
+      case _Step.reminder:
+        _askReminder();
+      case _Step.review:
+        _rate();
+    }
+  }
+
+  void _toggleGoal(String key) {
+    HapticFeedback.selectionClick();
+    setState(() => _goals.contains(key) ? _goals.remove(key) : _goals.add(key));
+  }
+
+  void _choosePace(String key) {
+    HapticFeedback.selectionClick();
+    setState(() => _pace = key);
+    // a single choice needs no second tap
+    Future<void>.delayed(const Duration(milliseconds: 260), () {
+      if (mounted && _step == _Step.pace && _pace == key) _next();
     });
   }
 
-  Future<void> _finish({required bool withReminder}) async {
-    setState(() => _busy = true);
-    final notifier = ref.read(appProvider.notifier);
-    var enabled = false;
-    if (withReminder) {
-      enabled = _reminderOn ?? await NotificationService.instance.requestPermission();
+  void _togglePick(String key) {
+    if (!_picked.contains(key) && _picked.length >= kFreeHabitLimit) {
+      HapticFeedback.heavyImpact();
+      showPixiSnack(context, S.of(context).t('ob_pick_limit'));
+      return;
     }
-    notifier.updateSettings((s) => s.copyWith(
-          name: _name.text.trim(),
-          reminderHour: _time.hour,
-          reminderMinute: _time.minute,
-          remindersEnabled: enabled,
-          onboardingDone: true,
-        ));
-    // Yesterday was just logged here, so today's check-in counts as done.
-    if (_howLevel != null) notifier.markCheckinDoneQuietly();
-    if (enabled && mounted) {
-      final s = S.of(context);
-      await NotificationService.instance.scheduleDaily(
-        hour: _time.hour,
-        minute: _time.minute,
-        title: s.withName('notif_title', _name.text),
-        body: s.t('notif_body'),
-      );
-    }
-    await notifier.flush();
-    Analytics.instance.track('onboarding_completed', {'reminder': enabled});
-    if (kDevFlow) DevFlow.onboardingDone.value = true;
-    if (mounted) setState(() => _busy = false);
+    HapticFeedback.selectionClick();
+    setState(() {
+      _pickTouched = true;
+      _picked.contains(key) ? _picked.remove(key) : _picked.add(key);
+    });
+  }
+
+  void _toggleTick() {
+    setState(() {
+      _ticked = !_ticked;
+      if (_ticked && !_tickedOnce) {
+        _tickedOnce = true;
+        Analytics.instance.track('onboarding_first_tick', {'habit': _tickKey ?? ''});
+      }
+    });
   }
 
   Future<void> _askReminder() async {
+    if (_busy) return;
     setState(() => _busy = true);
-    final ok = await NotificationService.instance.requestPermission();
+    var ok = false;
+    try {
+      ok = await NotificationService.instance.requestPermission();
+    } catch (e) {
+      debugPrint('Notification permission failed: $e');
+    }
     Analytics.instance.track('onboarding_notifications', {'choice': ok ? 'allowed' : 'denied'});
     if (!mounted) return;
     setState(() {
       _busy = false;
       _reminderOn = ok;
     });
-    _next();
+    _go(_Step.review);
+  }
+
+  void _skipReminder() {
+    if (_busy) return;
+    _reminderOn = false;
+    Analytics.instance.track('onboarding_notifications', {'choice': 'later'});
+    _go(_Step.review);
+  }
+
+  /// Apple's own rating sheet (it decides whether it shows). Never blocks:
+  /// the flow goes on either way.
+  Future<void> _rate() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    Analytics.instance.track('onboarding_review_prompted');
+    try {
+      final review = InAppReview.instance;
+      if (await review.isAvailable()) await review.requestReview();
+    } catch (e) {
+      debugPrint('In-app review failed: $e');
+    }
+    _finish();
+  }
+
+  /// Stores everything in one go and hands over to the app shell.
+  void _finish() {
+    if (_finished) return;
+    _finished = true;
+    final s = S.of(context);
+    final notifier = ref.read(appProvider.notifier), today = ref.read(todayProvider);
+    final existing = ref.read(appProvider).active;
+    final chosen = _chosen;
+    String? firstId;
+    for (var i = 0; i < chosen.length; i++) {
+      var h = habitFromTemplate(chosen[i], id: '${notifier.newId()}$i', s: s, today: today);
+      if (_reminderOn) h = h.copyWith(reminder: true, remHour: _hour, remMinute: _minute);
+      // The dev flow runs the onboarding on top of existing data: no doubles.
+      final twin = existing.where((e) => e.name == h.name && e.icon == h.icon).firstOrNull;
+      if (twin == null && notifier.canAddHabit) notifier.addHabit(h);
+      if (i == 0) firstId = twin?.id ?? h.id;
+    }
+    if (_ticked && firstId != null && ref.read(appProvider).habits.any((h) => h.id == firstId)) {
+      notifier.toggle(firstId, today, true);
+    }
+    Analytics.instance.track('onboarding_completed', {'reminder': _reminderOn, 'habits': chosen.length, 'ticked': _ticked});
+    DevFlow.onboardingDone.value = true;
+    notifier.updateSettings((x) => x.copyWith(onboardingDone: true));
+    unawaited(notifier.flush().catchError((Object e) => debugPrint('Saving after onboarding failed: $e')));
   }
 
   // ---------------------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context);
-    final accent = _map?.baseColor ?? templateById(_pickedTemplate).baseColor;
+    final s = S.of(context), accent = ref.watch(accentProvider), today = ref.watch(todayProvider);
+    final chosen = _chosen;
+    // "ob-" ids only live inside this screen; the real ones are made at the end.
+    final habits = [for (final t in chosen) habitFromTemplate(t, id: 'ob-${t.key}', s: s, today: today)];
 
-    return Scaffold(
-      backgroundColor: PixiColors.paper,
-      body: Stack(
-        children: [
-          PageGlow(color: accent),
-          // The big turning pixel ring of the first screen, with Pixi inside.
-          Positioned.fill(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 450),
-              child: _step == _Step.hi
-                  ? HeroRing(
-                      key: const ValueKey('ring'),
-                      templates: _ringSets,
-                      child: _heroContent(s),
-                    )
-                  : const SizedBox.shrink(key: ValueKey('none')),
-            ),
-          ),
-          SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 24, 0),
-                  child: Row(
-                    children: [
-                      CircleIconButton(
-                        icon: Icons.arrow_back_rounded,
-                        onTap: _index == 0 ? null : _back,
+    final Widget body = switch (_step) {
+      _Step.welcome => _Welcome(accent: accent, today: today),
+      _Step.goals => _Goals(selected: _goals, onToggle: _toggleGoal),
+      _Step.pace => _Pace(selected: _pace, onSelect: _choosePace),
+      _Step.pick => _Pick(selected: _picked, suggested: _suggested, onToggle: _togglePick),
+      _Step.tick => _TickStage(habits: habits, today: today, done: _ticked, everDone: _tickedOnce, onToggle: _toggleTick),
+      _Step.preview => _Preview(today: today),
+      _Step.reminder => _Reminder(
+          habit: habits.isEmpty ? null : habits.first,
+          accent: accent,
+          hour: _hour,
+          minute: _minute,
+          onChanged: (h, m) => setState(() {
+            _timeTouched = true;
+            _hour = h;
+            _minute = m;
+          }),
+        ),
+      _Step.review => const _Review(),
+    };
+
+    final (String label, bool enabled) = switch (_step) {
+      _Step.welcome => (s.t('ob_welcome_cta'), true),
+      _Step.pace => (s.t('flow_continue'), _pace != null),
+      _Step.pick => (chosen.isEmpty ? s.t('ob_pick_cta_none') : s.n('ob_pick_cta', chosen.length), chosen.isNotEmpty),
+      _Step.tick => (s.t('flow_continue'), _tickedOnce),
+      _Step.reminder => (s.t('ob_rem_cta'), !_busy),
+      _Step.review => (s.t('ob_review_cta'), !_busy),
+      _ => (s.t('flow_continue'), true),
+    };
+    final (String? second, VoidCallback? onSecond) = switch (_step) {
+      _Step.reminder => (s.t('ob_rem_later'), _skipReminder),
+      _Step.review => (s.t('ob_review_later'), _busy ? null : _finish),
+      _ => (null, null),
+    };
+    final first = _index == 0;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
+        backgroundColor: PixiColors.paper,
+        body: SafeArea(
+          child: Column(children: [
+            SizedBox(
+              height: 50,
+              child: IgnorePointer(
+                ignoring: first,
+                child: AnimatedOpacity(
+                  opacity: first ? 0 : 1,
+                  duration: const Duration(milliseconds: 250),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: Row(children: [
+                      RoundBtn('back', stroke: 2.2, onTap: _back),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                          child: _Progress(value: (_index + 1) / _Step.values.length, color: accent),
+                        ),
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(child: ThinProgress(value: (_index + 1) / _total)),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 380),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    transitionBuilder: (child, anim) {
-                      final offset = Tween<Offset>(
-                        begin: Offset(_forward ? 0.08 : -0.08, 0),
-                        end: Offset.zero,
-                      ).animate(anim);
-                      return FadeTransition(
-                        opacity: anim,
-                        child: SlideTransition(position: offset, child: child),
-                      );
-                    },
-                    layoutBuilder: (current, previous) => Stack(
-                      fit: StackFit.expand,
-                      children: [...previous, if (current != null) current],
-                    ),
-                    child: KeyedSubtree(
-                      key: ValueKey(_step),
-                      child: _buildStep(context, s, accent),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                  child: _buildButtons(s),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildButtons(S s) {
-    switch (_step) {
-      case _Step.hi:
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(99),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 24, offset: const Offset(0, 6))],
-          ),
-          child: PrimaryButton(
-            label: s.t('ob_start'),
-            color: Colors.white,
-            textColor: PixiColors.ink,
-            onPressed: _next,
-          ),
-        );
-      case _Step.name:
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PrimaryButton(label: s.t('next'), onPressed: _next),
-          ],
-        );
-      case _Step.pick:
-        return PrimaryButton(label: s.t('ob_pick_choose'), onPressed: _next);
-      case _Step.how:
-        return PrimaryButton(label: s.t('next'), onPressed: _howLevel == null ? null : _next);
-      case _Step.time:
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PrimaryButton(label: s.t('ob_time_notif'), loading: _busy, onPressed: _askReminder),
-            const SizedBox(height: 4),
-            SecondaryButton(
-              label: s.t('ob_time_later'),
-              onPressed: _busy
-                  ? null
-                  : () {
-                      setState(() => _reminderOn = false);
-                      Analytics.instance.track('onboarding_notifications', {'choice': 'later'});
-                      _next();
-                    },
-            ),
-          ],
-        );
-      case _Step.go:
-        return PrimaryButton(
-          label: s.t('ob_go_start'),
-          loading: _busy,
-          onPressed: () => _finish(withReminder: _reminderOn == true),
-        );
-      default:
-        return PrimaryButton(label: s.t('next'), onPressed: _next);
-    }
-  }
-
-  // ---------------------------------------------------------------------------
-  // Steps
-  // ---------------------------------------------------------------------------
-
-  Widget _header(S s, {required String title, required String subtitle, Widget? illustration}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (illustration != null) Center(child: illustration),
-        const SizedBox(height: 8),
-        Text(title, style: PixiText.title(size: 28)),
-        if (subtitle.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(subtitle, style: PixiText.body1(size: 16, color: PixiColors.muted)),
-        ],
-      ],
-    );
-  }
-
-  Widget _scroll(List<Widget> children) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
-      );
-
-  Widget _buildStep(BuildContext context, S s, Color accent) {
-    switch (_step) {
-      case _Step.hi:
-        // Everything lives inside the ring (see build).
-        return const SizedBox.shrink();
-
-      case _Step.name:
-        return _scroll([
-          _header(
-            s,
-            title: s.t('ob_name_title'),
-            subtitle: s.t('ob_name_sub'),
-            illustration: GlowingCat(color: accent, size: 150, catId: 'curious'),
-          ),
-          const SizedBox(height: 22),
-          TextField(
-            controller: _name,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.done,
-            autofocus: false,
-            style: PixiText.body1(size: 18, color: PixiColors.ink),
-            decoration: InputDecoration(hintText: s.t('ob_name_hint')),
-            onSubmitted: (_) => _next(),
-            onChanged: (_) => setState(() {}),
-          ),
-        ]);
-
-      case _Step.pick:
-        return _PickStep(
-          ids: _carouselIds,
-          initialIndex: max(0, _carouselIds.indexOf(_pickedTemplate)),
-          title: s.withName('ob_pick_title', _name.text),
-          subtitle: s.t('ob_pick_sub'),
-          onChanged: (id) => setState(() => _pickedTemplate = id),
-        );
-
-      case _Step.how:
-        final map = _map!;
-        final yesterday = Dates.yesterday();
-        final entries = ref.watch(appProvider).entriesFor(map.id);
-        return _scroll([
-          _header(
-            s,
-            title: s.r(map.question),
-            subtitle: _howLevel == null ? s.t('ob_how_sub') : s.t('ob_how_done'),
-            illustration: GlowingCat(color: map.baseColor, size: 140, anim: CatAnims.forMap(map)),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${s.t('yesterday')} · ${s.weekdaysShort[yesterday.weekday - 1]} ${yesterday.day}. ${s.monthsShort[yesterday.month - 1]}',
-            style: PixiText.label(),
-          ),
-          const SizedBox(height: 22),
-          LevelPicker(
-            map: map,
-            selected: _howLevel,
-            onPick: (lvl) {
-              ref.read(appProvider.notifier).setEntry(map.id, yesterday, lvl);
-              setState(() => _howLevel = lvl);
-            },
-          ),
-          const SizedBox(height: 26),
-          AnimatedOpacity(
-            duration: const Duration(milliseconds: 500),
-            opacity: _howLevel == null ? 0.0 : 1.0,
-            child: Center(
-              child: SizedBox(
-                width: 150,
-                child: GridCard(
-                  color: map.baseColor,
-                  padding: const EdgeInsets.all(9),
-                  radius: 14,
-                  child: PixelGrid(
-                    map: map,
-                    entries: entries,
-                    year: yesterday.year,
-                    showLabels: false,
-                    highlight: yesterday,
+                      const SizedBox(width: 40),
+                    ]),
                   ),
                 ),
               ),
             ),
-          ),
-        ]);
-
-      case _Step.time:
-        return _scroll([
-          _header(
-            s,
-            title: s.t('ob_time_title'),
-            subtitle: s.t('ob_time_sub'),
-            illustration: GlowingCat(color: accent, size: 140, catId: 'bell'),
-          ),
-          const SizedBox(height: 22),
-          PaperCard(
-            onTap: _pickTime,
-            padding: const EdgeInsets.symmetric(vertical: 28),
-            child: Column(
-              children: [
-                Text(s.t('ob_time_label'), style: PixiText.label()),
-                const SizedBox(height: 6),
-                Text(_fmt(_time), style: PixiText.title(size: 56)),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(s.t('ob_time_change'), style: PixiText.label()),
-                    const SizedBox(width: 6),
-                    const Icon(Icons.edit_outlined, size: 15, color: PixiColors.muted),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ]);
-
-      case _Step.circle:
-        final map = _map!;
-        final demo = DemoData.forTemplate(map.templateId, map.levels.length, fullYear: true);
-        return LayoutBuilder(builder: (context, c) {
-          final size = min(c.maxWidth - 32, c.maxHeight - 150).clamp(220.0, 420.0);
-          return _scroll([
-            _header(s, title: s.t('ob_circle_title'), subtitle: s.t('ob_circle_sub')),
-            const SizedBox(height: 14),
-            Center(
-              child: CircleYear(
-                map: map,
-                entries: demo,
-                year: DateTime.now().year,
-                size: size,
-                showNumbers: size >= 300,
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 340),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
+                transitionBuilder: (child, anim) {
+                  final incoming = child.key == ValueKey(_step);
+                  final dx = (incoming ? 1 : -1) * (_forward ? 1 : -1) * .07;
+                  return FadeTransition(
+                    opacity: anim,
+                    child: SlideTransition(position: Tween(begin: Offset(dx, 0), end: Offset.zero).animate(anim), child: child),
+                  );
+                },
+                child: KeyedSubtree(key: ValueKey(_step), child: body),
               ),
             ),
-            const SizedBox(height: 12),
-            // What this wheel shows: the map and its colours.
-            Center(
-              child: Text('${s.r(map.title)} · ${s.r(map.question)}',
-                  textAlign: TextAlign.center, style: PixiText.title(size: 16)),
-            ),
-            const SizedBox(height: 8),
-            Center(child: MapLegend(map: map, compact: true)),
-          ]);
-        });
-
-      case _Step.stats:
-        final map = _map!;
-        final demo = DemoData.forTemplate(map.templateId, map.levels.length, fullYear: true);
-        return _scroll([
-          _header(
-            s,
-            title: s.t('ob_stats_title'),
-            subtitle: s.t('ob_stats_sub'),
-            illustration: GlowingCat(color: map.baseColor, size: 120, anim: CatAnims.forMap(map)),
-          ),
-          const SizedBox(height: 18),
-          MonthShiftCard(map: map, month: _demoMonth(map, demo)),
-          const SizedBox(height: 12),
-          PaperCard(
-            glowColor: map.baseColor,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(s.t('pat_week_title'), style: PixiText.label()),
-                const SizedBox(height: 12),
-                WeekdayCard(map: map, entries: demo, year: DateTime.now().year, compact: true),
-              ],
-            ),
-          ),
-        ]);
-
-      case _Step.corr:
-        final map = _map!;
-        final demoA = DemoData.forTemplate(map.templateId, map.levels.length, fullYear: true);
-        final other = templateById(map.templateId == 'sleep' ? 'mood' : 'sleep').toMap('demo-b');
-        final demoB = DemoData.correlatedWith(demoA, map.levels.length, other.levels.length);
-        final year = DateTime.now().year;
-        return _scroll([
-          _header(s, title: s.t('ob_corr_title'), subtitle: s.t('ob_corr_sub')),
-          const SizedBox(height: 18),
-          PaperCard(
-            glowColor: map.baseColor,
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(s.t('links_title'), style: PixiText.label()),
-                const SizedBox(height: 4),
-                for (final l in linksBetween(other, demoB, map, demoA).take(3)) LinkRow(link: l),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: _miniCard(s, other, demoB, year)),
-              const SizedBox(width: 12),
-              Expanded(child: _miniCard(s, map, demoA, year)),
-            ],
-          ),
-          const SizedBox(height: 22),
-          Text(s.t('ob_corr_add'), style: PixiText.label()),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final id in _extraIds.where((e) => e != map.templateId))
-                _TemplateChip(
-                  template: templateById(id),
-                  added: _extraAdded.contains(id),
-                  onTap: () => _toggleExtra(id),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                PrimaryBtn(label: label, color: accent, onTap: enabled ? _next : null),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  alignment: Alignment.topCenter,
+                  child: second == null
+                      ? const SizedBox(width: double.infinity)
+                      : GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onSecond,
+                          child: Container(
+                            height: 46,
+                            width: double.infinity,
+                            alignment: Alignment.center,
+                            child: Text(second, style: PixiText.w(15.5, 700, color: PixiColors.inkSoft)),
+                          ),
+                        ),
                 ),
-            ],
-          ),
-        ]);
-
-      case _Step.go:
-        return _scroll([
-          const SizedBox(height: 16),
-          _header(
-            s,
-            title: s.withName('ob_go_title', _name.text),
-            // Only promise the morning message when the reminder is really on.
-            subtitle: _reminderOn == true ? s.t('ob_go_sub') : '',
-            illustration: GlowingCat(color: accent, size: 200, catId: 'happy'),
-          ),
-        ]);
-    }
-  }
-
-  /// Cat, title and line inside the start ring.
-  Widget _heroContent(S s) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 34),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const PixiCat(size: 190, catId: 'wave'),
-          const SizedBox(height: 10),
-          Text(s.t('ob_hi_title'), textAlign: TextAlign.center, style: PixiText.title(size: 30)),
-          const SizedBox(height: 8),
-          Text(s.t('ob_hi_sub'), textAlign: TextAlign.center, style: PixiText.body1(size: 15, color: PixiColors.muted)),
-        ],
+              ]),
+            ),
+          ]),
+        ),
       ),
     );
   }
-
-  /// The demo year's current month (February at the earliest, so there is
-  /// always a month before it to compare with).
-  MonthColors _demoMonth(PixMap map, Map<String, int> demo) =>
-      monthColors(map, demo, DateTime.now().year, max(2, DateTime.now().month));
-
-  Widget _miniCard(S s, PixMap map, Map<String, int> entries, int year) {
-    return Container(
-      decoration: BoxDecoration(
-        color: PixiColors.card,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: PixiColors.line),
-        boxShadow: [
-          BoxShadow(color: map.baseColor.withValues(alpha: 0.25), blurRadius: 30, offset: const Offset(0, 8)),
-        ],
-      ),
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(s.r(map.title), style: PixiText.title(size: 15)),
-          const SizedBox(height: 8),
-          PixelGrid(map: map, entries: entries, year: year, showLabels: false, gapFactor: 0.22),
-        ],
-      ),
-    );
-  }
-
-  void _toggleExtra(String id) {
-    final notifier = ref.read(appProvider.notifier);
-    setState(() {
-      if (_extraAdded.contains(id)) {
-        _extraAdded.remove(id);
-        final existing = ref.read(appProvider).maps.where((m) => m.templateId == id && m.id != _map?.id);
-        for (final m in existing) {
-          notifier.deleteMap(m.id);
-        }
-      } else {
-        _extraAdded.add(id);
-        notifier.addMap(templateById(id).toMap(notifier.newId()));
-      }
-    });
-  }
-
-  Future<void> _pickTime() async {
-    final t = await showTimePicker(
-      context: context,
-      initialTime: _time,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: S.of(context).isDe),
-        child: child!,
-      ),
-    );
-    if (t != null) setState(() => _time = t);
-  }
-
-  String _fmt(TimeOfDay t) =>
-      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 }
 
-// ---------------------------------------------------------------------------
-// "Womit fangen wir an?" – carousel of big glowing portrait maps
-// ---------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
+// Shared pieces
 
-class _PickStep extends StatefulWidget {
-  const _PickStep({
-    required this.ids,
-    required this.initialIndex,
-    required this.title,
-    required this.subtitle,
-    required this.onChanged,
-  });
-
-  final List<String> ids;
-  final int initialIndex;
-  final String title;
-  final String subtitle;
-  final void Function(String id) onChanged;
+class _Progress extends StatelessWidget {
+  const _Progress({required this.value, required this.color});
+  final double value;
+  final Color color;
 
   @override
-  State<_PickStep> createState() => _PickStepState();
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(end: value),
+        duration: const Duration(milliseconds: 380),
+        curve: Curves.easeOutCubic,
+        builder: (context, v, _) => Container(
+          height: 6,
+          decoration: BoxDecoration(color: PixiColors.line, borderRadius: BorderRadius.circular(3)),
+          alignment: Alignment.centerLeft,
+          child: FractionallySizedBox(
+            widthFactor: v.clamp(0.0, 1.0),
+            child: Container(decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+          ),
+        ),
+      );
 }
 
-class _PickStepState extends State<_PickStep> {
-  PageController? _ctrl;
-  double _page = 0;
+/// Headline and one explaining line of a step.
+class _Head extends StatelessWidget {
+  const _Head(this.title, this.sub, {super.key, this.center = false});
+  final String title, sub;
+  final bool center;
+
+  @override
+  Widget build(BuildContext context) {
+    final small = MediaQuery.sizeOf(context).height < 700;
+    final align = center ? TextAlign.center : TextAlign.start;
+    return Column(crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
+      Text(title, textAlign: align, style: PixiText.serif(small ? 26 : 29)),
+      const SizedBox(height: 9),
+      Text(sub, textAlign: align, style: PixiText.w(15, 500, color: PixiColors.inkSoft, height: 1.38)),
+    ]);
+  }
+}
+
+/// A complete demo year (the one before [today]'s), so previews look the same
+/// in January as in December.
+({int year, AppData data, DateTime end}) _demoYear(DateTime today, bool de) {
+  final year = today.year - 1, end = DateTime(year, 12, 31);
+  return (year: year, data: Demo.data(today: end, de: de), end: end);
+}
+
+// -----------------------------------------------------------------------------
+// 1. Welcome
+
+class _Welcome extends StatelessWidget {
+  const _Welcome({required this.accent, required this.today});
+  final Color accent;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context), small = MediaQuery.sizeOf(context).height < 700;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 26),
+      child: Column(children: [
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, c) => Center(
+              child: _FillingCircle(size: min(c.maxWidth - 8, c.maxHeight - 12).clamp(150.0, 340.0), first: accent, today: today),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(s.t('ob_welcome_title'), textAlign: TextAlign.center, style: PixiText.serif(small ? 25 : 28.5)),
+        const SizedBox(height: 10),
+        Text(s.t('ob_welcome_sub'), textAlign: TextAlign.center, style: PixiText.w(15, 500, color: PixiColors.inkSoft, height: 1.38)),
+        SizedBox(height: small ? 10 : 22),
+      ]),
+    );
+  }
+}
+
+/// A year circle that fills from January to December, pops its check mark
+/// and then starts over in the colour of the next habit.
+class _FillingCircle extends StatefulWidget {
+  const _FillingCircle({required this.size, required this.first, required this.today});
+  final double size;
+  final Color first;
+  final DateTime today;
+
+  @override
+  State<_FillingCircle> createState() => _FillingCircleState();
+}
+
+class _FillingCircleState extends State<_FillingCircle> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 5200));
+  late final int _year;
+  late final List<List<int>> _patterns;
+  late final List<Color> _colors;
+  int _k = 0;
 
   @override
   void initState() {
     super.initState();
-    _page = widget.initialIndex.toDouble();
-  }
-
-  /// Created once with the first measured viewport fraction; later layout
-  /// changes (keyboard closing etc.) keep the controller attached.
-  void _ensureController(double fraction) {
-    if (_ctrl != null) return;
-    _ctrl = PageController(viewportFraction: fraction, initialPage: _page.round())
-      ..addListener(() {
-        setState(() => _page = _ctrl!.page ?? _page);
-      });
+    final demo = _demoYear(widget.today, false);
+    _year = demo.year;
+    // the habits that are planned for every day give the fullest pictures
+    _patterns = [
+      for (final i in const [0, 1, 4, 3]) yearStates(demo.data.habits[i], demo.data.doneOf(demo.data.habits[i].id), _year, today: demo.end),
+    ];
+    _colors = [widget.first, PixiColors.habit[4], PixiColors.habit[0], PixiColors.habit[3]];
+    _c
+      ..addStatusListener((st) {
+        if (st != AnimationStatus.completed || !mounted) return;
+        setState(() => _k++);
+        _c.forward(from: 0);
+      })
+      ..forward();
   }
 
   @override
   void dispose() {
-    _ctrl?.dispose();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final n = _patterns.length, cur = _patterns[_k % n], prev = _patterns[(_k + n - 1) % n];
+    final colCur = _colors[_k % n], colPrev = _colors[(_k + n - 1) % n];
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final sweep = Curves.easeInOutCubic.transform((_c.value / .56).clamp(0.0, 1.0));
+        final front = (sweep * cur.length).round();
+        final states = List<int>.generate(cur.length, (i) {
+          if (i < front) return cur[i] > 0 ? 2 : cur[i];
+          if (_k == 0) return -1;
+          return i < prev.length ? prev[i].clamp(-1, 1) : -1;
+        });
+        return YearMosaic(
+          year: _year,
+          states: states,
+          color: colCur,
+          levels: [colPrev, colCur],
+          size: widget.size,
+          r0: 40,
+          ground: PixiColors.paper,
+          center: Tick(done: _c.value > .6, color: colCur, size: widget.size * .2, border: 3),
+        );
+      },
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 2. What would you like more of?
+
+class _Goals extends StatelessWidget {
+  const _Goals({required this.selected, required this.onToggle});
+  final Set<String> selected;
+  final ValueChanged<String> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 10, 24, 12),
+      children: [
+        _Head(s.t('ob_goals_title'), s.t('ob_goals_sub')),
+        const SizedBox(height: 20),
+        for (var i = 0; i < kHabitGoals.length; i += 2)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(children: [
+              for (final g in kHabitGoals.skip(i).take(2)) ...[
+                if (g != kHabitGoals[i]) const SizedBox(width: 10),
+                Expanded(
+                  child: _GoalTile(
+                    icon: g.$2,
+                    color: PixiColors.habit[g.$3],
+                    label: s.t('ob_goal_${g.$1}'),
+                    selected: selected.contains(g.$1),
+                    onTap: () => onToggle(g.$1),
+                  ),
+                ),
+              ],
+            ]),
+          ),
+      ],
+    );
+  }
+}
+
+class _GoalTile extends StatelessWidget {
+  const _GoalTile({required this.icon, required this.color, required this.label, required this.selected, required this.onTap});
+  final String icon, label;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 170),
+        height: 64,
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        decoration: BoxDecoration(
+          color: selected ? color.tint(.11) : PixiColors.card,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: selected ? color : Colors.transparent, width: 1.8),
+          boxShadow: selected ? null : kCardShadow,
+        ),
+        child: Row(children: [
+          Stack(clipBehavior: Clip.none, children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 170),
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(color: selected ? color : color.tint(.15), borderRadius: BorderRadius.circular(12)),
+              alignment: Alignment.center,
+              child: PixiIcon(icon, size: 19, color: selected ? Colors.white : color),
+            ),
+            Positioned(
+              right: -6,
+              top: -6,
+              child: AnimatedScale(
+                scale: selected ? 1 : 0,
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutBack,
+                child: Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: color, width: 1.6)),
+                  alignment: Alignment.center,
+                  child: PixiIcon('check', size: 10, stroke: 3.4, color: color),
+                ),
+              ),
+            ),
+          ]),
+          const SizedBox(width: 10),
+          Expanded(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: PixiText.w(14.5, 700, height: 1.15, spacing: -.1))),
+        ]),
+      ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 3. How many to start with?
+
+class _Pace extends StatelessWidget {
+  const _Pace({required this.selected, required this.onSelect});
+  final String? selected;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 10, 24, 12),
+      children: [
+        _Head(s.t('ob_pace_title'), s.t('ob_pace_sub')),
+        const SizedBox(height: 22),
+        for (final (key, count) in const [('one', 1), ('few', 3), ('four', 4)])
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onSelect(key),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 170),
+                height: 78,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                decoration: BoxDecoration(
+                  color: PixiColors.card,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: selected == key ? PixiColors.ink : Colors.transparent, width: 1.8),
+                  boxShadow: kCardShadow,
+                ),
+                child: Row(children: [
+                  SizedBox(width: 46, height: 46, child: CustomPaint(painter: _RingsPainter(count))),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text(s.t('ob_pace_$key'), style: PixiText.title(size: 17)),
+                      const SizedBox(height: 2),
+                      Text(s.t('ob_pace_${key}_note'), maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.label(size: 13.5)),
+                    ]),
+                  ),
+                  _Radio(on: selected == key),
+                ]),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// One, three or four small habit circles.
+class _RingsPainter extends CustomPainter {
+  _RingsPainter(this.count);
+  final int count;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final spots = switch (count) {
+      1 => [c],
+      3 => [c + const Offset(-10.5, -9), c + const Offset(10.5, -9), c + const Offset(0, 9.5)],
+      _ => [c + const Offset(-10.5, -10.5), c + const Offset(10.5, -10.5), c + const Offset(-10.5, 10.5), c + const Offset(10.5, 10.5)],
+    };
+    final r = count == 1 ? 15.0 : 7.6, w = count == 1 ? 8.5 : 4.4;
+    for (var i = 0; i < spots.length; i++) {
+      canvas.drawCircle(
+          spots[i],
+          r - w / 2,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = w
+            ..color = PixiColors.habit[const [2, 0, 4, 3][i]]);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RingsPainter old) => old.count != count;
+}
+
+class _Radio extends StatelessWidget {
+  const _Radio({required this.on, this.color = PixiColors.ink});
+  final bool on;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+        duration: const Duration(milliseconds: 170),
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: on ? color : Colors.transparent,
+          border: Border.all(color: on ? color : PixiColors.faint, width: 1.8),
+        ),
+        alignment: Alignment.center,
+        child: on ? const PixiIcon('check', size: 14, stroke: 3, color: Colors.white) : null,
+      );
+}
+
+// -----------------------------------------------------------------------------
+// 4. Pick the first habits
+
+class _Pick extends StatelessWidget {
+  const _Pick({required this.selected, required this.suggested, required this.onToggle});
+  final Set<String> selected;
+  final List<String> suggested;
+  final ValueChanged<String> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+      children: [
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: _Head(s.t('ob_pick_title'), s.t('ob_pick_sub'))),
+        const SizedBox(height: 4),
+        if (suggested.isNotEmpty) ...[
+          CapsLabel(s.t('ob_pick_suggested')),
+          for (final t in suggested.map(templateByKey).nonNulls)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _PickRow(template: t, selected: selected.contains(t.key), onTap: () => onToggle(t.key)),
+            ),
+        ],
+        for (final group in kTemplateGroups) ...[
+          CapsLabel(s.t('tpl_group_$group')),
+          for (final t in kHabitTemplates.where((t) => t.group == group && !suggested.contains(t.key)))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _PickRow(template: t, selected: selected.contains(t.key), onTap: () => onToggle(t.key)),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _PickRow extends StatelessWidget {
+  const _PickRow({required this.template, required this.selected, required this.onTap});
+  final HabitTemplate template;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context), c = PixiColors.habit[template.colorIndex];
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 170),
+        height: 62,
+        padding: const EdgeInsets.fromLTRB(11, 0, 14, 0),
+        decoration: BoxDecoration(
+          color: selected ? c.tint(.09) : PixiColors.card,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: selected ? c : Colors.transparent, width: 1.8),
+          boxShadow: selected ? null : kCardShadow,
+        ),
+        child: Row(children: [
+          IconTile(template.icon, color: c, ground: selected ? Colors.white : c.tint(.15), size: 40, radius: 13, iconSize: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(s.t(template.nameKey), maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.title(size: 16)),
+              Text(s.t(template.noteKey), maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.label()),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          _Radio(on: selected, color: c),
+        ]),
+      ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 5. Tick it
+
+class _TickStage extends StatefulWidget {
+  const _TickStage({required this.habits, required this.today, required this.done, required this.everDone, required this.onToggle});
+  final List<Habit> habits;
+  final DateTime today;
+  final bool done, everDone;
+  final VoidCallback onToggle;
+
+  @override
+  State<_TickStage> createState() => _TickStageState();
+}
+
+class _TickStageState extends State<_TickStage> with TickerProviderStateMixin {
+  late final AnimationController _pop = AnimationController(vsync: this, duration: const Duration(milliseconds: 1150));
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1700));
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.everDone) _pulse.repeat();
+    if (widget.done) _pop.value = 1;
+  }
+
+  @override
+  void didUpdateWidget(covariant _TickStage old) {
+    super.didUpdateWidget(old);
+    if (widget.done && !old.done) {
+      _pulse.stop();
+      _pop.forward(from: 0);
+      // the cell lands a moment after the tap
+      Future<void>.delayed(const Duration(milliseconds: 170), HapticFeedback.lightImpact);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pop.dispose();
+    _pulse.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final year = DateTime.now().year;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    if (widget.habits.isEmpty) return const SizedBox.shrink();
+    final h = widget.habits.first, c = Color(h.color), year = widget.today.year;
+    final doneSet = widget.done ? {Dates.key(widget.today)} : <String>{};
+    final geo = MosaicGeo.of(year, 46, 98, 1.7), doy = Dates.dayOfYear(widget.today);
+    final others = widget.habits.skip(1).toList();
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(widget.title, style: PixiText.title(size: 28)),
-              const SizedBox(height: 8),
-              Text(widget.subtitle, style: PixiText.body1(size: 16, color: PixiColors.muted)),
-            ],
+        // the card must not jump when the text changes
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 132),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 520),
+              switchInCurve: const Interval(.5, 1, curve: Curves.easeOut),
+              switchOutCurve: const Interval(.5, 1, curve: Curves.easeIn),
+              layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, if (current != null) current]),
+              child: _Head(
+                key: ValueKey(widget.everDone),
+                s.t(widget.everDone ? 'ob_tick_done_title' : 'ob_tick_title'),
+                s.t(widget.everDone ? 'ob_tick_done_sub' : 'ob_tick_sub'),
+                center: true,
+              ),
+            ),
           ),
         ),
-        const SizedBox(height: 10),
-        Expanded(
-          child: LayoutBuilder(builder: (context, c) {
-            // Fit the card to the available height: grid + title + legend + padding.
-            const chrome = 136.0; // title, subtitle, legend, paddings inside the card
-            final gridH = c.maxHeight - chrome - 24;
-            final ratio = PixelGrid.heightForWidth(100, showLabels: true) / 100;
-            final gridW = (gridH / ratio).clamp(120.0, c.maxWidth * 0.78 - 32);
-            final cardW = gridW + 32;
-            final fraction = ((cardW + 20) / c.maxWidth).clamp(0.45, 0.86);
-            _ensureController(fraction);
-            return PageView.builder(
-              controller: _ctrl,
-              itemCount: widget.ids.length,
-              onPageChanged: (i) => widget.onChanged(widget.ids[i]),
-              itemBuilder: (context, i) {
-                final t = templateById(widget.ids[i]);
-                final map = t.toMap('demo-$i');
-                final demo = DemoData.preview(t.id, t.levels.length);
-                final dist = (_page - i).abs().clamp(0.0, 1.0);
-                final scale = 1 - dist * 0.10;
-                final selected = dist < 0.5;
-                return Center(
-                  child: Transform.scale(
-                    scale: scale,
-                    child: Opacity(
-                      opacity: 1 - dist * 0.35,
-                      // Maps with many levels have a taller legend: shrink
-                      // the card a little instead of overflowing.
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxHeight: c.maxHeight - 6),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: SizedBox(
-                        width: cardW,
-                        child: MapCard(
-                          map: map,
-                          entries: demo,
-                          year: year,
-                          title: s.r(t.titleKey),
-                          subtitle: s.r(t.questionKey),
-                          selected: selected,
-                          onTap: () => _ctrl?.animateToPage(i,
-                              duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic),
-                        ),
-                          ),
-                        ),
-                      ),
-                    ),
+        const SizedBox(height: 30),
+        AnimatedBuilder(
+          animation: Listenable.merge([_pop, _pulse]),
+          builder: (context, card) => Stack(clipBehavior: Clip.none, children: [
+            Transform.scale(scale: 1 + .028 * sin(pi * (_pop.value * 2.4).clamp(0.0, 1.0)), child: card),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _TickFx(
+                    pop: widget.done ? _pop.value : null,
+                    pulse: widget.everDone ? null : _pulse.value,
+                    color: c,
+                    label: s.t('ob_tick_today'),
+                    cell: doy < geo.cells.length ? geo.cells[doy] : const [],
+                    centre: doy < geo.centres.length ? geo.centres[doy] : Offset.zero,
                   ),
-                );
-              },
-            );
-          }),
+                ),
+              ),
+            ),
+          ]),
+          child: HabitCard(
+            habit: h,
+            states: yearStates(h, doneSet, year, today: widget.today),
+            year: year,
+            stats: habitStats(h, doneSet, today: widget.today),
+            done: widget.done,
+            // the whole card works too, for anyone who misses the button
+            onTap: () {
+              widget.done ? HapticFeedback.selectionClick() : HapticFeedback.mediumImpact();
+              widget.onToggle();
+            },
+            onToggle: widget.onToggle,
+          ),
         ),
-        const SizedBox(height: 8),
-        Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+        if (others.isNotEmpty) ...[
+          const SizedBox(height: 26),
+          Center(child: Text(s.t('ob_tick_others').toUpperCase(), style: PixiText.caps())),
+          const SizedBox(height: 10),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              for (var i = 0; i < widget.ids.length; i++)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: (_page.round() == i) ? 18 : 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: (_page.round() == i) ? PixiColors.ink : PixiColors.faint,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
+              for (final o in others)
+                Container(
+                  padding: const EdgeInsets.fromLTRB(8, 7, 13, 7),
+                  decoration: BoxDecoration(color: PixiColors.card, borderRadius: BorderRadius.circular(16), boxShadow: kCardShadow),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    IconTile(o.icon, color: Color(o.color), ground: Color(o.color).tint(.15), size: 26, radius: 9, iconSize: 14),
+                    const SizedBox(width: 8),
+                    Text(o.name, style: PixiText.w(13.5, 700, color: PixiColors.inkSoft)),
+                  ]),
                 ),
             ],
           ),
-        ),
-        const SizedBox(height: 6),
+        ],
       ],
     );
   }
 }
 
-// ---------------------------------------------------------------------------
+/// What happens around the habit card: a soft ring that invites the first
+/// tap, and when it lands, today's cell jumps out of the circle, a few
+/// shards fly, a ring runs outwards and a small flag names the cell.
+/// Everything starts at the real position of the cell and of the button (the
+/// circle sits 6 px from the card's right edge and is 100 px wide, see
+/// [HabitCard]).
+class _TickFx extends CustomPainter {
+  _TickFx({required this.pop, required this.pulse, required this.color, required this.cell, required this.centre, required this.label});
 
-class _TemplateChip extends StatelessWidget {
-  const _TemplateChip({required this.template, required this.added, required this.onTap});
-  final MapTemplate template;
-  final bool added;
-  final VoidCallback onTap;
+  /// 0..1 from the tap on (1 = settled), null while the day is open.
+  final double? pop;
+
+  /// 0..1 looping before the first tap, null afterwards.
+  final double? pulse;
+  final Color color;
+
+  /// Today's cell in the units of [MosaicGeo] (radius 100).
+  final List<Offset> cell;
+  final Offset centre;
+
+  /// "Today"
+  final String label;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final mid = Offset(size.width - 56, size.height / 2);
+    final p = pulse;
+    if (p != null) {
+      final e = Curves.easeOut.transform(p);
+      canvas.drawCircle(
+          mid,
+          23 + 13 * e,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.2
+            ..color = color.withValues(alpha: .5 * (1 - e)));
+    }
+    final t = pop;
+    if (t == null || cell.length < 3) return;
+    final at = mid + centre * .5;
+
+    if (t < 1) {
+      // ring from the button
+      final ring = Curves.easeOutCubic.transform((t * 1.5).clamp(0.0, 1.0));
+      canvas.drawCircle(
+          mid,
+          22 + 34 * ring,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.4 * (1 - ring) + .4
+            ..color = color.withValues(alpha: .55 * (1 - ring)));
+
+      // shards
+      final rnd = Random(7), fly = Curves.easeOutCubic.transform(t), fade = (1 - t * t).clamp(0.0, 1.0);
+      for (var i = 0; i < 10; i++) {
+        final a = i * 2 * pi / 10 + rnd.nextDouble() * .5, d = (18 + rnd.nextDouble() * 34) * fly, r = 2.6 + rnd.nextDouble() * 2.8;
+        final c = at + Offset(cos(a), sin(a)) * d, rot = a + t * (rnd.nextBool() ? 2.2 : -2.2);
+        final path = Path()
+          ..addPolygon([
+            for (var k = 0; k < 4; k++) c + Offset(cos(rot + k * pi / 2 + (k.isEven ? .25 : 0)), sin(rot + k * pi / 2 + (k.isEven ? .25 : 0))) * (k.isEven ? r : r * .72),
+          ], true);
+        canvas.drawPath(path, Paint()..color = color.tint(const [1.0, .62, .38][i % 3]).withValues(alpha: fade));
+      }
+    }
+
+    // the flag: above the cell in the upper half of the circle, below it otherwise
+    final show = Curves.easeOutBack.transform(((t - .5) / .3).clamp(0.0, 1.0));
+    if (show > 0) {
+      final tp = TextPainter(text: TextSpan(text: label, style: PixiText.w(11.5, 700, color: Colors.white)), textDirection: TextDirection.ltr)..layout();
+      final w = tp.width + 18, up = centre.dy <= 0, dir = up ? -1.0 : 1.0;
+      final cx = at.dx.clamp(w / 2 + 4, size.width - w / 2 - 4), cy = at.dy + dir * 31;
+      canvas.save();
+      canvas.translate(at.dx, at.dy);
+      canvas.scale(show.clamp(0.0, 1.2));
+      canvas.translate(-at.dx, -at.dy);
+      final ink = Paint()..color = PixiColors.ink.withValues(alpha: show.clamp(0.0, 1.0));
+      canvas.drawPath(
+          Path()..addPolygon([Offset(at.dx, at.dy + dir * 8), Offset(at.dx - 5.5, cy - dir * 9), Offset(at.dx + 5.5, cy - dir * 9)], true),
+          ink);
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy), width: w, height: 22), const Radius.circular(11)), ink);
+      tp.paint(canvas, Offset(cx - tp.width / 2, cy - tp.height / 2));
+      canvas.restore();
+    }
+
+    // today's cell: out, a short hold, and back into its place
+    final out = Curves.easeOutCubic.transform((t / .18).clamp(0.0, 1.0));
+    final back = Curves.easeInOutCubic.transform(((t - .36) / .4).clamp(0.0, 1.0));
+    final k = 1 + 5.6 * out * (1 - back);
+    if (k > 1.02) {
+      final path = Path()..addPolygon([for (final v in cell) at + (v - centre) * .5 * k], true);
+      canvas.drawPath(path, Paint()..color = color);
+      canvas.drawPath(
+          path,
+          Paint()
+            ..color = Colors.white
+            ..style = PaintingStyle.stroke
+            ..strokeJoin = StrokeJoin.round
+            ..strokeWidth = 1.6);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TickFx old) => old.pop != pop || old.pulse != pulse || old.color != color || old.label != label || !listEquals(old.cell, cell);
+}
+
+// -----------------------------------------------------------------------------
+// 6. Where it leads: the home screen after a year (takes the place of a video)
+
+class _Preview extends StatefulWidget {
+  const _Preview({required this.today});
+  final DateTime today;
+
+  @override
+  State<_Preview> createState() => _PreviewState();
+}
+
+class _PreviewState extends State<_Preview> with SingleTickerProviderStateMixin {
+  late final AnimationController _in = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..forward();
+
+  @override
+  void dispose() {
+    _in.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context), demo = _demoYear(widget.today, s.isDe);
+    final habits = [for (final i in const [0, 1, 3]) demo.data.habits[i]];
+    final cards = Column(mainAxisSize: MainAxisSize.min, children: [
+      for (var i = 0; i < habits.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: AnimatedBuilder(
+            animation: _in,
+            builder: (context, child) {
+              final v = Curves.easeOutCubic.transform(((_in.value - i * .2) / .6).clamp(0.0, 1.0));
+              return Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 22 * (1 - v)), child: child));
+            },
+            child: HabitCard(
+              habit: habits[i],
+              states: yearStates(habits[i], demo.data.doneOf(habits[i].id), demo.year, today: demo.end),
+              year: demo.year,
+              stats: habitStats(habits[i], demo.data.doneOf(habits[i].id), today: demo.end),
+              done: demo.data.isDone(habits[i].id, demo.end),
+            ),
+          ),
+        ),
+    ]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(padding: const EdgeInsets.fromLTRB(24, 10, 24, 0), child: _Head(s.t('ob_preview_title'), s.t('ob_preview_sub'))),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+        child: Text(s.t('ob_preview_eyebrow').toUpperCase(), style: PixiText.caps()),
+      ),
+      Expanded(
+        child: LayoutBuilder(builder: (context, c) {
+          final clipped = ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.topCenter,
+              maxHeight: double.infinity,
+              child: IgnorePointer(child: Padding(padding: const EdgeInsets.fromLTRB(16, 2, 16, 0), child: cards)),
+            ),
+          );
+          // three cards are 3 x 124 + 2 x 10 high; on small phones the list fades out
+          if (c.maxHeight >= 396) return clipped;
+          return ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Colors.white, Colors.white, Colors.transparent],
+              stops: [0, .72, 1],
+            ).createShader(r),
+            child: clipped,
+          );
+        }),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(30, 10, 30, 4),
+        child: Text(s.t('ob_preview_promise'), textAlign: TextAlign.center, style: PixiText.label(size: 13.5)),
+      ),
+    ]);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 7. Reminder
+
+class _Reminder extends StatelessWidget {
+  const _Reminder({required this.habit, required this.accent, required this.hour, required this.minute, required this.onChanged});
+  final Habit? habit;
+  final Color accent;
+  final int hour, minute;
+  final void Function(int hour, int minute) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context), h = habit;
+    final tight = MediaQuery.sizeOf(context).height < 700;
+    return ListView(
+      padding: EdgeInsets.fromLTRB(24, 10, 24, tight ? 4 : 12),
+      children: [
+        _Head(s.t('ob_rem_title'), s.t('ob_rem_sub')),
+        SizedBox(height: tight ? 14 : 22),
+        if (h != null)
+          // what the reminder will look like: the habit's name, its note
+          PCard(
+            radius: 22,
+            padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+            child: Row(children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: Color(h.color).tint(.15), borderRadius: BorderRadius.circular(11)),
+                alignment: Alignment.center,
+                child: PixiIcon(h.icon, size: 20, color: Color(h.color)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(child: Text(h.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.title(size: 15.5))),
+                    const SizedBox(width: 8),
+                    Text(s.time(hour, minute), style: PixiText.label(size: 12.5)),
+                  ]),
+                  const SizedBox(height: 1),
+                  Text(h.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.label(size: 13.5, color: PixiColors.inkSoft)),
+                ]),
+              ),
+            ]),
+          ),
+        SizedBox(height: tight ? 8 : 12),
+        PCard(
+          radius: 24,
+          padding: EdgeInsets.symmetric(vertical: tight ? 0 : 4),
+          child: _TimeWheel(hour: hour, minute: minute, accent: accent, onChanged: onChanged),
+        ),
+        SizedBox(height: tight ? 8 : 12),
+        Text(s.t('ob_rem_note'), textAlign: TextAlign.center, style: PixiText.label(size: 13)),
+      ],
+    );
+  }
+}
+
+/// Two wheels, hours and minutes in steps of five.
+class _TimeWheel extends StatefulWidget {
+  const _TimeWheel({required this.hour, required this.minute, required this.accent, required this.onChanged});
+  final int hour, minute;
+  final Color accent;
+  final void Function(int hour, int minute) onChanged;
+
+  @override
+  State<_TimeWheel> createState() => _TimeWheelState();
+}
+
+class _TimeWheelState extends State<_TimeWheel> {
+  late final FixedExtentScrollController _h = FixedExtentScrollController(initialItem: widget.hour);
+  late final FixedExtentScrollController _m = FixedExtentScrollController(initialItem: widget.minute ~/ 5);
+
+  @override
+  void dispose() {
+    _h.dispose();
+    _m.dispose();
+    super.dispose();
+  }
+
+  Widget _wheel(FixedExtentScrollController c, int count, int step, int current, ValueChanged<int> onChanged) => SizedBox(
+        width: 76,
+        child: ListWheelScrollView.useDelegate(
+          controller: c,
+          itemExtent: 42,
+          diameterRatio: 1.7,
+          perspective: .004,
+          physics: const FixedExtentScrollPhysics(),
+          overAndUnderCenterOpacity: .3,
+          onSelectedItemChanged: (i) {
+            HapticFeedback.selectionClick();
+            onChanged((i % count) * step);
+          },
+          childDelegate: ListWheelChildLoopingListDelegate(children: [
+            for (var i = 0; i < count; i++)
+              Center(child: Text((i * step).toString().padLeft(2, '0'), style: PixiText.heavy(28, color: i * step == current ? PixiColors.ink : PixiColors.inkSoft))),
+          ]),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 132,
+      child: Stack(alignment: Alignment.center, children: [
+        Container(
+          height: 46,
+          margin: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(color: widget.accent.tint(.12), borderRadius: BorderRadius.circular(15)),
+        ),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          _wheel(_h, 24, 1, widget.hour, (v) => widget.onChanged(v, widget.minute)),
+          Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(':', style: PixiText.heavy(26))),
+          _wheel(_m, 12, 5, widget.minute, (v) => widget.onChanged(widget.hour, v)),
+        ]),
+      ]),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 8. A rating, if you like
+
+class _Review extends StatelessWidget {
+  const _Review();
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: added ? PixiColors.ink : PixiColors.card,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: added ? PixiColors.ink : PixiColors.line),
-          boxShadow: [
-            BoxShadow(color: template.baseColor.withValues(alpha: 0.25), blurRadius: 14),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(color: template.baseColor, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 8),
-            Text(s.r(template.titleKey),
-                style: PixiText.label(size: 13, color: added ? Colors.white : PixiColors.ink)),
-            if (added) ...[
-              const SizedBox(width: 6),
-              const Icon(Icons.check_rounded, size: 15, color: Colors.white),
-            ],
-          ],
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(26, 10, 26, 12),
+        child: Transform.rotate(
+          angle: -.022,
+          child: PCard(
+            radius: 26,
+            padding: const EdgeInsets.fromLTRB(24, 26, 24, 26),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                for (var i = 0; i < 5; i++)
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: Duration(milliseconds: 420 + i * 110),
+                    curve: Interval(i * 110 / (420 + i * 110), 1, curve: Curves.easeOutBack),
+                    builder: (context, v, child) => Transform.scale(scale: v, child: child),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: CustomPaint(size: const Size.square(30), painter: _StarPainter(PixiColors.habit[0])),
+                    ),
+                  ),
+              ]),
+              const SizedBox(height: 20),
+              Text(s.t('ob_review_title'), textAlign: TextAlign.center, style: PixiText.serif(26)),
+              const SizedBox(height: 10),
+              Text(s.t('ob_review_sub'), textAlign: TextAlign.center, style: PixiText.w(15, 500, color: PixiColors.inkSoft, height: 1.4)),
+            ]),
+          ),
         ),
       ),
     );
   }
+}
+
+class _StarPainter extends CustomPainter {
+  _StarPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero), ro = size.width * .44, ri = ro * .46;
+    final path = Path()
+      ..addPolygon([
+        for (var i = 0; i < 10; i++) c + Offset(cos(-pi / 2 + i * pi / 5), sin(-pi / 2 + i * pi / 5)) * (i.isEven ? ro : ri),
+      ], true);
+    final paint = Paint()..color = color;
+    canvas.drawPath(path, paint);
+    // a stroke in the same colour rounds the points
+    canvas.drawPath(
+        path,
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = size.width * .12);
+  }
+
+  @override
+  bool shouldRepaint(covariant _StarPainter old) => old.color != color;
 }

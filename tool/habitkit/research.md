@@ -425,3 +425,70 @@ Empfehlung: Nummer 1 als Hauptsatz (benennt Kategorie und USP in einem Atemzug),
 - **Rezensionen außerhalb US und DE** und Bewertungen ohne Text (der Großteil der 2.678 US-Bewertungen hat keinen Text).
 - **Ob Apple "in" als Füllwort ignoriert** und wie stark exakte Wortfolge im Titel zählt. Beides ist gängige Annahme, nicht gemessen.
 - **Rechtliches.** Die Einschätzung zu 4.1 und Markenfragen ist keine Rechtsberatung.
+
+## 7. Nachtrag: Astro-Zahlen (9. Dezember 2026)
+
+Astro lief diesmal. HabitKit (6443918070) ist jetzt in Astro angelegt. Für HabitKit und Pixi sind dieselben 80 US- und 40 DE-Keywords getrackt (bei Pixi zusätzlich die alten Mood-Keywords). Werte vom 9.12., Popularität/Schwierigkeit aus Astro.
+
+### 7.1 Wo HabitKit rankt (und Pixi nicht)
+
+| Store | Keyword | Pop. | Diff. | HabitKit | Pixi |
+|---|---|---|---|---|---|
+| US | habit tracker | 60 | 70 | 2 | nicht gelistet |
+| US | streaks | 52 | 53 | 4 | nicht gelistet |
+| US | habit | 51 | 71 | 3 | nicht gelistet |
+| US | habits | 45 | 61 | 3 | nicht gelistet |
+| US | habitkit | 43 | 38 | 1 | Marke |
+| US | habit tracking | 14 | 50 | 3 | nicht gelistet |
+| US | streak | 9 | 54 | 8 | nicht gelistet |
+| DE | habit tracker | 59 | 56 | 2 | nicht gelistet |
+| DE | tracker | 46 | 67 | 3 | nicht gelistet |
+| DE | streaks | 45 | 42 | 3 | nicht gelistet |
+| DE | habit | 44 | 49 | 2 | nicht gelistet |
+| DE | habits | 37 | 50 | 2 | nicht gelistet |
+| DE | habit tracker kostenlos | 31 | 51 | 2 | nicht gelistet |
+| DE | gewohnheiten | 27 | 54 | 5 | nicht gelistet |
+| DE | ziele erreichen | 28 | 41 | 15 | nicht gelistet |
+
+HabitKit rankt bei 12 von 80 US- und 14 von 40 DE-Begriffen, fast nur bei den Wörtern aus Titel und Untertitel. Bei allem anderen (routine, goals, calendar, self care, morning routine) ist HabitKit selbst nicht in den Top 250.
+
+### 7.2 Wo Pixi heute überhaupt rankt
+
+Nur 25 von 325 getrackten US/DE-Keywords. Mit messbarem Volumen nur: US "how do you feel" (27) Platz 31, "feelings tracker" (27) Platz 66, "feelings" (33) Platz 209, DE "stimmungstagebuch" (32) Platz 161. Der Rest hat Popularität 5. "jahr in pixeln" (Platz 4 im November) ist mit dem Titelwechsel auf "Stimmungstagebuch" verloren gegangen, hatte aber ohnehin Popularität 5.
+
+### 7.3 Lücken mit Volumen und schwacher Konkurrenz (HabitKit rankt dort nicht)
+
+| Store | Keyword | Pop. | Diff. | Apps unter 100 Bewertungen in den Top 10 | Passt? |
+|---|---|---|---|---|---|
+| US | goals / goal tracker | 45 / 46 | 50 / 55 | | ja, über Titelwort "Goals" |
+| US | progress tracker | 31 | 39 | Plätze 4 bis 10 | ja |
+| US | life tracker | 29 | 36 | Plätze 2, 4 bis 10 | ja |
+| US | habit tracker widget | 29 | 21 | Plätze 3, 4, 6 bis 10 | erst mit Widget |
+| US | goal setting | 28 | 23 | Plätze 2, 6 bis 10 | ja |
+| US | year in pixels | 25 | 9 | Plätze 2 bis 10 | ja |
+| US | goal planner | 24 | 23 | Plätze 4 bis 10 | ja |
+| US | daily habits | 24 | 37 | Plätze 2, 4 bis 6 | ja |
+| US | habit calendar | 23 | 19 | Plätze 2, 3, 6 bis 10 | ja |
+| US | cute habit tracker | 21 | 19 | Plätze 2, 3, 5, 6 | ja, Zielgruppe |
+| US | consistency | 20 | 23 | Plätze 2 bis 4, 6 bis 10 | ja |
+| US | that girl | 46 | 42 | Plätze 3 bis 5 | Zielgruppe ja, Absicht Lifestyle-Planer |
+| US | accountability | 39 | 19 | viele | nein, Absicht gemischt (Versicherung, Porno-Blocker) |
+| US | quit habit / quit bad habits | 21 / 20 | 23 | viele | nur mit Quit-Funktion |
+| DE | gewohnheitstracker | 34 | 49 | Plätze 2, 6, 10 | ja, HabitKit rankt nicht |
+| DE | disziplin | 32 | 23 | Plätze 2, 3, 5, 7 | ja |
+| DE | stimmungstagebuch | 32 | 21 | Plätze 2, 5, 6, 8 bis 10 | ja, Pixi schon auf 161 |
+| DE | jahreskalender | 29 | 39 | Plätze 1, 3, 6, 9 | ja, Jahreskreis |
+| DE | ziele erreichen | 28 | 41 | Plätze 1, 5, 6 (Platz 1: 27 Bewertungen) | ja |
+| DE | morgenroutine | 26 | 19 | Plätze 1, 3 bis 6, 8, 9 (Platz 1: 18 Bewertungen) | ja |
+
+### 7.4 Entwurf Metadaten (ersetzt 4.5, noch nicht hochgeladen)
+
+Geprüft: Längen, keine Doppelungen innerhalb einer Sprache und innerhalb der Store-Paare US (en-US + es-MX) und DE (de-DE + en-GB), außer der Marke.
+
+| Sprache | Name | Untertitel | Keywords |
+|---|---|---|---|
+| en-US, en-GB | Pixi: Habit Tracker & Goals | Cute Year Circle & Routines | calendar,consistency,daily,planner,setting,progress,life,pixels,mood,self,care,aesthetic,journal |
+| es-MX | Pixi: Hábitos y Metas | Tu año en un círculo | how,do,you,feel,feelings,streak,women,checklist,quit,widget,rutina,objetivos,diario |
+| de-DE | Pixi: Gewohnheitstracker | Ziele erreichen, Morgenroutine | gewohnheiten,disziplin,stimmungstagebuch,jahreskalender,jahr,pixeln,selbstfürsorge,vorsätze,routinen |
+
+"widget" und "quit" nur behalten, wenn die neue Version das kann.

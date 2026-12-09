@@ -8,43 +8,42 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/dev_flow.dart';
+import '../../core/icons.dart';
 import '../../core/links.dart';
 import '../../core/strings.dart';
 import '../../core/theme.dart';
 import '../../data/providers.dart';
-import '../../models/templates.dart';
 import '../../services/analytics.dart';
 import '../../services/premium_service.dart';
-import '../../widgets/pixel_grid.dart';
-import '../../widgets/pixi_cat.dart';
 import '../../widgets/ui.dart';
+import '../../widgets/year_mosaic.dart';
 import 'paywall_story.dart';
 
-enum PaywallReason { maps, stats, settings }
-
-/// The one paywall.
+/// Pixi Pro. Pixi is free with four habits, so this screen can always be
+/// closed. It is shown once after the onboarding ([source] 'onboarding'),
+/// when someone wants a fifth habit ('habit_limit') and from the settings.
 ///
-/// Hard ([hard] = true): shown by the app root after the onboarding and on
-/// every launch without Premium. No close button; Pixi Premium *is* the app.
-/// Soft: people who installed the free 1.0.0 still reach it from the map
-/// limit, the statistics and the settings, with a close button.
-///
-/// Two plans: monthly with a 7-day free trial (default) and lifetime. Real
-/// prices from StoreKit, trial terms next to the button, Restore, Terms
-/// (Apple EULA) and Privacy.
+/// Two plans: monthly with a free trial (default) and lifetime. Prices and
+/// trial length come from StoreKit, the terms stand next to the button, with
+/// Restore, Terms (Apple EULA) and Privacy.
 class PaywallScreen extends ConsumerStatefulWidget {
-  const PaywallScreen({
-    super.key,
-    this.reason = PaywallReason.settings,
-    this.hard = false,
-    this.source,
-  });
+  const PaywallScreen({super.key, this.source = 'settings', this.onClose});
 
-  final PaywallReason reason;
-  final bool hard;
+  /// Where it was opened from, for analytics and the line under the title.
+  final String source;
 
-  /// Analytics source; defaults to the [reason].
-  final String? source;
+  /// Called to close the screen when it is not a pushed route. Without it
+  /// the screen pops itself.
+  final VoidCallback? onClose;
+
+  /// Tests only: stands in for the store.
+  @visibleForTesting
+  static Future<List<Package>> Function()? loadPackages;
+
+  /// Tests only: hide what only debug builds show, so pictures look like a
+  /// release build.
+  @visibleForTesting
+  static bool hideDebug = false;
 
   @override
   ConsumerState<PaywallScreen> createState() => _PaywallScreenState();
@@ -55,19 +54,18 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> with WidgetsBindi
   Package? _selected;
   bool _busy = false;
 
-  /// 'load' or 'config', mapped to text in [_errorText].
+  /// 'load' or 'config', see the error box.
   String? _error;
   int _attempt = 0;
   Timer? _retry;
+
+  bool get _debug => kDebugMode && !PaywallScreen.hideDebug;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    Analytics.instance.track('paywall_viewed', {
-      'source': widget.source ?? widget.reason.name,
-      'hard': widget.hard,
-    });
+    Analytics.instance.track('paywall_viewed', {'source': widget.source, 'hard': false});
     _load();
   }
 
@@ -80,10 +78,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> with WidgetsBindi
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Back in the app (e.g. after fixing the connection): try again.
-    if (state == AppLifecycleState.resumed && (_packages?.isEmpty ?? false)) {
-      _load(silent: true);
-    }
+    // Back in the app (for example after fixing the connection): try again.
+    if (state == AppLifecycleState.resumed && (_packages?.isEmpty ?? false)) _load(silent: true);
   }
 
   String _plan(Package? p) => switch (p?.packageType) {
@@ -92,9 +88,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> with WidgetsBindi
         _ => 'other',
       };
 
-  /// Loads the plans. StoreKit can fail for a moment, so we retry with a
-  /// growing delay and only show the error box after the quick retries.
-  /// While visible the paywall keeps retrying, it is never a dead end.
+  /// Loads the plans. StoreKit can fail for a moment, so this retries with a
+  /// growing delay and only shows the error box after the quick retries.
+  /// While the screen is open it keeps trying.
   Future<void> _load({bool silent = false}) async {
     _retry?.cancel();
     if (!silent) {
@@ -103,9 +99,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> with WidgetsBindi
         _packages = null;
       });
     }
-    final pk = (await PremiumService.instance.packages())
-        .where((p) => p.packageType == PackageType.monthly || p.packageType == PackageType.lifetime)
-        .toList();
+    var all = const <Package>[];
+    try {
+      all = await (PaywallScreen.loadPackages ?? PremiumService.instance.packages)();
+    } catch (e) {
+      debugPrint('Loading plans failed: $e');
+    }
+    final pk = all.where((p) => p.packageType == PackageType.monthly || p.packageType == PackageType.lifetime).toList();
     if (!mounted) return;
     _attempt++;
     if (pk.isNotEmpty) {
@@ -118,10 +118,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> with WidgetsBindi
       });
       return;
     }
-    Analytics.instance.track('paywall_load_failed', {
-      'attempt': _attempt,
-      'reason': PremiumService.instance.lastError ?? 'unknown',
-    });
+    Analytics.instance.track('paywall_load_failed', {'attempt': _attempt, 'reason': PremiumService.instance.lastError ?? 'unknown'});
     const quick = [2, 4, 8];
     final delay = _attempt <= quick.length ? quick[_attempt - 1] : 30;
     _retry = Timer(Duration(seconds: delay), () {
@@ -135,13 +132,25 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> with WidgetsBindi
     });
   }
 
+  void _leave() {
+    final close = widget.onClose;
+    if (close != null) {
+      close();
+    } else if (mounted) {
+      Navigator.of(context).maybePop();
+    }
+  }
+
+  void _close() {
+    Analytics.instance.track('paywall_closed', {'source': widget.source});
+    _leave();
+  }
+
   void _granted() {
     ref.read(appProvider.notifier).updateSettings((s) => s.copyWith(premium: true));
-    // The hard paywall disappears on its own (the app root rebuilds).
-    if (!widget.hard && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).t('premium_active'))));
-      Navigator.of(context).pop();
-    }
+    if (!mounted) return;
+    showPixiSnack(context, S.of(context).t('pw_active'));
+    _leave();
   }
 
   Future<void> _buy() async {
@@ -166,7 +175,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> with WidgetsBindi
     if (ok) {
       _granted();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).t('pw_no_purchase'))));
+      showPixiSnack(context, S.of(context).t('pw_no_purchase'));
     }
   }
 
@@ -178,231 +187,248 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> with WidgetsBindi
 
   Package? _find(PackageType t) => _packages?.where((p) => p.packageType == t).firstOrNull;
 
-  bool get _selectedHasTrial =>
-      _selected?.packageType == PackageType.monthly && PremiumService.freeTrial(_selected) != null;
+  /// Length of the free trial in days, as StoreKit reports it.
+  static int? _trialDays(Package? p) {
+    final intro = PremiumService.freeTrial(p);
+    if (intro == null) return null;
+    final per = switch (intro.periodUnit) { PeriodUnit.week => 7, PeriodUnit.month => 30, PeriodUnit.year => 365, _ => 1 };
+    return intro.periodNumberOfUnits * per * (intro.cycles < 1 ? 1 : intro.cycles);
+  }
+
+  int? get _selectedTrial => _selected?.packageType == PackageType.monthly ? _trialDays(_selected) : null;
 
   String _cta(S s) {
-    final p = _selected;
+    final p = _selected, trial = _selectedTrial;
     if (p == null) return s.t('pw_cta_continue');
-    if (_selectedHasTrial) return s.t('pw_cta_trial');
+    if (trial != null) return s.t('pw_cta_trial', {'n': '$trial'});
     if (p.packageType == PackageType.lifetime) return s.t('pw_cta_lifetime');
     return s.t('pw_cta_subscribe');
   }
 
   String _legal(S s) {
-    final p = _selected;
+    final p = _selected, trial = _selectedTrial;
     if (p == null) return '';
     final price = p.storeProduct.priceString;
-    final key = _selectedHasTrial
-        ? 'pw_legal_trial'
-        : p.packageType == PackageType.lifetime
-            ? 'pw_legal_lifetime'
-            : 'pw_legal_monthly';
-    return s.t(key).replaceAll('{price}', price);
+    if (trial != null) return s.t('pw_legal_trial', {'n': '$trial', 'price': price});
+    return s.t(p.packageType == PackageType.lifetime ? 'pw_legal_lifetime' : 'pw_legal_monthly', {'price': price});
   }
 
-  String _tagline(S s) {
-    if (!widget.hard && widget.reason == PaywallReason.maps) {
-      return '${s.t('free_limit_title')} ${s.t('free_limit_sub')}';
+  String _tagline(S s, int habits) {
+    if (widget.source.contains('limit')) return s.t('pw_tag_limit');
+    if (widget.source == 'onboarding' && habits > 0 && habits <= kFreeHabitLimit) return s.n('pw_tag_yours', habits);
+    return s.t('pw_tag_default');
+  }
+
+  Future<void> _open(String url) async {
+    try {
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (e) {
+      debugPrint('Opening $url failed: $e');
     }
-    final maps = ref.read(appProvider).maps;
-    if (maps.isEmpty) return s.t('pw_tagline');
-    final title = s.r(maps.first.title).trim();
-    if (title.isEmpty) return s.t('pw_tagline');
-    return s.t('pw_tagline_map').replaceAll('{map}', title);
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context);
-    final maps = ref.watch(appProvider).maps;
-    final accent = maps.isNotEmpty ? maps.first.baseColor : BaseColors.violet;
+    final s = S.of(context), accent = ref.watch(accentProvider), today = ref.watch(todayProvider);
+    final habits = ref.watch(habitsProvider).length;
     final pad = MediaQuery.of(context).padding;
-    final monthly = _find(PackageType.monthly);
-    final lifetime = _find(PackageType.lifetime);
+    final monthly = _find(PackageType.monthly), lifetime = _find(PackageType.lifetime);
+    final monthlyTrial = _trialDays(monthly);
+    final demo = StoryDemo(today, de: s.isDe);
 
-    final page = Scaffold(
+    return Scaffold(
       backgroundColor: PixiColors.paper,
-      body: Stack(
-        children: [
-          PageGlow(color: accent),
-          Column(
-            children: [
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(24, pad.top + 4, 24, 8),
-                  children: [
-                    GestureDetector(
-                      onLongPress: kDebugMode ? PremiumService.instance.debugGrant : null,
-                      child: Center(child: GlowingCat(color: accent, size: 92, catId: 'happy')),
+      body: Column(children: [
+        Expanded(
+          child: Stack(children: [
+            ListView(
+              padding: EdgeInsets.fromLTRB(20, pad.top + 20, 20, 18),
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onLongPress: kDebugMode
+                      ? () {
+                          PremiumService.instance.debugGrant();
+                          _granted();
+                        }
+                      : null,
+                  child: _Hero(demo: demo, accent: accent),
+                ),
+                const SizedBox(height: 10),
+                Text(s.t('pw_title'), textAlign: TextAlign.center, style: PixiText.heavy(28)),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Text(_tagline(s, habits), textAlign: TextAlign.center, style: PixiText.w(15, 500, color: PixiColors.inkSoft, height: 1.36)),
+                ),
+                const SizedBox(height: 14),
+                _Benefit(icon: 'ring', color: PixiColors.habit[2], title: s.t('pw_b_habits_t'), body: s.t('pw_b_habits_b')),
+                _Benefit(icon: 'palette', color: PixiColors.habit[3], title: s.t('pw_b_themes_t'), body: s.t('pw_b_themes_b')),
+                _Benefit(icon: 'coin', color: PixiColors.habit[4], title: s.t('pw_b_once_t'), body: s.t('pw_b_once_b')),
+                _Benefit(icon: 'heart', color: PixiColors.habit[1], title: s.t('pw_b_indie_t'), body: s.t('pw_b_indie_b')),
+                const SizedBox(height: 4),
+                if (_packages == null && _error == null)
+                  SizedBox(height: 150, child: Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(color: accent, strokeWidth: 2.6))))
+                else if (_error != null)
+                  _ErrorBox(message: s.t(_error == 'config' ? 'pw_error_config' : 'pw_error_load'), retry: s.t('pw_try_again'), onRetry: _load)
+                else ...[
+                  if (monthly != null)
+                    _PlanCard(
+                      title: s.t('pw_plan_monthly'),
+                      badge: monthlyTrial != null ? s.t('pw_badge_trial', {'n': '$monthlyTrial'}) : null,
+                      badgeStrong: true,
+                      price: monthly.storeProduct.priceString,
+                      unit: s.t('pw_unit_month'),
+                      sub: s.t('pw_sub_monthly'),
+                      selected: _selected == monthly,
+                      accent: accent,
+                      onTap: () => _select(monthly),
                     ),
-                    Text('Pixi Premium', textAlign: TextAlign.center, style: PixiText.title(size: 30)),
-                    const SizedBox(height: 4),
-                    Text(_tagline(s),
-                        textAlign: TextAlign.center, style: PixiText.body1(size: 15, color: PixiColors.muted)),
-                    const SizedBox(height: 18),
-                    _Benefit(icon: Icons.grid_view_rounded, color: accent, title: s.t('pw_b_maps_t'), body: s.t('pw_b_maps_b')),
-                    _Benefit(icon: Icons.insights_rounded, color: accent, title: s.t('pw_b_stats_t'), body: s.t('pw_b_stats_b')),
-                    _Benefit(icon: Icons.donut_large_rounded, color: accent, title: s.t('pw_b_wheel_t'), body: s.t('pw_b_wheel_b')),
-                    _Benefit(icon: Icons.wb_twilight_rounded, color: accent, title: s.t('pw_b_morning_t'), body: s.t('pw_b_morning_b')),
+                  if (lifetime != null) ...[
                     const SizedBox(height: 8),
-                    if (_packages == null && _error == null)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 28),
-                        child: Center(child: CircularProgressIndicator(color: PixiColors.ink, strokeWidth: 2.4)),
-                      )
-                    else if (_error != null)
-                      _ErrorBox(
-                        message: s.t(_error == 'config' ? 'pw_error_config' : 'pw_error_load'),
-                        retry: s.t('pw_try_again'),
-                        onRetry: _load,
-                      )
-                    else ...[
-                      if (monthly != null)
-                        _PlanCard(
-                          title: s.t('pw_plan_monthly'),
-                          badge: PremiumService.freeTrial(monthly) != null ? s.t('pw_badge_trial') : null,
-                          price: s.t('pw_price_month').replaceAll('{price}', monthly.storeProduct.priceString),
-                          sub: s.t(PremiumService.freeTrial(monthly) != null ? 'pw_sub_trial' : 'pw_sub_monthly'),
-                          selected: _selected == monthly,
-                          accent: accent,
-                          onTap: () => _select(monthly),
-                        ),
-                      if (lifetime != null) ...[
-                        const SizedBox(height: 10),
-                        _PlanCard(
-                          title: s.t('pw_plan_lifetime'),
-                          badge: s.t('pw_badge_best'),
-                          price: s.t('pw_price_once').replaceAll('{price}', lifetime.storeProduct.priceString),
-                          sub: s.t('pw_sub_lifetime'),
-                          selected: _selected == lifetime,
-                          accent: accent,
-                          onTap: () => _select(lifetime),
-                        ),
-                      ],
-                    ],
-                    const SizedBox(height: 18),
-                    const SocialProof(),
-                    const SizedBox(height: 30),
-                    ...paywallStory(context),
-                    const SizedBox(height: 12),
-                  ],
-                ),
-              ),
-              // Sticky footer: one CTA and the legal lines.
-              Container(
-                padding: EdgeInsets.fromLTRB(24, 12, 24, pad.bottom + 10),
-                decoration: const BoxDecoration(
-                  color: PixiColors.paper,
-                  border: Border(top: BorderSide(color: PixiColors.line)),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    PrimaryButton(
-                      label: _cta(s),
-                      loading: _busy,
-                      onPressed: _selected == null ? null : _buy,
+                    _PlanCard(
+                      title: s.t('pw_plan_lifetime'),
+                      badge: s.t('pw_badge_once'),
+                      price: lifetime.storeProduct.priceString,
+                      unit: s.t('pw_unit_once'),
+                      sub: s.t('pw_sub_lifetime'),
+                      selected: _selected == lifetime,
+                      accent: accent,
+                      onTap: () => _select(lifetime),
                     ),
-                    const SizedBox(height: 8),
-                    Text(_legal(s),
-                        textAlign: TextAlign.center, style: PixiText.label(size: 11, color: PixiColors.muted)),
-                    const SizedBox(height: 2),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        _Link(label: s.t('pw_restore'), onTap: _restore),
-                        Text('·', style: PixiText.label()),
-                        _Link(label: s.t('terms'), onTap: () => _open(Links.terms)),
-                        Text('·', style: PixiText.label()),
-                        _Link(label: s.t('privacy'), onTap: () => _open(Links.privacy)),
-                      ],
-                    ),
-                    if (kDebugMode)
-                      ValueListenableBuilder<String>(
-                        valueListenable: Analytics.debugStatus,
-                        builder: (context, v, _) =>
-                            Text('analytics: $v', style: const TextStyle(fontSize: 10, color: Colors.red)),
-                      ),
                   ],
-                ),
-              ),
-            ],
-          ),
-          if (!widget.hard)
+                ],
+                const SizedBox(height: 12),
+                _FreeNote(title: s.t('pw_free_title'), body: s.t('pw_free_body')),
+                const SizedBox(height: 12),
+                const SocialProof(),
+                const SizedBox(height: 34),
+                ...paywallStory(context, demo: demo),
+              ],
+            ),
             Positioned(
-              top: pad.top + 8,
+              top: pad.top + 6,
               right: 16,
-              child: CircleIconButton(
-                icon: Icons.close_rounded,
-                onTap: () {
-                  Analytics.instance.track('paywall_closed', {'source': widget.source ?? widget.reason.name});
-                  Navigator.of(context).pop();
-                },
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (_debug) ...[
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      DevFlow.paywallSkipped.value = true;
+                      _leave();
+                    },
+                    child: Container(
+                      height: 32,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(color: PixiColors.dim, borderRadius: BorderRadius.circular(16)),
+                      alignment: Alignment.center,
+                      child: Text('Skip (debug)', style: PixiText.w(12.5, 700, color: PixiColors.inkSoft)),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                RoundBtn('x', onTap: _close),
+              ]),
+            ),
+          ]),
+        ),
+        // Sticky footer: one button and the terms that belong to it.
+        Container(
+          padding: EdgeInsets.fromLTRB(20, 12, 20, pad.bottom + 6),
+          decoration: const BoxDecoration(color: PixiColors.paper, border: Border(top: BorderSide(color: PixiColors.line))),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Stack(alignment: Alignment.center, children: [
+              PrimaryBtn(label: _busy ? '' : _cta(s), color: accent, onTap: _selected == null ? null : (_busy ? () {} : _buy)),
+              if (_busy) const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.6)),
+            ]),
+            if (_selected != null) ...[
+              const SizedBox(height: 8),
+              Text(_legal(s), textAlign: TextAlign.center, style: PixiText.w(11, 500, color: PixiColors.muted, height: 1.3)),
+            ],
+            const SizedBox(height: 2),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              _Link(label: s.t('pw_restore'), onTap: _restore),
+              Text('·', style: PixiText.label()),
+              _Link(label: s.t('pw_terms'), onTap: () => _open(Links.terms)),
+              Text('·', style: PixiText.label()),
+              _Link(label: s.t('pw_privacy'), onTap: () => _open(Links.privacy)),
+            ]),
+            if (_debug)
+              ValueListenableBuilder<String>(
+                valueListenable: Analytics.debugStatus,
+                builder: (context, v, _) => Text('analytics: $v', style: const TextStyle(fontSize: 10, color: PixiColors.danger)),
+              ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Five year circles side by side, wider than the screen: there is room for
+/// more than fits.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.demo, required this.accent});
+  final StoryDemo demo;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    // demo habit, colour, size, ticked today
+    final items = [
+      (3, PixiColors.habit[3], 58.0, false),
+      (1, PixiColors.habit[0], 74.0, true),
+      (0, accent, 100.0, true),
+      (4, PixiColors.habit[4], 74.0, true),
+      (2, PixiColors.habit[6], 58.0, false),
+    ];
+    return SizedBox(
+      height: 116,
+      child: OverflowBox(
+        maxWidth: double.infinity,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (final (i, color, size, done) in items)
+            Container(
+              width: size + 16,
+              height: size + 16,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: const BoxDecoration(color: PixiColors.card, shape: BoxShape.circle, boxShadow: kCardShadow),
+              alignment: Alignment.center,
+              child: YearMosaic(
+                year: demo.year,
+                states: demo.states(i),
+                color: color,
+                size: size,
+                r0: 44,
+                center: Tick(done: done, color: color, size: size * .29, border: size > 90 ? 2.5 : 2),
               ),
             ),
-          if (kDevFlow && widget.hard)
-            Positioned(
-              top: pad.top + 4,
-              right: 12,
-              child: TextButton(
-                style: TextButton.styleFrom(
-                  backgroundColor: Colors.black.withValues(alpha: 0.06),
-                  visualDensity: VisualDensity.compact,
-                ),
-                onPressed: () => DevFlow.paywallSkipped.value = true,
-                child: const Text('Skip (debug)'),
-              ),
-            ),
-        ],
+        ]),
       ),
     );
-    // The hard paywall cannot be swiped away.
-    return widget.hard ? PopScope(canPop: false, child: page) : page;
-  }
-
-  Future<void> _open(String url) async {
-    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
 }
 
 class _Benefit extends StatelessWidget {
   const _Benefit({required this.icon, required this.color, required this.title, required this.body});
-  final IconData icon;
+  final String icon, title, body;
   final Color color;
-  final String title;
-  final String body;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 11),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, size: 18, color: PixiColors.ink),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: PixiText.body1(size: 15, color: PixiColors.ink).copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 1),
-                Text(body, style: PixiText.label(size: 12.5)),
-              ],
-            ),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 9),
+      child: Row(children: [
+        IconTile(icon, color: color, ground: color.tint(.15), size: 38, radius: 12, iconSize: 19),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: PixiText.title(size: 15.5)),
+            const SizedBox(height: 1),
+            Text(body, style: PixiText.label(size: 13)),
+          ]),
+        ),
+      ]),
     );
   }
 }
@@ -411,147 +437,165 @@ class _PlanCard extends StatelessWidget {
   const _PlanCard({
     required this.title,
     required this.price,
+    required this.unit,
     required this.sub,
     required this.selected,
     required this.accent,
     required this.onTap,
     this.badge,
+    this.badgeStrong = false,
   });
 
-  final String title;
-  final String price;
-  final String sub;
-  final bool selected;
+  final String title, price, unit, sub;
+  final String? badge;
+  final bool badgeStrong, selected;
   final Color accent;
   final VoidCallback onTap;
-  final String? badge;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.fromLTRB(14, 12, 16, 12),
         decoration: BoxDecoration(
-          color: PixiColors.card,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: selected ? PixiColors.ink : PixiColors.line, width: selected ? 2 : 1),
-          boxShadow: [
-            if (selected) BoxShadow(color: accent.withValues(alpha: 0.28), blurRadius: 28),
-          ],
+          color: selected ? accent.tint(.06) : PixiColors.card,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: selected ? accent : Colors.transparent, width: 2),
+          boxShadow: selected ? null : kCardShadow,
         ),
-        child: Row(
-          children: [
-            Icon(
-              selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-              color: selected ? PixiColors.ink : PixiColors.faint,
+        child: Row(children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: selected ? accent : Colors.transparent,
+              border: Border.all(color: selected ? accent : PixiColors.faint, width: 1.8),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(child: Text(title, overflow: TextOverflow.ellipsis, style: PixiText.title(size: 18))),
-                      if (badge != null) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(color: PixiColors.ink, borderRadius: BorderRadius.circular(999)),
-                          child: Text(badge!, style: PixiText.label(size: 10, color: Colors.white)),
-                        ),
-                      ],
-                    ],
+            alignment: Alignment.center,
+            child: selected ? const PixiIcon('check', size: 13, stroke: 3, color: Colors.white) : null,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.title(size: 16.5))),
+                if (badge != null) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(color: badgeStrong ? accent : PixiColors.soft, borderRadius: BorderRadius.circular(9)),
+                    child: Text(badge!, style: PixiText.w(11.5, 700, color: badgeStrong ? Colors.white : PixiColors.inkSoft)),
                   ),
-                  const SizedBox(height: 3),
-                  Text(price, style: PixiText.body1(size: 15, color: PixiColors.ink).copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 1),
-                  Text(sub, style: PixiText.label(size: 12)),
                 ],
-              ),
-            ),
-          ],
-        ),
+              ]),
+              const SizedBox(height: 3),
+              Text(sub, maxLines: 2, style: PixiText.label(size: 12.5)),
+            ]),
+          ),
+          const SizedBox(width: 10),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(price, style: PixiText.w(17, 800, spacing: -.3)),
+            const SizedBox(height: 2),
+            Text(unit, style: PixiText.label(size: 12.5)),
+          ]),
+        ]),
       ),
     );
   }
 }
 
-/// Social proof, version 1 (no reviews yet): three researched numbers.
-/// Version 2 replaces it with real App Store reviews once there are some.
+/// What nobody has to pay for.
+class _FreeNote extends StatelessWidget {
+  const _FreeNote({required this.title, required this.body});
+  final String title, body;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(16, 13, 16, 14),
+        decoration: BoxDecoration(color: PixiColors.soft, borderRadius: BorderRadius.circular(20)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title.toUpperCase(), style: PixiText.caps()),
+          const SizedBox(height: 5),
+          Text(body, style: PixiText.w(14, 600, color: PixiColors.inkSoft, height: 1.36)),
+        ]),
+      );
+}
+
+/// Social proof, version 1 (no reviews yet): two researched numbers and one
+/// fact about the app. Version 2 replaces it with real App Store reviews
+/// once there are some.
 class SocialProof extends StatelessWidget {
   const SocialProof({super.key});
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    Widget tile(String n, String t) => Expanded(
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
-            decoration: BoxDecoration(
-              color: PixiColors.card,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: PixiColors.line),
-            ),
-            child: Column(
-              children: [
-                Text(n, style: PixiText.title(size: 28)),
-                const SizedBox(height: 2),
-                Text(t, textAlign: TextAlign.center, style: PixiText.label(size: 11.5, color: PixiColors.inkSoft)),
-              ],
-            ),
+    Widget tile(int i, Color color) => Expanded(
+          child: PCard(
+            radius: 20,
+            padding: const EdgeInsets.fromLTRB(10, 13, 10, 13),
+            child: Column(children: [
+              Text(s.t('pw_proof_${i}_n'), style: PixiText.heavy(26, color: color.mix(PixiColors.ink, .18))),
+              const SizedBox(height: 4),
+              Text(s.t('pw_proof_${i}_t'), textAlign: TextAlign.center, style: PixiText.label(size: 12, color: PixiColors.inkSoft)),
+            ]),
           ),
         );
-    return Column(
-      children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              tile(s.t('pw_proof_1_n'), s.t('pw_proof_1_t')),
-              const SizedBox(width: 8),
-              tile(s.t('pw_proof_2_n'), s.t('pw_proof_2_t')),
-              const SizedBox(width: 8),
-              tile(s.t('pw_proof_3_n'), s.t('pw_proof_3_t')),
-            ],
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(s.t('pw_proof_src'), style: PixiText.label(size: 10.5).copyWith(fontStyle: FontStyle.italic)),
-      ],
-    );
+    return Column(children: [
+      IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          tile(1, PixiColors.habit[4]),
+          const SizedBox(width: 8),
+          tile(2, PixiColors.habit[0]),
+          const SizedBox(width: 8),
+          tile(3, PixiColors.habit[2]),
+        ]),
+      ),
+      const SizedBox(height: 8),
+      Text(s.t('pw_proof_src'), textAlign: TextAlign.center, style: PixiText.label(size: 11.5)),
+    ]);
   }
 }
 
 class _ErrorBox extends StatelessWidget {
   const _ErrorBox({required this.message, required this.retry, required this.onRetry});
-  final String message;
-  final String retry;
+  final String message, retry;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: PixiColors.card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: PixiColors.line),
-      ),
-      child: Column(
-        children: [
-          Text(message, textAlign: TextAlign.center, style: PixiText.body1(size: 14)),
-          // Tiny technical reason: lets a user screenshot tell us what the store said.
-          if (PremiumService.instance.lastError case final reason?) ...[
-            const SizedBox(height: 6),
-            Text(reason.split(':').first, textAlign: TextAlign.center, style: PixiText.label(size: 10.5)),
-          ],
+    final reason = PremiumService.instance.lastError;
+    return PCard(
+      radius: 22,
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+      child: Column(children: [
+        Text(message, textAlign: TextAlign.center, style: PixiText.w(14.5, 600, height: 1.36)),
+        // Tiny technical reason: lets a user's screenshot tell what the store said.
+        if (reason != null) ...[
           const SizedBox(height: 6),
-          TextButton(onPressed: onRetry, child: Text(retry, style: PixiText.label(color: PixiColors.ink))),
+          Text(reason.split(':').first, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: PixiText.label(size: 11)),
         ],
-      ),
+        const SizedBox(height: 12),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onRetry,
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            decoration: BoxDecoration(color: PixiColors.soft, borderRadius: BorderRadius.circular(20)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const PixiIcon('repeat', size: 16, stroke: 2, color: PixiColors.ink),
+              const SizedBox(width: 7),
+              Text(retry, style: PixiText.w(14, 700)),
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -562,13 +606,12 @@ class _Link extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => TextButton(
-        onPressed: onTap,
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          child: Text(label, style: PixiText.w(12.5, 600, color: PixiColors.inkSoft)),
         ),
-        child: Text(label, style: PixiText.label(size: 12, color: PixiColors.inkSoft)),
       );
 }

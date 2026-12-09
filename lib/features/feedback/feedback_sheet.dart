@@ -1,22 +1,23 @@
-import 'package:flutter/material.dart';
+import 'dart:math';
 
-import '../../core/links.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/strings.dart';
 import '../../core/theme.dart';
+import '../../data/providers.dart';
 import '../../services/analytics.dart';
 import '../../services/review_service.dart';
 import '../../services/support_service.dart';
-import '../../widgets/pixi_cat.dart';
 import '../../widgets/ui.dart';
-
-/// Where feedback mails go.
-const String kFeedbackEmail = Links.supportEmail;
 
 enum FeedbackKind { streak }
 
-/// Small, friendly feedback prompt, shown once after the first 3-day streak.
-/// "Gut" leads to Apple's rating sheet, anything else to a short mail.
-class FeedbackSheet extends StatefulWidget {
+/// Small, friendly question, shown once after the first three-day streak.
+/// "Good" leads to Apple's rating sheet, anything else to a short mail to the
+/// developer.
+class FeedbackSheet extends ConsumerStatefulWidget {
   const FeedbackSheet({super.key, required this.kind});
   final FeedbackKind kind;
 
@@ -25,17 +26,18 @@ class FeedbackSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      backgroundColor: PixiColors.paper,
       builder: (_) => FeedbackSheet(kind: kind),
     );
   }
 
   @override
-  State<FeedbackSheet> createState() => _FeedbackSheetState();
+  ConsumerState<FeedbackSheet> createState() => _FeedbackSheetState();
 }
 
-class _FeedbackSheetState extends State<FeedbackSheet> {
-  int? _rating; // 0 bad, 1 meh, 2 good
-  final _text = TextEditingController();
+class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
+  /// 0 not really, 1 so-so, 2 good.
+  int? _rating;
   String _choice = 'dismissed';
 
   @override
@@ -47,109 +49,167 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
   @override
   void dispose() {
     Analytics.instance.track('review_ask_answered', {'choice': _choice});
-    _text.dispose();
     super.dispose();
   }
 
-  Future<void> _send() async {
-    final s = S.of(context);
-    await SupportService.sendFeedback(
-      source: 'review_ask',
-      body: '${['👎', '😐', '👍'][_rating ?? 1]}\n\n${_text.text}',
-    );
-    if (mounted) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(s.t('fb_thanks'))));
-      Navigator.of(context).pop();
+  void _act() {
+    final r = _rating;
+    if (r == null) return;
+    _choice = const ['bad', 'meh', 'good'][r];
+    final s = S.of(context), messenger = ScaffoldMessenger.maybeOf(context);
+    Navigator.of(context).pop();
+    if (r == 2) {
+      ReviewService.ask();
+      return;
     }
+    SupportService.sendFeedback(source: 'review_ask', body: 'How Pixi is going: ${r == 0 ? 'not really' : 'so-so'}\n\n');
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(s.t('fb_thanks'), style: PixiText.body1(color: Colors.white, size: 14)),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: PixiColors.ink,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        duration: const Duration(seconds: 2),
+      ));
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context);
+    final s = S.of(context), accent = ref.watch(accentProvider), r = _rating;
+    const colors = [3, 0, 4]; // plum, amber, teal
     return Padding(
-      padding: EdgeInsets.fromLTRB(24, 16, 24, 24 + MediaQuery.of(context).viewInsets.bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(s.t('fb_streak_title'), style: PixiText.title(size: 22)),
-                    const SizedBox(height: 4),
-                    Text(s.t('fb_streak_sub'), style: PixiText.body1(color: PixiColors.muted)),
-                  ],
-                ),
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 10 + MediaQuery.of(context).viewInsets.bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SheetGrab(),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(s.t('fb_${widget.kind.name}_title'), style: PixiText.serif(26)),
+        ),
+        const SizedBox(height: 6),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(s.t('fb_${widget.kind.name}_sub'), style: PixiText.w(15, 500, color: PixiColors.inkSoft, height: 1.38)),
+        ),
+        const SizedBox(height: 20),
+        Row(children: [
+          for (final (i, key) in const ['fb_bad', 'fb_meh', 'fb_good'].indexed) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(
+              child: _Choice(
+                mood: i,
+                label: s.t(key),
+                color: PixiColors.habit[colors[i]],
+                selected: r == i,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _rating = i);
+                },
               ),
-              const PixiCat(size: 84, catId: 'happy'),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              for (final (i, label) in [s.t('fb_bad'), s.t('fb_meh'), s.t('fb_good')].indexed) ...[
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => setState(() => _rating = i),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      decoration: BoxDecoration(
-                        color: _rating == i ? PixiColors.ink : PixiColors.card,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: _rating == i ? PixiColors.ink : PixiColors.line),
-                      ),
-                      child: Center(
-                        child: Text(label,
-                            style: PixiText.label(size: 14, color: _rating == i ? Colors.white : PixiColors.ink)),
-                      ),
-                    ),
+            ),
+          ],
+        ]),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          // nothing to press before there is an answer
+          child: r == null
+              ? const SizedBox(width: double.infinity, height: 8)
+              : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 16, 6, 18),
+                    child: Text(s.t(r == 2 ? 'fb_good_note' : 'fb_tell'), textAlign: TextAlign.center, style: PixiText.label(size: 14, color: PixiColors.inkSoft)),
                   ),
-                ),
-                if (i < 2) const SizedBox(width: 8),
-              ],
-            ],
+                  PrimaryBtn(label: s.t(r == 2 ? 'fb_rate' : 'fb_send'), color: accent, onTap: _act),
+                ]),
+        ),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            _choice = 'later';
+            Navigator.of(context).pop();
+          },
+          child: Container(
+            height: 46,
+            alignment: Alignment.center,
+            child: Text(s.t('fb_later'), style: PixiText.w(15.5, 700, color: PixiColors.inkSoft)),
           ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 250),
-            child: _rating == null || _rating == 2
-                ? const SizedBox.shrink()
-                : Padding(
-                    padding: const EdgeInsets.only(top: 14),
-                    child: TextField(
-                      controller: _text,
-                      maxLines: 3,
-                      decoration: InputDecoration(hintText: s.t('fb_tell')),
-                    ),
-                  ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({required this.mood, required this.label, required this.color, required this.selected, required this.onTap});
+  final int mood;
+  final String label;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 170),
+        height: 96,
+        decoration: BoxDecoration(
+          color: selected ? color.tint(.11) : PixiColors.card,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: selected ? color : Colors.transparent, width: 1.8),
+          boxShadow: selected ? null : kCardShadow,
+        ),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          AnimatedScale(
+            scale: selected ? 1.12 : 1,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutBack,
+            child: CustomPaint(size: const Size.square(36), painter: _FacePainter(mood, color, selected)),
           ),
-          const SizedBox(height: 16),
-          PrimaryButton(
-            label: _rating == 2 ? s.t('rate') : s.t('fb_send'),
-            onPressed: _rating == null
-                ? null
-                : () {
-                    _choice = ['bad', 'meh', 'good'][_rating!];
-                    if (_rating == 2) {
-                      Navigator.of(context).pop();
-                      ReviewService.ask();
-                    } else {
-                      _send();
-                    }
-                  },
-          ),
-          SecondaryButton(
-            label: s.t('later'),
-            onPressed: () {
-              _choice = 'later';
-              Navigator.of(context).pop();
-            },
-          ),
-        ],
+          const SizedBox(height: 9),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(14, 700, color: selected ? PixiColors.ink : PixiColors.inkSoft)),
+        ]),
       ),
     );
   }
+}
+
+/// A drawn face: mouth down, straight or up.
+class _FacePainter extends CustomPainter {
+  _FacePainter(this.mood, this.color, this.filled);
+  final int mood;
+  final Color color;
+  final bool filled;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero), r = size.width / 2 - 1.2, u = size.width / 36;
+    canvas.drawCircle(c, r, Paint()..color = filled ? color : color.tint(.16));
+    final ink = filled ? Colors.white : color;
+    final dot = Paint()..color = ink;
+    canvas.drawCircle(c + Offset(-5.6 * u, -3.4 * u), 1.7 * u, dot);
+    canvas.drawCircle(c + Offset(5.6 * u, -3.4 * u), 1.7 * u, dot);
+    final line = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.3 * u
+      ..strokeCap = StrokeCap.round;
+    final y = c.dy + 6.2 * u;
+    switch (mood) {
+      case 0:
+        canvas.drawArc(Rect.fromCenter(center: Offset(c.dx, y + 4.2 * u), width: 13 * u, height: 9 * u), pi * 1.14, pi * .72, false, line);
+      case 1:
+        canvas.drawLine(Offset(c.dx - 5.4 * u, y), Offset(c.dx + 5.4 * u, y), line);
+      default:
+        canvas.drawArc(Rect.fromCenter(center: Offset(c.dx, y - 3.6 * u), width: 14 * u, height: 10 * u), pi * .14, pi * .72, false, line);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _FacePainter old) => old.mood != mood || old.color != color || old.filled != filled;
 }

@@ -1,51 +1,96 @@
-import 'dart:math' as math;
+import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/links.dart';
+import '../../core/demo_data.dart';
+import '../../core/icons.dart';
+import '../../core/stats.dart';
 import '../../core/strings.dart';
 import '../../core/theme.dart';
-import '../../models/templates.dart';
+import '../../models/habit.dart';
 import '../../services/analytics.dart';
-import '../../widgets/pixi_cat.dart';
+import '../../services/support_service.dart';
+import '../../widgets/ui.dart';
+import '../../widgets/year_mosaic.dart';
+import '../home/home_screen.dart' show HabitCard;
 
-/// The scrollable "sales story" under the plan cards: why keeping a pixel
-/// per day works (four research findings, each with its own animation) and
-/// what Pixi feels like after the paywall.
+/// A complete demo year for the pictures of the paywall: the year before
+/// [today]'s, so it looks the same in January as in December.
+class StoryDemo {
+  StoryDemo(DateTime today, {bool de = false})
+      : year = today.year - 1,
+        end = DateTime(today.year - 1, 12, 31),
+        data = Demo.data(today: DateTime(today.year - 1, 12, 31), de: de);
+
+  final int year;
+  final DateTime end;
+  final AppData data;
+
+  List<int> states(int i) => yearStates(data.habits[i], data.doneOf(data.habits[i].id), year, today: end);
+}
+
+/// The scrollable part under the plan cards: three findings about habits,
+/// each with its own small animation, what Pixi is like after this screen,
+/// and who makes it.
 ///
-/// Returned as a list so the surrounding ListView builds each card lazily:
-/// every card animates in the moment it scrolls into view.
+/// Returned as a list and spread into the paywall's ListView. Every card
+/// plays (and counts as seen for `paywall_section_viewed`) once it is really
+/// on screen.
 ///
-/// Sources (checked; keep claims at this level of certainty):
-///  * Fredrickson & Kahneman 1993, J. Personality and Social Psychology,
-///    "Duration neglect in retrospective evaluations of affective episodes":
-///    remembered episodes are judged by peak and end (peak-end rule).
-///  * Lieberman et al. 2007, Psychological Science, "Putting feelings into
-///    words": affect labeling lowers the amygdala response.
-///  * Harkin et al. 2016, Psychological Bulletin: meta-analysis of 138
-///    studies (N = 19,951), monitoring goal progress promotes goal
-///    attainment; larger effects when progress is physically recorded.
-///  * Lally et al. 2010, European Journal of Social Psychology: median 66
-///    days until a new behaviour is automatic (range 18 to 254).
-List<Widget> paywallStory(BuildContext context) => const [
-      _StoryHeader(),
-      _Reveal(section: 'memory', child: _MemoryCard()),
-      _Reveal(section: 'naming', child: _NamingCard()),
-      _Reveal(section: 'tracking', child: _TrackingCard()),
-      _Reveal(section: 'patterns', child: _PatternCard()),
-      SizedBox(height: 18),
-      _Reveal(section: 'calm', child: _CalmCard()),
-      SizedBox(height: 22),
-      _Reveal(section: 'footer', child: _CatFooter()),
-    ];
+/// Sources (checked; keep the claims at this level of certainty):
+///  * Harkin et al. 2016, Psychological Bulletin 142(2), "Does monitoring
+///    goal progress promote goal attainment?": meta-analysis of 138 studies
+///    (N = 19,951); monitoring progress promotes goal attainment, more so
+///    when the progress is physically recorded.
+///  * Lally et al. 2010, European Journal of Social Psychology 40(6), "How
+///    are habits formed": 96 volunteers at University College London; median
+///    66 days until a new behaviour was automatic, range 18 to 254; missing
+///    one opportunity did not materially affect the process.
+List<Widget> paywallStory(BuildContext context, {required StoryDemo demo}) {
+  final s = S.of(context);
+  return [
+    const _StoryHeader(),
+    _Reveal(
+      section: 'tracking',
+      builder: (t) => _StoryCard(
+        color: PixiColors.habit[4],
+        eyebrow: s.t('pw_track_eyebrow'),
+        headline: s.t('pw_track_title'),
+        art: _FillArt(t: t, demo: demo),
+        body: s.t('pw_track_body'),
+        source: s.t('pw_track_src'),
+      ),
+    ),
+    _Reveal(
+      section: 'time',
+      builder: (t) => _StoryCard(
+        color: PixiColors.habit[0],
+        eyebrow: s.t('pw_time_eyebrow'),
+        headline: s.t('pw_time_title'),
+        art: _TimeArt(t: t),
+        body: s.t('pw_time_body'),
+        source: s.t('pw_time_src'),
+      ),
+    ),
+    _Reveal(
+      section: 'gaps',
+      builder: (t) => _StoryCard(
+        color: PixiColors.habit[6],
+        eyebrow: s.t('pw_gap_eyebrow'),
+        headline: s.t('pw_gap_title'),
+        art: _GapArt(t: t),
+        body: s.t('pw_gap_body'),
+        source: s.t('pw_gap_src'),
+      ),
+    ),
+    const SizedBox(height: 14),
+    _Reveal(section: 'calm', ms: 900, builder: (t) => _CalmCard(demo: demo)),
+    const SizedBox(height: 26),
+    _Reveal(section: 'footer', ms: 900, builder: (t) => _Footer(demo: demo)),
+  ];
+}
 
-// Mood colours of the "mood" template, from heavy to radiant.
-List<Color> get _mood => [for (final l in templateById('mood').levels) l.color];
-// Sleep colours, from barely slept to deep sleep.
-List<Color> get _sleep => [for (final l in templateById('sleep').levels) l.color];
-
-// ---------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // Scaffolding
 
 class _StoryHeader extends StatelessWidget {
@@ -55,732 +100,437 @@ class _StoryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        children: [
-          const Icon(Icons.keyboard_arrow_down_rounded, color: PixiColors.muted, size: 28),
-          const SizedBox(height: 6),
-          _Eyebrow(s.t('pw_story_eyebrow')),
-          const SizedBox(height: 6),
-          Text(s.t('pw_story_title'), textAlign: TextAlign.center, style: PixiText.title(size: 27)),
-          const SizedBox(height: 8),
-          Text(s.t('pw_story_sub'), textAlign: TextAlign.center, style: PixiText.body1(size: 14, color: PixiColors.muted)),
-        ],
-      ),
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 18),
+      child: Column(children: [
+        const PixiIcon('down', size: 24, color: PixiColors.faint, stroke: 2),
+        const SizedBox(height: 10),
+        Text(s.t('pw_story_eyebrow').toUpperCase(), style: PixiText.caps()),
+        const SizedBox(height: 8),
+        Text(s.t('pw_story_title'), textAlign: TextAlign.center, style: PixiText.serif(27)),
+        const SizedBox(height: 8),
+        Text(s.t('pw_story_sub'), textAlign: TextAlign.center, style: PixiText.w(14.5, 500, color: PixiColors.inkSoft, height: 1.35)),
+      ]),
     );
   }
 }
 
-class _Eyebrow extends StatelessWidget {
-  const _Eyebrow(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-        text,
-        style: PixiText.label(size: 11.5, color: BaseColors.plum).copyWith(letterSpacing: 1.4, fontWeight: FontWeight.w800),
-      );
-}
-
-/// Fades and lifts its child in the first time it is built.
-class _Reveal extends StatelessWidget {
-  const _Reveal({required this.section, required this.child});
+/// Fades and lifts its child in once it is really on screen, and hands the
+/// child a value that runs from 0 to 1 from that moment (for its picture).
+class _Reveal extends StatefulWidget {
+  const _Reveal({required this.section, required this.builder, this.ms = 2600});
   final String section;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    // Built lazily by the ListView, i.e. when it scrolls near the viewport:
-    // good enough as a "scrolled this far" signal for the paywall funnel.
-    Analytics.instance.trackOnce('pw_$section', 'paywall_section_viewed', {'section': section});
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 650),
-      curve: Curves.easeOutCubic,
-      builder: (context, v, child) => Opacity(
-        opacity: v,
-        child: Transform.translate(offset: Offset(0, 24 * (1 - v)), child: child),
-      ),
-      child: child,
-    );
-  }
-}
-
-/// Drives an illustration from 0 to 1 once.
-class _Play extends StatelessWidget {
-  const _Play({required this.builder, this.ms = 1800, this.curve = Curves.easeInOutCubic});
-  final Widget Function(BuildContext context, double t) builder;
   final int ms;
-  final Curve curve;
+  final Widget Function(double t) builder;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: Duration(milliseconds: ms),
-        curve: curve,
-        builder: (context, v, _) => builder(context, v),
-      );
+  State<_Reveal> createState() => _RevealState();
 }
 
-/// Progress of one step inside a longer animation, 0..1.
-double _seg(double t, double from, double to) => ((t - from) / (to - from)).clamp(0.0, 1.0);
-
-/// One chapter: eyebrow, big claim, illustration, what Pixi does about it,
-/// and the source.
-class _StoryCard extends StatelessWidget {
-  const _StoryCard({
-    required this.eyebrow,
-    required this.headline,
-    required this.art,
-    required this.body,
-    required this.source,
-  });
-  final String eyebrow;
-  final String headline;
-  final Widget art;
-  final String body;
-  final String source;
+class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: Duration(milliseconds: widget.ms));
+  ScrollPosition? _position;
+  bool _seen = false, _queued = false;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-      decoration: BoxDecoration(
-        color: PixiColors.card,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: PixiColors.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _Eyebrow(eyebrow),
-          const SizedBox(height: 6),
-          Text(headline, style: PixiText.title(size: 22)),
-          const SizedBox(height: 16),
-          art,
-          const SizedBox(height: 14),
-          Text(body, style: PixiText.body1(size: 14, color: PixiColors.ink).copyWith(height: 1.45)),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 1),
-                child: Icon(Icons.menu_book_rounded, size: 12, color: PixiColors.muted),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(source, style: PixiText.label(size: 11).copyWith(fontStyle: FontStyle.italic, height: 1.3)),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final p = Scrollable.maybeOf(context)?.position;
+    if (p != _position) {
+      _position?.removeListener(_check);
+      _position = p?..addListener(_check);
+    }
+    _check();
   }
-}
 
-/// A rounded pixel.
-class _Px extends StatelessWidget {
-  const _Px(this.color, {this.size = 18, this.scale = 1, this.ring = false});
-  final Color color;
-  final double size;
-  final double scale;
-  final bool ring;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: size,
-        height: size,
-        child: Center(
-          child: Transform.scale(
-            scale: scale,
-            child: Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(size * 0.28),
-                border: ring ? Border.all(color: PixiColors.ink, width: 1.6) : null,
-              ),
-            ),
-          ),
-        ),
-      );
-}
-
-// ---------------------------------------------------------------------------
-// 1 · Memory keeps the peak and the end
-
-class _MemoryCard extends StatelessWidget {
-  const _MemoryCard();
-
-  // Two weeks of mood (0 heavy .. 4 radiant). Peak on day 5, the end on day 14.
-  static const _days = [2, 3, 2, 3, 0, 2, 3, 3, 2, 3, 3, 2, 3, 4];
-  static const _peak = 4;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    return _StoryCard(
-      eyebrow: s.t('pw_mem_eyebrow'),
-      headline: s.t('pw_mem_title'),
-      body: s.t('pw_mem_body'),
-      source: s.t('pw_mem_src'),
-      art: _Play(
-        ms: 2600,
-        curve: Curves.linear,
-        builder: (context, t) => LayoutBuilder(builder: (context, c) {
-          final size = math.min(20.0, (c.maxWidth - 13 * 4) / 14);
-          Widget row(List<Widget> cells) => Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: cells,
-              );
-          final fill = _seg(t, 0, 0.45);
-          final fade = Curves.easeInOut.transform(_seg(t, 0.5, 0.95));
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(s.t('pw_mem_real'), style: PixiText.label(size: 11.5)),
-              const SizedBox(height: 6),
-              row([
-                for (var i = 0; i < _days.length; i++)
-                  _Px(
-                    _mood[_days[i]],
-                    size: size,
-                    scale: Curves.easeOutBack.transform(_seg(fill, i / 14, (i + 1) / 14)),
-                  ),
-              ]),
-              const SizedBox(height: 14),
-              Text(s.t('pw_mem_recalled'), style: PixiText.label(size: 11.5)),
-              const SizedBox(height: 6),
-              row([
-                for (var i = 0; i < _days.length; i++)
-                  if (i == _peak || i == _days.length - 1)
-                    _Px(_mood[_days[i]], size: size, scale: 1 + 0.12 * math.sin(fade * math.pi), ring: fade > 0.5)
-                  else
-                    _Px(
-                      Color.lerp(_mood[_days[i]], PixiColors.emptyCell, fade)!,
-                      size: size,
-                      scale: 1 - 0.25 * fade,
-                    ),
-              ]),
-            ],
-          );
-        }),
-      ),
-    );
+  /// The scroll position tells before the list is laid out again, so the
+  /// look at where the card is waits for the end of the frame.
+  void _check() {
+    if (_seen || _queued || !mounted) return;
+    _queued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _queued = false;
+      _measure();
+    });
   }
-}
 
-// ---------------------------------------------------------------------------
-// 2 · Naming the feeling calms the alarm
-
-class _NamingCard extends StatelessWidget {
-  const _NamingCard();
+  void _measure() {
+    if (_seen || !mounted) return;
+    final box = context.findRenderObject(), view = Scrollable.maybeOf(context)?.context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final bottom = view is RenderBox && view.hasSize ? view.localToGlobal(Offset(0, view.size.height)).dy : MediaQuery.sizeOf(context).height;
+    // a piece of the card has to be on screen, above the sticky footer
+    if (top > bottom - 96) return;
+    _seen = true;
+    _position?.removeListener(_check);
+    Analytics.instance.trackOnce('pw_${widget.section}', 'paywall_section_viewed', {'section': widget.section});
+    _c.forward();
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    return _StoryCard(
-      eyebrow: s.t('pw_name_eyebrow'),
-      headline: s.t('pw_name_title'),
-      body: s.t('pw_name_body'),
-      source: s.t('pw_name_src'),
-      art: _Play(
-        ms: 3200,
-        curve: Curves.linear,
-        builder: (context, t) {
-          final pop = Curves.elasticOut.transform(_seg(t, 0.32, 0.6));
-          return SizedBox(
-            height: 120,
-            child: Stack(
-              children: [
-                Positioned.fill(child: CustomPaint(painter: _AlarmPainter(t))),
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  child: Opacity(
-                    opacity: _seg(t, 0.32, 0.4),
-                    child: Transform.scale(
-                      scale: pop,
-                      alignment: Alignment.bottomLeft,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: _mood[1],
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(s.t('pw_name_word'), style: PixiText.label(size: 12, color: Colors.white).copyWith(fontWeight: FontWeight.w800)),
-                      ),
-                    ),
-                  ),
-                ),
-                const Positioned(
-                  right: -6,
-                  bottom: -6,
-                  child: PixiCat(size: 70, catId: 'meditation', animate: false),
-                ),
-              ],
-            ),
+  void dispose() {
+    _position?.removeListener(_check);
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final v = Curves.easeOutCubic.transform((_c.value * widget.ms / 600).clamp(0.0, 1.0));
+          return Opacity(
+            opacity: v,
+            child: Transform.translate(offset: Offset(0, 26 * (1 - v)), child: widget.builder(_c.value)),
           );
         },
+      );
+}
+
+/// Progress of one part inside a longer animation, 0..1.
+double _seg(double t, double from, double to) => ((t - from) / (to - from)).clamp(0.0, 1.0);
+
+/// One finding: label, claim, picture, what Pixi does with it, source.
+class _StoryCard extends StatelessWidget {
+  const _StoryCard({required this.color, required this.eyebrow, required this.headline, required this.art, required this.body, required this.source});
+  final Color color;
+  final String eyebrow, headline, body, source;
+  final Widget art;
+
+  @override
+  Widget build(BuildContext context) {
+    return PCard(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(eyebrow.toUpperCase(), style: PixiText.caps(color: color.mix(PixiColors.ink, .12))),
+        const SizedBox(height: 8),
+        Text(headline, style: PixiText.serif(23)),
+        const SizedBox(height: 16),
+        Container(
+          height: 168,
+          width: double.infinity,
+          decoration: BoxDecoration(color: color.tint(.09), borderRadius: BorderRadius.circular(18)),
+          clipBehavior: Clip.antiAlias,
+          child: art,
+        ),
+        const SizedBox(height: 14),
+        Text(body, style: PixiText.w(14.5, 500, color: PixiColors.inkSoft, height: 1.42)),
+        const SizedBox(height: 12),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Padding(padding: EdgeInsets.only(top: 1), child: PixiIcon('book', size: 14, color: PixiColors.muted, stroke: 1.8)),
+          const SizedBox(width: 6),
+          Expanded(child: Text(source, style: PixiText.label(size: 11.5))),
+        ]),
+      ]),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 1. Keeping track: a year fills in, the days count up
+
+class _FillArt extends StatelessWidget {
+  const _FillArt({required this.t, required this.demo});
+  final double t;
+  final StoryDemo demo;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context), full = demo.states(1), color = PixiColors.habit[4];
+    final front = (Curves.easeInOut.transform(_seg(t, .12, .92)) * full.length).round();
+    final states = [for (var i = 0; i < full.length; i++) i < front ? full[i] : -1];
+    return Center(
+      child: YearMosaic(
+        year: demo.year,
+        states: states,
+        color: color,
+        size: 146,
+        r0: 50,
+        ground: color.tint(.09),
+        center: Text(s.t('pw_track_day', {'n': '${max(1, front)}'}), style: PixiText.w(13, 800, color: color.mix(PixiColors.ink, .25))),
       ),
     );
   }
 }
 
-/// A restless line that calms down once the feeling has a name.
-class _AlarmPainter extends CustomPainter {
-  _AlarmPainter(this.t);
+// -----------------------------------------------------------------------------
+// 2. Patience: 18 to 254 days, 66 in the middle of the field
+
+class _TimeArt extends StatelessWidget {
+  const _TimeArt({required this.t});
   final double t;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width - 70; // room for the cat
-    final mid = size.height * 0.62;
-    final drawn = _seg(t, 0, 0.9);
-    final path = Path();
-    const steps = 120;
-    for (var i = 0; i <= steps; i++) {
-      final x = i / steps;
-      if (x > drawn) break;
-      // Wild before the label (x < 0.35), then the amplitude drops away.
-      final calm = Curves.easeOut.transform(((x - 0.35) / 0.5).clamp(0.0, 1.0));
-      final amp = size.height * 0.3 * (1 - 0.85 * calm);
-      final y = mid + amp * math.sin(x * 38) * (0.75 + 0.25 * math.sin(x * 11));
-      if (i == 0) {
-        path.moveTo(x * w, y);
-      } else {
-        path.lineTo(x * w, y);
-      }
-    }
-    final paint = Paint()
-      ..shader = LinearGradient(colors: [_mood[0], _mood[3], _mood[4]]).createShader(Offset.zero & Size(w, size.height))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(path, paint);
-    // The moment of naming: a soft dot on the line.
-    final k = _seg(t, 0.32, 0.45);
-    if (k > 0) {
-      canvas.drawCircle(Offset(0.35 * w, mid), 5 * k, Paint()..color = PixiColors.ink);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_AlarmPainter o) => o.t != t;
-}
-
-// ---------------------------------------------------------------------------
-// 3 · Tracking: a month fills up
-
-class _TrackingCard extends StatelessWidget {
-  const _TrackingCard();
-
-  // 30 days of mood, slowly getting lighter.
-  static const _month = [
-    1, 2, 0, 2, 1, 2, 3, 2, 1, 2, //
-    3, 2, 2, 3, 1, 3, 3, 2, 3, 4, //
-    3, 2, 3, 4, 3, 3, 4, 2, 4, 4,
-  ];
-
-  @override
   Widget build(BuildContext context) {
-    final s = S.of(context);
-    return _StoryCard(
-      eyebrow: s.t('pw_track_eyebrow'),
-      headline: s.t('pw_track_title'),
-      body: s.t('pw_track_body'),
-      source: s.t('pw_track_src'),
-      art: _Play(
-        ms: 3000,
-        curve: Curves.easeInOut,
-        builder: (context, t) {
-          final shown = (t * _month.length).floor().clamp(0, _month.length);
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: LayoutBuilder(builder: (context, c) {
-                  const cols = 10;
-                  final size = math.min(24.0, (c.maxWidth - (cols - 1) * 5) / cols);
-                  return Wrap(
-                    spacing: 5,
-                    runSpacing: 5,
-                    children: [
-                      for (var i = 0; i < _month.length; i++)
-                        _Px(
-                          i < shown ? _mood[_month[i]] : PixiColors.futureCell,
-                          size: size,
-                          scale: i == shown - 1 && t < 1 ? 1.15 : 1,
-                          ring: i == shown - 1 && t < 1,
-                        ),
-                    ],
-                  );
-                }),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text('${math.max(1, shown)}', style: PixiText.title(size: 34)),
-                  Text(s.t('pw_track_day').replaceAll('{n}', '').trim(), style: PixiText.label(size: 11)),
-                ],
-              ),
-            ],
+    final s = S.of(context), color = PixiColors.habit[0];
+    return LayoutBuilder(builder: (context, c) {
+      const pad = 22.0, y = 104.0;
+      final w = c.maxWidth - pad * 2;
+      double x(int day) => pad + w * day / 270;
+      final grow = Curves.easeOutCubic.transform(_seg(t, .1, .55));
+      final drop = Curves.elasticOut.transform(_seg(t, .45, .95));
+      final show = _seg(t, .45, .6);
+      Widget label(String text, double at, double top, {bool strong = false}) => Positioned(
+            left: at - 50,
+            width: 100,
+            top: top,
+            child: Text(text, textAlign: TextAlign.center, style: strong ? PixiText.w(19, 800, spacing: -.3) : PixiText.label(size: 12)),
           );
-        },
-      ),
-    );
+      return Stack(children: [
+        Positioned.fill(child: CustomPaint(painter: _TimePainter(x0: x(0), x18: x(18), x66: x(66), x254: x(254), x1: x(270), y: y, grow: grow, drop: drop, color: color))),
+        Opacity(opacity: _seg(t, .15, .3), child: Stack(children: [label('18', x(18), y + 16)])),
+        Opacity(opacity: _seg(t, .5, .65), child: Stack(children: [label('254', x(254), y + 16)])),
+        Opacity(
+          opacity: show,
+          child: Stack(children: [
+            label(s.t('pw_time_days', {'n': '66'}), x(66) + 8, y - 70, strong: true),
+            label(s.t('pw_time_median'), x(66) + 8, y - 46),
+          ]),
+        ),
+      ]);
+    });
   }
 }
 
-// ---------------------------------------------------------------------------
-// 4 · Patterns: sleep and mood move together
-
-class _PatternCard extends StatelessWidget {
-  const _PatternCard();
-
-  // Ten days. Short nights (sleep 0/1) line up with heavy days (mood 0/1).
-  static const _sleepDays = [3, 1, 3, 4, 0, 3, 2, 4, 1, 3];
-  static const _moodDays = [3, 1, 3, 4, 0, 3, 2, 4, 0, 3];
-  static const _links = [1, 4, 8];
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    return _StoryCard(
-      eyebrow: s.t('pw_pat_eyebrow'),
-      headline: s.t('pw_pat_title'),
-      body: s.t('pw_pat_body'),
-      source: s.t('pw_pat_src'),
-      art: _Play(
-        ms: 2600,
-        curve: Curves.linear,
-        builder: (context, t) => LayoutBuilder(builder: (context, c) {
-          const labelW = 64.0;
-          final size = math.min(22.0, (c.maxWidth - labelW - 9 * 5) / 10);
-          final gap = (c.maxWidth - labelW - size * 10) / 9;
-          final fill = _seg(t, 0, 0.4);
-          final link = Curves.easeOut.transform(_seg(t, 0.45, 0.85));
-          Widget row(String label, List<int> days, List<Color> colors) => Row(
-                children: [
-                  SizedBox(width: labelW, child: Text(label, style: PixiText.label(size: 11.5))),
-                  for (var i = 0; i < days.length; i++) ...[
-                    if (i > 0) SizedBox(width: gap),
-                    _Px(
-                      colors[days[i]],
-                      size: size,
-                      scale: Curves.easeOutBack.transform(_seg(fill, i / 10, (i + 1) / 10)) *
-                          (_links.contains(i) ? 1 + 0.12 * link : 1),
-                    ),
-                  ],
-                ],
-              );
-          return SizedBox(
-            height: size * 2 + 28,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _LinkPainter(
-                      progress: link,
-                      xs: [for (final i in _links) labelW + i * (size + gap) + size / 2],
-                      top: size,
-                      bottom: size + 28,
-                    ),
-                  ),
-                ),
-                Column(
-                  children: [
-                    row(s.t('pw_pat_sleep'), _sleepDays, _sleep),
-                    const SizedBox(height: 28),
-                    row(s.t('pw_pat_mood'), _moodDays, _mood),
-                  ],
-                ),
-              ],
-            ),
-          );
-        }),
-      ),
-    );
-  }
-}
-
-class _LinkPainter extends CustomPainter {
-  _LinkPainter({required this.progress, required this.xs, required this.top, required this.bottom});
-  final double progress;
-  final List<double> xs;
-  final double top;
-  final double bottom;
+class _TimePainter extends CustomPainter {
+  _TimePainter({required this.x0, required this.x18, required this.x66, required this.x254, required this.x1, required this.y, required this.grow, required this.drop, required this.color});
+  final double x0, x18, x66, x254, x1, y, grow, drop;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (progress == 0) return;
-    final p = Paint()
-      ..color = BaseColors.plum
-      ..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < xs.length; i++) {
-      final k = _seg(progress, i * 0.2, i * 0.2 + 0.6);
-      if (k == 0) continue;
-      final y0 = top + 3;
-      final y1 = y0 + (bottom - 3 - y0) * k;
-      canvas.drawLine(Offset(xs[i], y0), Offset(xs[i], y1), p);
+    // the year as a faint line of days
+    final dot = Paint()..color = color.tint(.42);
+    for (var x = x0; x <= x1; x += 6) {
+      canvas.drawCircle(Offset(x, y), 1.1, dot);
+    }
+    // the range people needed
+    if (grow > 0) {
+      final right = x18 + (x254 - x18) * grow;
+      canvas.drawRRect(RRect.fromLTRBR(x18 - 6, y - 6, right + 6, y + 6, const Radius.circular(6)), Paint()..color = color.tint(.5));
+    }
+    // the median lands on it
+    if (drop > 0) {
+      final cy = y - 22 * (1 - drop);
+      canvas.drawCircle(Offset(x66, cy), 10.5, Paint()..color = Colors.white);
+      canvas.drawCircle(Offset(x66, cy), 7.5, Paint()..color = color);
     }
   }
 
   @override
-  bool shouldRepaint(_LinkPainter o) => o.progress != progress;
+  bool shouldRepaint(covariant _TimePainter old) => old.grow != grow || old.drop != drop || old.x1 != x1;
 }
 
-// ---------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
+// 3. No pressure: two weeks of cells, one stays open, the rest go on
+
+class _GapArt extends StatelessWidget {
+  const _GapArt({required this.t});
+  final double t;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context), color = PixiColors.habit[6];
+    return LayoutBuilder(builder: (context, c) {
+      const cols = 7, rows = 2, open = 9;
+      final cell = min(34.0, (c.maxWidth - 44) / cols), w = cell * cols, left = (c.maxWidth - w) / 2;
+      const top = 34.0;
+      final filled = (_seg(t, .1, .85) * (cols * rows)).floor();
+      final ox = left + (open % cols + .5) * cell, oy = top + (open ~/ cols + 1) * cell;
+      return Stack(children: [
+        Positioned.fill(
+          child: CustomPaint(painter: _GapPainter(left: left, top: top, cell: cell, cols: cols, rows: rows, open: open, filled: filled, color: color, ground: color.tint(.09))),
+        ),
+        Positioned(
+          left: ox - 40,
+          width: 80,
+          top: oy + 8,
+          child: Opacity(
+            opacity: _seg(t, .55, .7),
+            child: Text(s.t('pw_gap_open'), textAlign: TextAlign.center, style: PixiText.w(12.5, 700, color: color.mix(PixiColors.ink, .3))),
+          ),
+        ),
+      ]);
+    });
+  }
+}
+
+class _GapPainter extends CustomPainter {
+  _GapPainter({required this.left, required this.top, required this.cell, required this.cols, required this.rows, required this.open, required this.filled, required this.color, required this.ground});
+  final double left, top, cell;
+  final int cols, rows, open, filled;
+  final Color color, ground;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // uneven corners, shared between neighbours, like the cells of the circle
+    final rnd = Random(5);
+    final pts = [
+      for (var r = 0; r <= rows; r++)
+        [
+          for (var c = 0; c <= cols; c++)
+            Offset(left + c * cell + (rnd.nextDouble() - .5) * cell * .26, top + r * cell + (rnd.nextDouble() - .5) * cell * .26),
+        ],
+    ];
+    for (var i = 0; i < cols * rows; i++) {
+      final r = i ~/ cols, c = i % cols;
+      final quad = [pts[r][c], pts[r][c + 1], pts[r + 1][c + 1], pts[r + 1][c]];
+      final mid = quad.reduce((a, b) => a + b) / 4;
+      final path = Path()..addPolygon([for (final p in quad) mid + (p - mid) * .86], true);
+      final on = i < filled && i != open;
+      canvas.drawPath(path, Paint()..color = on ? color : (i == open && i < filled ? color.tint(.3) : Colors.white));
+      canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeJoin = StrokeJoin.round
+            ..strokeWidth = 1.6
+            ..color = on ? color : (i == open && i < filled ? color.tint(.3) : Colors.white));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GapPainter old) => old.filled != filled || old.cell != cell || old.left != left;
+}
+
+// -----------------------------------------------------------------------------
 // After this screen
 
 class _CalmCard extends StatelessWidget {
-  const _CalmCard();
-
-  static const _spots = [
-    Alignment(-1, -0.75),
-    Alignment(-0.92, 0.05),
-    Alignment(-1, 0.8),
-    Alignment(1, -0.65),
-    Alignment(0.94, 0.12),
-    Alignment(1, 0.85),
-  ];
+  const _CalmCard({required this.demo});
+  final StoryDemo demo;
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final gone = [
-      s.t('pw_gone_ads'),
-      s.t('pw_gone_account'),
-      s.t('pw_gone_cloud'),
-      s.t('pw_gone_feeds'),
-      s.t('pw_gone_guilt'),
-      s.t('pw_gone_popups'),
-    ];
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [BaseColors.plum.withValues(alpha: 0.16), PixiColors.card],
+    final gone = [for (final k in const ['ads', 'account', 'feeds', 'points', 'guilt']) s.t('pw_gone_$k')];
+    return Column(children: [
+      Text(s.t('pw_calm_eyebrow').toUpperCase(), style: PixiText.caps()),
+      const SizedBox(height: 8),
+      Text(s.t('pw_calm_title'), textAlign: TextAlign.center, style: PixiText.serif(27)),
+      const SizedBox(height: 18),
+      Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
+        for (final g in gone)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(color: PixiColors.soft, borderRadius: BorderRadius.circular(14)),
+            child: Text(
+              g,
+              style: PixiText.w(13.5, 600, color: PixiColors.muted).copyWith(decoration: TextDecoration.lineThrough, decorationColor: PixiColors.muted, decorationThickness: 1.6),
+            ),
+          ),
+      ]),
+      const SizedBox(height: 20),
+      _MiniPhone(demo: demo),
+      const SizedBox(height: 20),
+      for (final k in const ['ads', 'data', 'free'])
+        Padding(
+          padding: const EdgeInsets.only(bottom: 9),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(color: PixiColors.habit[6], shape: BoxShape.circle),
+              alignment: Alignment.center,
+              child: const PixiIcon('check', size: 12, stroke: 3, color: Colors.white),
+            ),
+            const SizedBox(width: 9),
+            Flexible(child: Text(s.t('pw_promise_$k'), style: PixiText.w(14.5, 600))),
+          ]),
         ),
-        border: Border.all(color: PixiColors.line),
+    ]);
+  }
+}
+
+/// The home screen with demo habits, small, in a phone outline.
+class _MiniPhone extends StatelessWidget {
+  const _MiniPhone({required this.demo});
+  final StoryDemo demo;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = demo.data;
+    return Container(
+      width: 196,
+      height: 232,
+      padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
+      decoration: const BoxDecoration(
+        color: PixiColors.paper,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        border: Border(
+          top: BorderSide(color: PixiColors.ink, width: 2.4),
+          left: BorderSide(color: PixiColors.ink, width: 2.4),
+          right: BorderSide(color: PixiColors.ink, width: 2.4),
+        ),
       ),
-      child: Column(
-        children: [
-          _Eyebrow(s.t('pw_calm_eyebrow')),
-          const SizedBox(height: 6),
-          Text(s.t('pw_calm_title'), textAlign: TextAlign.center, style: PixiText.title(size: 24)),
-          const SizedBox(height: 18),
-          SizedBox(
-            height: 250,
-            child: _Play(
-              ms: 1800,
-              curve: Curves.easeOutCubic,
-              builder: (context, p) => Stack(
-                alignment: Alignment.center,
-                children: [
-                  for (var i = 0; i < gone.length; i++)
-                    Align(
-                      alignment: _spots[i],
-                      child: Opacity(
-                        opacity: (1 - 0.45 * p).clamp(0.0, 1.0),
-                        child: Transform.rotate(
-                          angle: (i.isEven ? -0.08 : 0.07) * p,
-                          child: _GoneChip(gone[i], struck: p),
-                        ),
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topCenter,
+          maxHeight: double.infinity,
+          child: FittedBox(
+            fit: BoxFit.fitWidth,
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: 358,
+              child: IgnorePointer(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Center(
+                    child: Container(width: 86, height: 24, decoration: BoxDecoration(color: PixiColors.ink, borderRadius: BorderRadius.circular(12))),
+                  ),
+                  const SizedBox(height: 18),
+                  for (final i in const [0, 1, 4, 3])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: HabitCard(
+                        habit: d.habits[i],
+                        states: demo.states(i),
+                        year: demo.year,
+                        stats: habitStats(d.habits[i], d.doneOf(d.habits[i].id), today: demo.end),
+                        done: d.isDone(d.habits[i].id, demo.end),
                       ),
                     ),
-                  _MiniPhone(progress: p),
-                ],
+                ]),
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          _Promise(icon: Icons.block_rounded, text: s.t('pw_promise_ads')),
-          _Promise(icon: Icons.lock_outline_rounded, text: s.t('pw_promise_data')),
-          _Promise(icon: Icons.favorite_border_rounded, text: s.t('pw_promise_kind')),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _GoneChip extends StatelessWidget {
-  const _GoneChip(this.text, {required this.struck});
-  final String text;
-  final double struck;
+// -----------------------------------------------------------------------------
+// Who makes it
 
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(
-          color: PixiColors.card,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: PixiColors.line),
-        ),
-        child: CustomPaint(
-          foregroundPainter: _StrikePainter(struck, BaseColors.berry),
-          child: Text(text, style: PixiText.label(size: 11.5).copyWith(fontWeight: FontWeight.w800)),
-        ),
-      );
-}
-
-class _StrikePainter extends CustomPainter {
-  _StrikePainter(this.t, this.color);
-  final double t;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final k = ((t - 0.3) / 0.5).clamp(0.0, 1.0);
-    if (k == 0) return;
-    final y = size.height / 2 + 1;
-    canvas.drawLine(
-      Offset(-2, y),
-      Offset(-2 + (size.width + 4) * k, y),
-      Paint()
-        ..color = color
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_StrikePainter o) => o.t != t;
-}
-
-/// A tiny iPhone whose year grid fills while the noise around it fades.
-class _MiniPhone extends StatelessWidget {
-  const _MiniPhone({required this.progress});
-  final double progress;
-
-  static const _cols = 7;
-  static const _rows = 9;
-
-  @override
-  Widget build(BuildContext context) {
-    final rnd = math.Random(7);
-    final cells = [for (var i = 0; i < _cols * _rows; i++) 1 + rnd.nextInt(4)];
-    final shown = (progress * cells.length).round();
-    return Container(
-      width: 128,
-      height: 240,
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
-      decoration: BoxDecoration(
-        color: PixiColors.paper,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: PixiColors.ink.withValues(alpha: 0.85), width: 4),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 18, offset: const Offset(0, 8))],
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 34,
-            height: 8,
-            decoration: BoxDecoration(color: PixiColors.ink.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(4)),
-          ),
-          const SizedBox(height: 6),
-          const PixiCat(size: 46, catId: 'happy', animate: false),
-          const SizedBox(height: 6),
-          Expanded(
-            child: LayoutBuilder(builder: (context, c) {
-              final size = math.min((c.maxWidth - (_cols - 1) * 3) / _cols, (c.maxHeight - (_rows - 1) * 3) / _rows);
-              return Wrap(
-                spacing: 3,
-                runSpacing: 3,
-                children: [
-                  for (var i = 0; i < cells.length; i++)
-                    Container(
-                      width: size,
-                      height: size,
-                      decoration: BoxDecoration(
-                        color: i < shown ? _mood[cells[i]] : PixiColors.futureCell,
-                        borderRadius: BorderRadius.circular(size * 0.28),
-                      ),
-                    ),
-                ],
-              );
-            }),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Promise extends StatelessWidget {
-  const _Promise({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 19, color: BaseColors.plum),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(text, style: PixiText.body1(size: 13.5, color: PixiColors.ink).copyWith(fontWeight: FontWeight.w600)),
-            ),
-          ],
-        ),
-      );
-}
-
-// ---------------------------------------------------------------------------
-// Footer: a row of cats and the maker's note
-
-class _CatFooter extends StatelessWidget {
-  const _CatFooter();
-
-  static const _cats = [('sleep', 54.0), ('reading', 62.0), ('happy', 76.0), ('gym', 62.0), ('water', 54.0)];
+class _Footer extends StatelessWidget {
+  const _Footer({required this.demo});
+  final StoryDemo demo;
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (final (id, h) in _cats) PixiCat(size: h, catId: id, animate: false),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(
-          s.t('pw_footer_note'),
-          textAlign: TextAlign.center,
-          style: PixiText.label(size: 12.5).copyWith(fontStyle: FontStyle.italic, height: 1.45),
-        ),
-        const SizedBox(height: 4),
-        TextButton(
-          onPressed: () {
-            Analytics.instance.track('x_profile_tapped', {'source': 'paywall'});
-            launchUrl(Uri.parse(Links.x), mode: LaunchMode.externalApplication);
-          },
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            minimumSize: Size.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    return Column(children: [
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        for (final (i, c) in const [3, 0, 2, 4, 6].indexed)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: YearMosaic(year: demo.year, states: demo.states(i), color: PixiColors.habit[c], size: 38, r0: 38, ground: PixiColors.paper),
           ),
-          child: Text(
-            s.t('pw_footer_hi').replaceAll('{handle}', '@casparbuilds'),
-            style: PixiText.label(size: 12, color: BaseColors.plum).copyWith(fontWeight: FontWeight.w700),
-          ),
+      ]),
+      const SizedBox(height: 16),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Text(s.t('pw_footer_note'), textAlign: TextAlign.center, style: PixiText.w(14.5, 500, color: PixiColors.inkSoft, height: 1.4)),
+      ),
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => SupportService.openX(source: 'paywall').catchError((Object e) => debugPrint('Opening X failed: \$e')),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(s.t('pw_footer_hi', {'handle': '@casparbuilds'}), style: PixiText.w(14, 700).copyWith(decoration: TextDecoration.underline, decorationColor: PixiColors.faint)),
         ),
-      ],
-    );
+      ),
+    ]);
   }
 }

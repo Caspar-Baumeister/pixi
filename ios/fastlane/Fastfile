@@ -10,6 +10,7 @@
 #   fastlane metadata_text # only the texts of all languages
 #   fastlane build      # just produce a signed .ipa
 #   fastlane status     # check the App Store Connect record
+#   fastlane widget_ids # once, before the first build with widgets (see the lane)
 
 require "shellwords"
 
@@ -19,6 +20,8 @@ REPO_ROOT = File.expand_path("../..", __dir__)
 IPA_DIR   = File.expand_path("build/ios/ipa", REPO_ROOT)
 IPA_NAME  = "Pixi.ipa"
 APP_ID    = "com.casparbaumeister.pixi"
+WIDGET_ID = "com.casparbaumeister.pixi.widgets"   # home screen widgets (ios/PixiWidgets)
+APP_GROUP = "group.com.casparbaumeister.pixi"     # shared by app and widgets
 
 def pubspec_version
   line = File.read(File.join(REPO_ROOT, "pubspec.yaml"))
@@ -124,6 +127,17 @@ platform :ios do
       force:              true
     )
 
+    # The widget extension is signed on its own and needs its own profile.
+    # force: true, so both profiles carry the current capabilities (App Groups).
+    ensure_bundle_id_registered(WIDGET_ID, "Pixi Widgets")
+    widget_profile = get_provisioning_profile(
+      api_key:            lane_context[SharedValues::APP_STORE_CONNECT_API_KEY],
+      app_identifier:     WIDGET_ID,
+      provisioning_name:  "Pixi Widgets App Store",
+      fail_on_name_taken: false,
+      force:              true
+    )
+
     build_app(
       workspace:        "Runner.xcworkspace",
       scheme:           "Runner",
@@ -134,10 +148,47 @@ platform :ios do
       export_options:   {
         method:               "app-store",
         signingStyle:         "manual",
-        provisioningProfiles: { APP_ID => profile_name },
+        provisioningProfiles: { APP_ID => profile_name, WIDGET_ID => widget_profile },
       },
       clean:            true
     )
+  end
+
+  # ---- home screen widgets: one-time setup in the developer portal ----
+  #
+  # App and widgets share data through the App Group group.com.casparbaumeister.pixi
+  # (entitlements of both targets). Until the group exists in the developer
+  # portal and both bundle IDs use it, signing fails.
+  #
+  # This lane does the part the App Store Connect API can do:
+  #   1. registers the bundle ID of the widget extension
+  #   2. switches the capability "App Groups" on for both bundle IDs
+  # The API cannot create an App Group or assign it. That stays a manual step,
+  # once, at developer.apple.com > Certificates, Identifiers & Profiles:
+  #   a. Identifiers > filter "App Groups" > "+" > App Groups >
+  #      Description "Pixi", Identifier group.com.casparbaumeister.pixi > Register
+  #   b. Identifiers > com.casparbaumeister.pixi > App Groups > Configure >
+  #      tick the group > Save
+  #   c. the same for com.casparbaumeister.pixi.widgets
+  # The next `fastlane build` then fetches fresh profiles for both.
+  #
+  # Written for the first widget build and NOT RUN YET. Safe to run twice.
+  desc "Widgets, one time: register the extension's bundle ID and enable App Groups on both IDs (the group itself is created by hand, see the Fastfile)"
+  lane :widget_ids do
+    ensure_bundle_id_registered(APP_ID, "Pixi")
+    ensure_bundle_id_registered(WIDGET_ID, "Pixi Widgets")
+    type = Spaceship::ConnectAPI::BundleIdCapability::Type::APP_GROUPS
+    [APP_ID, WIDGET_ID].each do |identifier|
+      bundle_id = Spaceship::ConnectAPI::BundleId.find(identifier, includes: "bundleIdCapabilities")
+      UI.user_error!("Bundle ID #{identifier} not found") unless bundle_id
+      if (bundle_id.bundle_id_capabilities || []).any? { |c| c.is_type?(type) }
+        UI.message("#{identifier}: App Groups already enabled.")
+      else
+        bundle_id.create_capability(type)
+        UI.success("#{identifier}: App Groups enabled.")
+      end
+    end
+    UI.important("Still by hand in the developer portal: create #{APP_GROUP} and assign it to #{APP_ID} and #{WIDGET_ID} (steps in the Fastfile).")
   end
 
   desc "Build and upload to TestFlight"

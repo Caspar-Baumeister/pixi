@@ -7,6 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		9DF13CF15390E368CECAE03C /* PixiWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = B667609F5646C75995DC6C97 /* PixiWidgets.swift */; };
+		326B7C91CF01AFFE69E1417B /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10983FB0F8B4A3B4C820225C /* WidgetViews.swift */; };
+		27A0E1187A0829EBF33A0D42 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9502278149FFDA458E637F /* Intents.swift */; };
+		7C0E48BE66BFBEDF56F93238 /* Mosaic.swift in Sources */ = {isa = PBXBuildFile; fileRef = B71BC3D4492B88AB1B9982EA /* Mosaic.swift */; };
+		456FD4C98CD4669A5E17B41A /* PixiWidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B81FAC8C24E957E4F0FED16 /* PixiWidgetShared.swift */; };
+		90299B8A841E88B37BCFA393 /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5579A2A240F83B29FD50B82B /* WidgetBridge.swift */; };
+		09A0A1110FE84CA15DE53EC6 /* PixiWidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B81FAC8C24E957E4F0FED16 /* PixiWidgetShared.swift */; };
+		7778845E49BF4F5655E83DB8 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 3A5154BFFB7E39143F340305 /* Localizable.strings */; };
+		D78CBD334CB84AE06A190740 /* Manrope-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7B39594EF579CCB87B034511 /* Manrope-Variable.ttf */; };
+		5D6C24208AB9F687F73F5981 /* PixiWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E53EDAAE15ACDA7E8CC40A14 /* PixiWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
@@ -19,6 +29,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		E4FC40DC95C463F304D98A33 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2D668F75C9807C2BBB6F01D4;
+			remoteInfo = PixiWidgets;
+		};
 		331C8085294A63A400263BE5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
@@ -29,6 +46,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		3689F00345528B3EB3FCE67C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5D6C24208AB9F687F73F5981 /* PixiWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -42,6 +70,19 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		E53EDAAE15ACDA7E8CC40A14 /* PixiWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PixiWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B667609F5646C75995DC6C97 /* PixiWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixiWidgets.swift; sourceTree = "<group>"; };
+		10983FB0F8B4A3B4C820225C /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
+		3F9502278149FFDA458E637F /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
+		B71BC3D4492B88AB1B9982EA /* Mosaic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mosaic.swift; sourceTree = "<group>"; };
+		7B81FAC8C24E957E4F0FED16 /* PixiWidgetShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixiWidgetShared.swift; sourceTree = "<group>"; };
+		5579A2A240F83B29FD50B82B /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
+		98D52CE18754DAAA025E14B8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B5A8F6FC9A41CD8088A27DBC /* PixiWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixiWidgets.entitlements; sourceTree = "<group>"; };
+		442B76F2C92185B52A32B205 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
+		7B39594EF579CCB87B034511 /* Manrope-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Manrope-Variable.ttf"; path = "../assets/fonts/Manrope-Variable.ttf"; sourceTree = SOURCE_ROOT; };
+		37F41D96E6E462E45C3B48BA /* en */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		344374232EFF366D0188A2A1 /* de */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		093209F9E77A86DB70934CDB /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
@@ -68,6 +109,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		890245777F54D29A05AE0DC9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EB1CF9000F007C117D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -87,6 +135,29 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		F809CFCB2A814154013E3F0F /* PixiWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				B667609F5646C75995DC6C97 /* PixiWidgets.swift */,
+				10983FB0F8B4A3B4C820225C /* WidgetViews.swift */,
+				3F9502278149FFDA458E637F /* Intents.swift */,
+				B71BC3D4492B88AB1B9982EA /* Mosaic.swift */,
+				3A5154BFFB7E39143F340305 /* Localizable.strings */,
+				7B39594EF579CCB87B034511 /* Manrope-Variable.ttf */,
+				98D52CE18754DAAA025E14B8 /* Info.plist */,
+				B5A8F6FC9A41CD8088A27DBC /* PixiWidgets.entitlements */,
+			);
+			path = PixiWidgets;
+			sourceTree = "<group>";
+		};
+		0214479DB8E06AC623AD22AA /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				7B81FAC8C24E957E4F0FED16 /* PixiWidgetShared.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		331C8082294A63A400263BE5 /* RunnerTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -120,6 +191,8 @@
 			children = (
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
+				0214479DB8E06AC623AD22AA /* Shared */,
+				F809CFCB2A814154013E3F0F /* PixiWidgets */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				B0DC379E5AB9F2AFBE4FD601 /* Pods */,
@@ -132,6 +205,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
+				E53EDAAE15ACDA7E8CC40A14 /* PixiWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -146,6 +220,8 @@
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
+				5579A2A240F83B29FD50B82B /* WidgetBridge.swift */,
+				442B76F2C92185B52A32B205 /* Runner.entitlements */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -168,6 +244,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		2D668F75C9807C2BBB6F01D4 /* PixiWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FA036F3940CD02D53174EBB2 /* Build configuration list for PBXNativeTarget "PixiWidgets" */;
+			buildPhases = (
+				00B78A7594243B1D3AA44F39 /* Sources */,
+				890245777F54D29A05AE0DC9 /* Frameworks */,
+				BECF61DC1AD3F2BE199D88F9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PixiWidgets;
+			productName = PixiWidgets;
+			productReference = E53EDAAE15ACDA7E8CC40A14 /* PixiWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		331C8080294A63A400263BE5 /* RunnerTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 331C8087294A63A400263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */;
@@ -197,12 +290,14 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				3689F00345528B3EB3FCE67C /* Embed Foundation Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				4F06CA1B0657A7F88E70366C /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				8AF1FFF2D008FBB7DE6703BA /* PBXTargetDependency */,
 			);
 			name = Runner;
 			productName = Runner;
@@ -227,6 +322,9 @@
 						CreatedOnToolsVersion = 7.3.1;
 						LastSwiftMigration = 1100;
 					};
+					2D668F75C9807C2BBB6F01D4 = {
+						CreatedOnToolsVersion = 16.0;
+					};
 				};
 			};
 			buildConfigurationList = 97C146E91CF9000F007C117D /* Build configuration list for PBXProject "Runner" */;
@@ -235,6 +333,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				de,
 				Base,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
@@ -244,11 +343,21 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
+				2D668F75C9807C2BBB6F01D4 /* PixiWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		BECF61DC1AD3F2BE199D88F9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7778845E49BF4F5655E83DB8 /* Localizable.strings in Resources */,
+				D78CBD334CB84AE06A190740 /* Manrope-Variable.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		331C807F294A63A400263BE5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -365,6 +474,18 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		00B78A7594243B1D3AA44F39 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9DF13CF15390E368CECAE03C /* PixiWidgets.swift in Sources */,
+				326B7C91CF01AFFE69E1417B /* WidgetViews.swift in Sources */,
+				27A0E1187A0829EBF33A0D42 /* Intents.swift in Sources */,
+				7C0E48BE66BFBEDF56F93238 /* Mosaic.swift in Sources */,
+				456FD4C98CD4669A5E17B41A /* PixiWidgetShared.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		331C807D294A63A400263BE5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -378,6 +499,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
+				90299B8A841E88B37BCFA393 /* WidgetBridge.swift in Sources */,
+				09A0A1110FE84CA15DE53EC6 /* PixiWidgetShared.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -385,6 +508,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		8AF1FFF2D008FBB7DE6703BA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2D668F75C9807C2BBB6F01D4 /* PixiWidgets */;
+			targetProxy = E4FC40DC95C463F304D98A33 /* PBXContainerItemProxy */;
+		};
 		331C8086294A63A400263BE5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
@@ -393,6 +521,15 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		3A5154BFFB7E39143F340305 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				37F41D96E6E462E45C3B48BA /* en */,
+				344374232EFF366D0188A2A1 /* de */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
 		97C146FA1CF9000F007C117D /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -412,6 +549,103 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		E6C1DF0983CAFE91860EC949 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = PixiWidgets/PixiWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = Y9DDN4R763;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PixiWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Pixi;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.casparbaumeister.pixi.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		4161C6D7C037F2EFB3BEC4FA /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = PixiWidgets/PixiWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = Y9DDN4R763;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PixiWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Pixi;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.casparbaumeister.pixi.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		FE4D51AF29221610E2F18FD4 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = PixiWidgets/PixiWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = Y9DDN4R763;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PixiWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Pixi;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.casparbaumeister.pixi.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Profile;
+		};
 		249021D3217E4FDB00AE95B9 /* Profile */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -469,11 +703,11 @@
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = Y9DDN4R763;
 				ENABLE_BITCODE = NO;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -653,11 +887,11 @@
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = Y9DDN4R763;
 				ENABLE_BITCODE = NO;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -677,11 +911,11 @@
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = Y9DDN4R763;
 				ENABLE_BITCODE = NO;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				INFOPLIST_FILE = Runner/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -698,6 +932,16 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		FA036F3940CD02D53174EBB2 /* Build configuration list for PBXNativeTarget "PixiWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E6C1DF0983CAFE91860EC949 /* Debug */,
+				4161C6D7C037F2EFB3BEC4FA /* Release */,
+				FE4D51AF29221610E2F18FD4 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		331C8087294A63A400263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

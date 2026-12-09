@@ -1,0 +1,12 @@
+/* Widget gallery */
+"Habit" = "Habit";
+"One habit with its year circle. Tick off today right on the widget." = "One habit with its year circle. Tick off today right on the widget.";
+"Today" = "Today";
+"Your first four habits with their year circles, ready to tick off." = "Your first four habits with their year circles, ready to tick off.";
+
+/* Edit Widget */
+"Choose habit" = "Choose habit";
+"Pick the habit this widget shows." = "Pick the habit this widget shows.";
+
+/* The check button (not shown anywhere, but every intent needs a title) */
+"Tick off habit" = "Tick off habit";

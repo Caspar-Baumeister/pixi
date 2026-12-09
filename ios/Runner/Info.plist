@@ -14,6 +14,11 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>de</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>pixi</string>
 	<key>CFBundlePackageType</key>
@@ -63,5 +68,7 @@
 	</array>
 	<key>com.posthog.posthog.AUTO_INIT</key>
 	<false/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Pixi saves the picture of your year to your photos when you tap Save image.</string>
 </dict>
 </plist>

@@ -269,3 +269,41 @@ Version 1.1.1: PREPARE_FOR_SUBMISSION, Build 13 angehängt, Freigabe automatisch
 1. Caspar wählt eine der vier Varianten.
 2. Danach: Funktionen in der App nachziehen (abhaken, Serien, Erinnerungen, Widget), Preismodell klären (HabitKit: vier Gewohnheiten gratis, 1,99 € im Monat; Pixi heute: harte Paywall, 5,99 €), erst dann Name, Untertitel und Keywords umstellen.
 3. Keyword-Zahlen aus Astro fehlen noch, der Server war nicht erreichbar. Die Liste der Begriffe steht am Ende von `research.md`.
+
+## 9. Update: Pixi 2.0 als Habit Tracker, Variante C komplett gebaut (9. Dezember 2026)
+
+### 9.1 Entscheidung
+- Caspar hat Variante C gewählt (Pixi-Kreis im Ringraster-Stil) und den kompletten Umbau freigegeben: Katze raus, alle acht Bildschirme samt Home-Widgets, keine Rücksicht auf Bestandsdaten, weil es keine Nutzer gibt.
+- Von mir festgelegt, weil es im Entwurf offen war: Freemium statt harter Paywall. Vier Gewohnheiten sind gratis (`kFreeHabitLimit = 4`), Pixi Pro bringt unbegrenzt viele Gewohnheiten und die Farbthemen. Die Paywall ist schließbar und kommt einmal nach dem Onboarding, bei der fünften Gewohnheit und über das Banner in den Einstellungen. Die Produkte in RevenueCat sind unverändert (Monat mit 7 Tagen Test, Einmalkauf).
+
+### 9.2 Was gebaut ist
+- App: Start mit einer Karte je Gewohnheit (Mosaik-Jahreskreis, Haken in der Mitte), Gewohnheit (Poster-Kreis, Kennzahlen, Monatskalender), Tage nachtragen mit Notiz, neue Gewohnheit (Icon, Farbe, täglich, pro Woche, pro Monat, Erinnerung, Kategorie), Übersicht, Teilen (Story, Quadrat, Poster, speichern oder teilen), Einstellungen (Thema, Wochenstart, Erinnerungen, Reihenfolge, Kategorien, Archiv, Export CSV und JSON, Import).
+- Onboarding in acht Schritten (Ziele, Anzahl, Vorlagen wählen, erster Haken, Beispieljahr, Erinnerung, Bewertung), Paywall mit Preisen aus RevenueCat und Studienkarten, Feedback-Sheet. Alles Deutsch und Englisch.
+- Widgets (iOS 17): klein „Gewohnheit“ und mittel „Heute“, beide mit Haken direkt im Widget. Daten laufen über die App Group `group.com.casparbaumeister.pixi` (Schlüssel `snapshot` und `pending`), Kanal `pixi/widget`. Ziel `PixiWidgets` (`com.casparbaumeister.pixi.widgets`), angelegt per `ios/add_widget_target.py`.
+- Neues Icon: Mosaik-Kreis in vier warmen Farben mit Haken. Die Wechsel-Icons Ink und Moon sind entfernt.
+- Version 2.0.0.
+
+### 9.3 Geprüft
+- `flutter analyze`: keine Fehler, zwei Hinweise (veralteter RevenueCat-Aufruf `purchasePackage`, ein fehlendes const im Test).
+- `flutter test`: 48 Tests grün (Logik, Bildtests aller Bildschirme in en, de und 375x667, Widget-Daten).
+- Simulator iPhone 17 Pro, iOS 27, Debug-Build: Onboarding bis zur Paywall, Systemdialoge für Mitteilungen und Fotos, Start, Gewohnheit, Tage nachtragen mit Notiz, neue Gewohnheit, Übersicht, Bild speichern, Einstellungen mit Themenwahl. Beide Widgets hinzugefügt, im Widget abgehakt, in der App angekommen. Bild: `tool/habitkit/sim/widgets_home.png`.
+- Quellen der Zahlen auf der Paywall: Harkin et al. 2016 (Psychological Bulletin, 138 Studien, 19.951 Personen), Lally et al. 2010 (European Journal of Social Psychology, Median 66 Tage, 18 bis 254).
+
+### 9.4 Stolpersteine
+- `pod install` bricht ohne `LANG=en_US.UTF-8` mit einem Ruby-Fehler ab.
+- Bildtests übernahmen Zustand von einem Bild ins nächste: `UniqueKey` an ProviderScope und MaterialApp. Das Datum kommt in Tests aus `clockProvider`.
+- `file_picker` 11 hat `FilePicker.pickFiles` statt `FilePicker.platform`, `gal` 3 hat `hasPermission` statt `hasAccess`.
+- Wochen- und Monatsziele: Der laufende Zeitraum zählt in der Quote nur mit dem, was schon erledigt ist. Deshalb zeigt eine neue Wochen-Gewohnheit nach dem ersten Haken 100 %.
+
+### 9.5 Nicht geprüft
+- Signierter Build, echtes Gerät, TestFlight. Kauf und Wiederherstellen mit echtem StoreKit.
+- Widgets: Auswahl der Gewohnheit im Bearbeiten-Modus, deutsche Texte in der Widget-Galerie, getönter Home-Bildschirm und StandBy auf dem Gerät.
+- Einstellungen live: Reihenfolge ziehen, Import, Export (nur als Bildtest). Erinnerung zur gewählten Uhrzeit.
+
+### 9.6 Offen
+1. Einmalig im Developer-Portal: App Group `group.com.casparbaumeister.pixi` anlegen und beiden App-IDs zuweisen. `fastlane widget_ids` registriert die Widget-ID, danach holt `fastlane build` beide Profile. Noch nicht ausgeführt.
+2. Caspar entscheidet: bleibt es bei vier Gratis-Gewohnheiten und den heutigen Preisen (HabitKit nimmt 1,99 € im Monat)?
+3. Im Onboarding bekommt jede gewählte Gewohnheit dieselbe Erinnerungszeit, es kommen also mehrere Mitteilungen in derselben Minute. Bei Bedarf auf eine gemeinsame Mitteilung umbauen.
+4. Store: Name, Untertitel, Keywords, Screenshots und Beschreibung für die neue Ausrichtung. Keyword-Zahlen aus Astro fehlen noch.
+5. Kein iCloud-Abgleich, kein Icon-Wechsel in der App. Beides stand im Entwurf nur als Zeile in den Einstellungen und ist weggelassen.
+6. Hochladen und Einreichen erst nach Caspars Ja. Die Commits seit `82382b1` sind nicht gepusht.
