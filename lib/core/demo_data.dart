@@ -1,90 +1,76 @@
 import 'dart:math';
 
+import '../models/habit.dart';
 import 'dates.dart';
-import '../models/pix_map.dart';
 
-/// Plausible demo entries for onboarding previews (deterministic).
-class DemoData {
-  DemoData._();
+/// Made-up but believable data for store screenshots, previews in the
+/// first-run flow and tests: five habits with a year of check marks.
+class Demo {
+  Demo._();
 
-  static final Map<String, Map<String, int>> _cache = {};
-
-  /// Entries from Jan 1 of [year] up to today (or the whole year when
-  /// [fullYear] is true), for a map with `levels` levels.
-  static Map<String, int> forTemplate(
-    String templateId,
-    int levels, {
-    int? year,
-    bool fullYear = false,
-  }) {
-    final y = year ?? DateTime.now().year;
-    final key = '$templateId-$levels-$y-$fullYear';
-    return _cache.putIfAbsent(key, () => _generate(templateId, levels, y, fullYear));
+  static List<Habit> habits({bool de = false, DateTime? today}) {
+    final now = today ?? Dates.today();
+    String on(int doy) => Dates.key(Dates.fromDayOfYear(now.year, min(doy, max(0, Dates.dayOfYear(now) - 20))));
+    return [
+      Habit(id: 'demo-walk', name: de ? 'Morgenrunde' : 'Morning walk', note: de ? '20 Minuten vor der Arbeit' : '20 minutes before work', icon: 'sun', color: 0xFFE9A13B, createdOn: on(0), reminder: true, remHour: 7, remMinute: 30, category: de ? 'Morgen' : 'Morning'),
+      Habit(id: 'demo-read', name: de ? 'Lesen' : 'Read', note: de ? '10 Seiten' : '10 pages', icon: 'book', color: 0xFF2A9D94, createdOn: on(0), category: de ? 'Abend' : 'Evening'),
+      Habit(id: 'demo-yoga', name: 'Yoga', note: de ? 'Dreimal pro Woche' : '3 times a week', icon: 'lotus', color: 0xFF8E5A7E, days: const [2, 4, 6], createdOn: on(33), category: de ? 'Körper' : 'Body'),
+      Habit(id: 'demo-journal', name: de ? 'Tagebuch' : 'Journal', note: de ? 'Drei Zeilen am Abend' : 'Three lines at night', icon: 'pen', color: 0xFFE56B52, createdOn: on(74), reminder: true, remHour: 21, remMinute: 30, category: de ? 'Abend' : 'Evening'),
+      Habit(id: 'demo-meditate', name: de ? 'Meditieren' : 'Meditate', note: de ? '10 Minuten' : '10 minutes', icon: 'leaf', color: 0xFF7FA36B, createdOn: on(12), category: de ? 'Morgen' : 'Morning'),
+    ];
   }
 
-  /// Preview for carousels: up to today, or the whole year early in the year
-  /// so the card never looks empty.
-  static Map<String, int> preview(String templateId, int levels) {
-    final now = DateTime.now();
-    final doy = now.difference(DateTime(now.year, 1, 1)).inDays;
-    return forTemplate(templateId, levels, fullYear: doy < 150);
-  }
-
-  static Map<String, int> _generate(String id, int levels, int y, bool full) {
-    final rnd = Random(id.hashCode ^ y);
-    final out = <String, int>{};
-    final end = full ? DateTime(y, 12, 31) : Dates.today();
-    var d = DateTime(y, 1, 1);
-    var mood = 0.55; // slow-moving baseline 0..1
-    while (!d.isAfter(end)) {
-      // seasonality: brighter in summer, a dip in Feb/Nov
-      final season = 0.05 * sin((d.month - 4) / 12 * 2 * pi);
-      mood += (rnd.nextDouble() - 0.5) * 0.10;
-      mood = mood.clamp(0.40, 0.70);
-      var v = mood + season;
-      switch (id) {
-        case 'mood':
-          // slow drift + clear day-to-day variation, like a real person
-          final noise = (rnd.nextDouble() + rnd.nextDouble() + rnd.nextDouble() - 1.5) * 0.34;
-          v = mood + season + noise;
-          if (d.weekday >= 6) v += 0.08; // weekends
-          if (d.weekday == 1) v -= 0.06;
-          break;
-        case 'dreams':
-          v = rnd.nextDouble() * 0.9 + (d.weekday >= 6 ? 0.1 : 0);
-          break;
-        case 'sleep':
-          v = 0.55 + (rnd.nextDouble() - 0.5) * 0.7 + (d.weekday >= 5 ? -0.1 : 0);
-          break;
-        case 'training':
-          // ~3 sessions a week, harder ones mid-week
-          final on = rnd.nextDouble() < (d.weekday == 2 || d.weekday == 4 || d.weekday == 6 ? 0.8 : 0.2);
-          v = on ? (rnd.nextDouble() < 0.4 ? 1.0 : 0.6) : 0.0;
-          break;
-        case 'cry':
-          v = rnd.nextDouble() < 0.12 ? (rnd.nextDouble() < 0.3 ? 1.0 : 0.5) : 0.0;
-          break;
-        default:
-          v = rnd.nextDouble();
+  /// [a]: chance to keep going after a done day, [b]: chance to come back
+  /// after a missed one, [tail]: current streak, [doneToday].
+  static Set<String> _gen(Habit h, DateTime now, int seed, double a, double b, int tail, bool doneToday, [List<List<int>> gaps = const []]) {
+    final r = Random(seed), out = <String>{}, start = Dates.parse(h.createdOn);
+    var on = true;
+    for (var d = start; !d.isAfter(now); d = Dates.addDays(d, 1)) {
+      if (!h.scheduledOn(d)) continue;
+      var pa = a, pb = b;
+      final doy = Dates.dayOfYear(d);
+      for (final g in gaps) {
+        if (doy >= g[0] && doy <= g[1]) {
+          pa = .12;
+          pb = .06;
+        }
       }
-      final lvl = (v.clamp(0.0, 0.999) * levels).floor();
-      // leave a few gaps so it looks human
-      if (rnd.nextDouble() > 0.04) out[Dates.key(d)] = lvl;
-      d = d.add(const Duration(days: 1));
+      on = r.nextDouble() < (on ? pa : pb);
+      if (on) out.add(Dates.key(d));
     }
+    // force the current streak
+    var d = now, n = tail;
+    if (!doneToday) {
+      out.remove(Dates.key(now));
+      d = Dates.addDays(d, -1);
+    }
+    while (n > 0 && !d.isBefore(start)) {
+      if (h.scheduledOn(d)) {
+        out.add(Dates.key(d));
+        n--;
+      }
+      d = Dates.addDays(d, -1);
+    }
+    while (!d.isBefore(start) && !h.scheduledOn(d)) {
+      d = Dates.addDays(d, -1);
+    }
+    if (!d.isBefore(start)) out.remove(Dates.key(d));
     return out;
   }
 
-  /// Sleep demo correlated with the given mood demo (for the correlation
-  /// preview): good nights tend to precede good days.
-  static Map<String, int> correlatedWith(Map<String, int> primary, int primaryLevels, int levels) {
-    final rnd = Random(42);
-    final out = <String, int>{};
-    primary.forEach((k, v) {
-      final base = v / max(1, primaryLevels - 1);
-      final noisy = (base * 0.7 + rnd.nextDouble() * 0.3).clamp(0.0, 0.999);
-      out[k] = (noisy * levels).floor();
-    });
-    return out;
+  static AppData data({bool de = false, DateTime? today}) {
+    final now = today ?? Dates.today(), hs = habits(de: de, today: now);
+    return AppData(
+      habits: hs,
+      done: {
+        hs[0].id: _gen(hs[0], now, 11, .92, .6, 23, true, const [[44, 49]]),
+        hs[1].id: _gen(hs[1], now, 23, .88, .5, 9, true),
+        hs[2].id: _gen(hs[2], now, 37, .86, .55, 6, false, const [[199, 211]]),
+        hs[3].id: _gen(hs[3], now, 53, .82, .34, 4, false, const [[199, 211]]),
+        hs[4].id: _gen(hs[4], now, 71, .9, .42, 15, true, const [[150, 162]]),
+      },
+      notes: const {},
+      settings: const Settings(onboardingDone: true, premium: true, feedbackShown: true, checks: 900),
+    );
   }
 }

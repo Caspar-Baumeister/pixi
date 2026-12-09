@@ -1,27 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/dates.dart';
-import '../../core/links.dart';
+import '../../core/icons.dart';
 import '../../core/stats.dart';
 import '../../core/strings.dart';
 import '../../core/theme.dart';
 import '../../data/providers.dart';
-import '../../models/pix_map.dart';
-import '../../services/share_service.dart';
-import '../../widgets/pixel_grid.dart';
-import '../../widgets/pixi_cat.dart';
+import '../../models/habit.dart';
+import '../../services/analytics.dart';
 import '../../widgets/ui.dart';
-import '../checkin/checkin_screen.dart';
-import '../circle/circle_screen.dart';
-import '../maps/maps_screen.dart';
-import '../maps/templates_screen.dart';
+import '../../widgets/year_mosaic.dart';
+import '../feedback/feedback_sheet.dart';
+import '../habit/habit_screen.dart';
+import '../habit/habit_sheet.dart';
+import '../overview/overview_screen.dart';
 import '../settings/settings_screen.dart';
-import '../stats/stats_screen.dart';
-import 'day_sheet.dart';
 
-/// The year view: one big glowing grid per map, swipe to switch maps.
+/// All habits at a glance: one card each, the year as a circle, the check
+/// mark for today in its middle.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -29,391 +26,249 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
-  late final PageController _pager;
-  final Map<String, GlobalKey> _shareKeys = {};
+class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObserver {
+  /// Category filter, '' = all.
+  String _category = '';
 
   @override
   void initState() {
     super.initState();
-    _pager = PageController(initialPage: ref.read(selectedMapIndexProvider));
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
+    Analytics.instance.screen('home');
   }
 
   @override
   void dispose() {
-    _pager.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
-  void _jump(int index, int count) {
-    if (count == 0) return;
-    final target = index.clamp(0, count - 1);
-    HapticFeedback.selectionClick();
-    _pager.animateToPage(target, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+    if (state == AppLifecycleState.paused) ref.read(appProvider.notifier).flush();
   }
 
-  GlobalKey _keyFor(String id) => _shareKeys.putIfAbsent(id, () => GlobalKey());
+  /// A new day may have begun, and widgets may have been ticked meanwhile.
+  void _refresh() {
+    if (!mounted) return;
+    final today = Dates.today();
+    if (!Dates.sameDay(ref.read(todayProvider), today)) ref.read(todayProvider.notifier).state = today;
+    ref.read(appProvider.notifier).collectWidgetToggles();
+  }
+
+  void _toggle(Habit h) {
+    final today = ref.read(todayProvider), notifier = ref.read(appProvider.notifier);
+    final wasDone = ref.read(appProvider).isDone(h.id, today);
+    notifier.toggle(h.id, today);
+    if (wasDone) return;
+    Analytics.instance.track('habit_checked', {'source': 'home'});
+    // Once, after a first small streak: ask how it is going.
+    final data = ref.read(appProvider);
+    if (!data.settings.feedbackShown && data.settings.checks >= 12 && habitStats(h, data.doneOf(h.id)).current >= 3) {
+      notifier.updateSettings((s) => s.copyWith(feedbackShown: true));
+      Future<void>.delayed(const Duration(milliseconds: 700), () {
+        if (mounted) FeedbackSheet.show(context, kind: FeedbackKind.streak);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    // Keep the pager in sync when the selected map changes elsewhere
-    // (new map added, map picked in the overview …).
-    ref.listen<int>(selectedMapIndexProvider, (prev, next) {
-      if (_pager.hasClients && (_pager.page ?? -1).round() != next) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_pager.hasClients) _pager.jumpToPage(next);
-        });
-      }
-    });
-    final data = ref.watch(appProvider);
-    final maps = data.maps;
-    final year = ref.watch(selectedYearProvider);
-    var index = ref.watch(selectedMapIndexProvider);
-    if (index >= maps.length) index = maps.isEmpty ? 0 : maps.length - 1;
-    final current = maps.isEmpty ? null : maps[index];
-    final accent = current?.baseColor ?? PixiColors.faint;
-    final checkinDone = ref.read(appProvider.notifier).checkinDoneToday;
+    final data = ref.watch(appProvider), today = ref.watch(todayProvider), stats = ref.watch(statsProvider);
+    final all = data.active, cats = data.categories;
+    if (_category.isNotEmpty && !cats.contains(_category)) _category = '';
+    final habits = _category.isEmpty ? all : all.where((h) => h.category == _category).toList();
+    final doneCount = habits.where((h) => data.isDone(h.id, today)).length;
 
     return Scaffold(
-      backgroundColor: PixiColors.paper,
-      body: Stack(
-        children: [
-          PageGlow(color: accent),
-          SafeArea(
-            child: Column(
-              children: [
-                // ---- top bar
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                  child: Row(
-                    children: [
-                      CircleIconButton(
-                        icon: Icons.grid_view_rounded,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const MapsScreen()),
-                        ),
-                      ),
-                      Expanded(
-                        child: current == null
-                            ? const SizedBox.shrink()
-                            : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  _Arrow(
-                                    icon: Icons.chevron_left_rounded,
-                                    enabled: index > 0,
-                                    onTap: () => _jump(index - 1, maps.length),
-                                  ),
-                                  Flexible(
-                                    child: GestureDetector(
-                                      onTap: () => _pickYear(context, year),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            s.r(current.title).isEmpty ? s.t('custom_map') : s.r(current.title),
-                                            maxLines: 1,
-                                            softWrap: false,
-                                            overflow: TextOverflow.ellipsis,
-                                            textAlign: TextAlign.center,
-                                            style: PixiText.title(size: 22),
-                                          ),
-                                          Text('$year', style: PixiText.label(size: 12)),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  _Arrow(
-                                    icon: Icons.chevron_right_rounded,
-                                    enabled: index < maps.length - 1,
-                                    onTap: () => _jump(index + 1, maps.length),
-                                  ),
-                                ],
-                              ),
-                      ),
-                      CircleIconButton(
-                        icon: Icons.tune_rounded,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // ---- content
-                Expanded(
-                  child: maps.isEmpty
-                      ? _EmptyState(onAdd: () => _addMap(context))
-                      : PageView.builder(
-                          controller: _pager,
-                          itemCount: maps.length,
-                          onPageChanged: (i) => ref.read(selectedMapIndexProvider.notifier).state = i,
-                          itemBuilder: (context, i) => _MapPage(
-                            map: maps[i],
-                            entries: data.entriesFor(maps[i].id),
-                            year: year,
-                            shareKey: _keyFor(maps[i].id),
-                            onTapDay: (d) => DaySheet.show(context, date: d, primaryMapId: maps[i].id),
-                          ),
-                        ),
-                ),
-
-                // ---- bottom actions
-                if (current != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: PrimaryButton(
-                            label: checkinDone
-                                ? s.t('checkin_done_today')
-                                : (Dates.sameDay(ref.read(appProvider.notifier).checkinDate, Dates.today())
-                                    ? s.t('checkin_cta_today')
-                                    : s.t('checkin_cta')),
-                            color: checkinDone ? PixiColors.paperDark : PixiColors.ink,
-                            textColor: checkinDone ? PixiColors.inkSoft : Colors.white,
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const CheckinScreen()),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        _RoundAction(
-                          icon: Icons.donut_large_rounded,
-                          tooltip: s.t('circle_view'),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => CircleScreen(mapId: current.id)),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _RoundAction(
-                          icon: Icons.insights_rounded,
-                          tooltip: s.t('stats'),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => StatsScreen(mapId: current.id)),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Builder(
-                          builder: (btnCtx) => _RoundAction(
-                            icon: Icons.ios_share_rounded,
-                            tooltip: s.t('share'),
-                            onTap: () async {
-                              final ok = await ShareService.shareBoundary(
-                                _keyFor(current.id),
-                                fileName: 'pixi_${s.r(current.title)}_$year.png',
-                                text: '${s.t('share_text')}\n${Links.appStore}',
-                                origin: btnCtx,
-                              );
-                              if (!ok && context.mounted) {
-                                ScaffoldMessenger.of(context)
-                                    .showSnackBar(SnackBar(content: Text(s.t('share_failed'))));
-                              }
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
+      body: SafeArea(
+        bottom: false,
+        child: Column(children: [
+          SizedBox(
+            height: 50,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Row(children: [
+                RoundBtn('sliders', stroke: 1.8, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()))),
+                const SizedBox(width: 12),
+                Expanded(child: Text('Pixi', style: PixiText.w(21, 800, spacing: -.4))),
+                RoundBtn('chart', iconSize: 19, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OverviewScreen()))),
+                const SizedBox(width: 8),
+                RoundBtn('plus', dark: true, stroke: 2.3, onTap: () => HabitSheet.show(context, ref)),
+              ]),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _addMap(BuildContext context) async {
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TemplatesScreen()));
-  }
-
-  Future<void> _pickYear(BuildContext context, int year) async {
-    final now = DateTime.now().year;
-    final years = [for (var y = now - 4; y <= now + 1; y++) y];
-    final picked = await showModalBottomSheet<int>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 12),
-            for (final y in years)
-              ListTile(
-                title: Text('$y', textAlign: TextAlign.center,
-                    style: PixiText.title(size: 20, color: y == year ? PixiColors.ink : PixiColors.muted)),
-                onTap: () => Navigator.pop(context, y),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 8, 22, 10),
+            child: Row(children: [
+              Expanded(child: Text(s.date(today), style: PixiText.label(size: 13.5))),
+              if (habits.isNotEmpty) Text(s.t('n_of_m_done', {'n': '$doneCount', 'm': '${habits.length}'}), style: PixiText.w(13.5, 700)),
+            ]),
+          ),
+          if (cats.length >= 2)
+            SizedBox(
+              height: 38,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+                children: [
+                  for (final c in ['', ...cats])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: GestureDetector(
+                        onTap: () => setState(() => _category = c),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(
+                            color: c == _category ? PixiColors.ink : PixiColors.card,
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: c == _category ? null : kCardShadow,
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(c.isEmpty ? s.t('all') : c, style: PixiText.w(13, 700, color: c == _category ? Colors.white : PixiColors.inkSoft)),
+                        ),
+                      ),
+                    ),
+                ],
               ),
-            const SizedBox(height: 8),
-          ],
-        ),
+            ),
+          Expanded(
+            child: all.isEmpty
+                ? _Empty(onAdd: () => HabitSheet.show(context, ref))
+                : ListView.separated(
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + MediaQuery.of(context).padding.bottom),
+                    itemCount: habits.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, i) {
+                      final h = habits[i];
+                      return HabitCard(
+                        key: ValueKey(h.id),
+                        habit: h,
+                        states: yearStates(h, data.doneOf(h.id), today.year, today: today),
+                        year: today.year,
+                        stats: stats[h.id] ?? const HabitStats(),
+                        done: data.isDone(h.id, today),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HabitScreen(habitId: h.id))),
+                        onToggle: () => _toggle(h),
+                      );
+                    },
+                  ),
+          ),
+        ]),
       ),
     );
-    if (picked != null) ref.read(selectedYearProvider.notifier).state = picked;
   }
 }
 
-const double _cardPad = 10;
-
-class _MapPage extends StatelessWidget {
-  const _MapPage({
-    required this.map,
-    required this.entries,
+class HabitCard extends StatelessWidget {
+  const HabitCard({
+    super.key,
+    required this.habit,
+    required this.states,
     required this.year,
-    required this.shareKey,
-    required this.onTapDay,
+    required this.stats,
+    required this.done,
+    this.onTap,
+    this.onToggle,
   });
 
-  final PixMap map;
-  final Map<String, int> entries;
+  final Habit habit;
+  final List<int> states;
   final int year;
-  final GlobalKey shareKey;
-  final void Function(DateTime) onTapDay;
+  final HabitStats stats;
+  final bool done;
+  final VoidCallback? onTap;
+  final VoidCallback? onToggle;
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context);
-    final stats = computeStats(map, entries, year);
-    return LayoutBuilder(builder: (context, c) {
-      // The grid fills the height; legend + stats sit in a slim column beside it.
-      const sideW = 96.0;
-      const gap = 14.0;
-      const padH = 16.0;
-      final ratio = PixelGrid.heightForWidth(100) / 100;
-      const card = _cardPad * 2;
-      final maxByHeight = (c.maxHeight - 24 - card) / ratio + card;
-      final maxByWidth = c.maxWidth - padH * 2 - sideW - gap;
-      final gridW = maxByHeight.clamp(150.0, maxByWidth);
-      return Center(
-        child: RepaintBoundary(
-          key: shareKey,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: padH, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                SizedBox(
-                  width: gridW,
-                  child: GridCard(
-                    color: map.baseColor,
-                    padding: const EdgeInsets.all(_cardPad),
-                    child: PixelGrid(map: map, entries: entries, year: year, onTapDay: onTapDay),
-                  ),
+    final s = S.of(context), c = Color(habit.color);
+    return PCard(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(16, 12, 6, 12),
+      child: SizedBox(
+        height: 100,
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+              Row(children: [
+                IconTile(habit.icon, color: c, ground: c.tint(.15), size: 40, radius: 13, iconSize: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text(habit.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.title()),
+                    Text(habit.note.isEmpty ? s.rhythm(habit) : habit.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.label()),
+                  ]),
                 ),
-                const SizedBox(width: gap),
-                SizedBox(
-                  width: sideW,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      MapLegend(map: map, vertical: true),
-                      const SizedBox(height: 22),
-                      _Stat(value: '${stats.count}', label: s.t('days_filled')),
-                      const SizedBox(height: 12),
-                      _Stat(value: '${stats.streak}', label: s.t('streak')),
-                      const SizedBox(height: 6),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ]),
+              const SizedBox(height: 14),
+              Row(children: [
+                _Chip(icon: 'flame', color: c, text: s.streak(habit, stats.current)),
+                const SizedBox(width: 6),
+                _Chip(text: '${(stats.rate * 100).round()}%'),
+              ]),
+            ]),
           ),
-        ),
-      );
-    });
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(value, style: PixiText.title(size: 24)),
-        Text(label, style: PixiText.label(size: 11), maxLines: 2),
-      ],
-    );
-  }
-}
-
-class _Arrow extends StatelessWidget {
-  const _Arrow({required this.icon, required this.enabled, required this.onTap});
-  final IconData icon;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: enabled ? onTap : null,
-      icon: Icon(icon, size: 28),
-      color: PixiColors.ink,
-      disabledColor: PixiColors.line,
-      visualDensity: VisualDensity.compact,
-    );
-  }
-}
-
-class _RoundAction extends StatelessWidget {
-  const _RoundAction({required this.icon, required this.onTap, required this.tooltip});
-  final IconData icon;
-  final VoidCallback onTap;
-  final String tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: PixiColors.card,
-        shape: const CircleBorder(side: BorderSide(color: PixiColors.line)),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            onTap();
-          },
-          child: SizedBox(
-            width: 58,
-            height: 58,
-            child: Icon(icon, size: 22, color: PixiColors.ink),
+          const SizedBox(width: 4),
+          YearMosaic(
+            year: year,
+            states: states,
+            color: c,
+            size: 100,
+            center: Tick(done: done, color: c, onTap: onToggle),
           ),
-        ),
+        ]),
       ),
     );
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.onAdd});
+class _Chip extends StatelessWidget {
+  const _Chip({required this.text, this.icon, this.color});
+  final String text;
+  final String? icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(color: PixiColors.soft, borderRadius: BorderRadius.circular(10)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[PixiIcon(icon!, size: 13, stroke: 2.2, color: color ?? PixiColors.ink), const SizedBox(width: 4)],
+          Text(text, style: PixiText.w(12.5, 700, color: PixiColors.inkSoft)),
+        ]),
+      );
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty({required this.onAdd});
   final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context);
+    final s = S.of(context), year = Dates.today().year;
     return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const PixiCat(size: 200),
-          const SizedBox(height: 16),
-          Text(s.t('no_maps_title'), style: PixiText.title(size: 26), textAlign: TextAlign.center),
-          const SizedBox(height: 8),
-          Text(s.t('no_maps_sub'), style: PixiText.body1(color: PixiColors.muted), textAlign: TextAlign.center),
-          const SizedBox(height: 24),
-          PrimaryButton(label: s.t('add_map'), onPressed: onAdd),
-        ],
-      ),
+      padding: const EdgeInsets.fromLTRB(32, 0, 32, 80),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        YearMosaic(
+          year: year,
+          states: List<int>.filled(Dates.daysInYear(year), -1),
+          color: PixiColors.accents[0],
+          size: 190,
+          r0: 40,
+          ground: PixiColors.paper,
+        ),
+        const SizedBox(height: 26),
+        Text(s.t('empty_title'), textAlign: TextAlign.center, style: PixiText.heavy(24)),
+        const SizedBox(height: 8),
+        Text(s.t('empty_body'), textAlign: TextAlign.center, style: PixiText.label(size: 15)),
+        const SizedBox(height: 24),
+        SizedBox(width: 220, child: PrimaryBtn(label: s.t('add_habit'), color: PixiColors.ink, icon: 'plus', onTap: onAdd)),
+      ]),
     );
   }
 }

@@ -4,7 +4,9 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-/// Daily morning reminder ("Wie war gestern?").
+import '../models/habit.dart';
+
+/// One reminder per habit, on the days it is planned for.
 class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
@@ -70,44 +72,44 @@ class NotificationService {
     return true;
   }
 
-  Future<void> scheduleDaily({
-    required int hour,
-    required int minute,
-    required String title,
-    required String body,
-  }) async {
-    await init();
-    await _plugin.cancel(_dailyId);
-    final now = tz.TZDateTime.now(tz.local);
-    var when = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
-    if (!when.isAfter(now)) when = when.add(const Duration(days: 1));
-
-    const details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        'pixi_daily',
-        'Tägliche Erinnerung',
-        channelDescription: 'Morgendliche Frage von Pixi',
-        importance: Importance.defaultImportance,
-        priority: Priority.defaultPriority,
-      ),
-      iOS: DarwinNotificationDetails(),
-    );
-
-    await _plugin.zonedSchedule(
-      _dailyId,
-      title,
-      body,
-      when,
-      details,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
-  }
-
-  Future<void> cancelDaily() async {
-    await init();
-    await _plugin.cancel(_dailyId);
+  /// Replaces all scheduled reminders with those of [habits]. A habit with
+  /// fixed weekdays reminds on those days, a weekly or monthly goal every day.
+  Future<void> syncHabits(List<Habit> habits) async {
+    try {
+      await init();
+      await _plugin.cancelAll();
+      const details = NotificationDetails(
+        android: AndroidNotificationDetails('pixi_habits', 'Habits',
+            channelDescription: 'Reminders for your habits',
+            importance: Importance.defaultImportance,
+            priority: Priority.defaultPriority),
+        iOS: DarwinNotificationDetails(),
+      );
+      final now = tz.TZDateTime.now(tz.local);
+      var slot = 0;
+      for (final h in habits) {
+        final base = slot++ * 10;
+        if (!h.reminder || base >= 600) continue; // iOS keeps 64 pending notifications
+        final days = h.period == GoalPeriod.day ? h.days : const [1, 2, 3, 4, 5, 6, 7];
+        for (final wd in days) {
+          var when = tz.TZDateTime(tz.local, now.year, now.month, now.day, h.remHour, h.remMinute);
+          while (when.weekday != wd || !when.isAfter(now)) {
+            when = when.add(const Duration(days: 1));
+          }
+          await _plugin.zonedSchedule(
+            base + wd,
+            h.name,
+            h.note.isEmpty ? null : h.note,
+            when,
+            details,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+            matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('Scheduling reminders failed: $e');
+    }
   }
 }

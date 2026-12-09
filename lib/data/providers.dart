@@ -1,10 +1,15 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/dates.dart';
 import '../core/screenshot_mode.dart';
-import '../models/pix_map.dart';
+import '../core/stats.dart';
+import '../core/theme.dart';
+import '../models/habit.dart';
+import '../services/notification_service.dart';
+import '../services/widget_bridge.dart';
 import 'repository.dart';
 
 /// Overridden in `main()` with the loaded data / repository.
@@ -16,8 +21,8 @@ final initialDataProvider = Provider<AppData>((ref) {
   throw UnimplementedError('initialDataProvider must be overridden');
 });
 
-/// Free tier: number of maps without Premium.
-const int kFreeMapLimit = 4;
+/// Free tier: number of habits without Pixi Pro.
+const int kFreeHabitLimit = 4;
 
 class AppNotifier extends Notifier<AppData> {
   Timer? _saveTimer;
@@ -26,111 +31,119 @@ class AppNotifier extends Notifier<AppData> {
   AppData build() => ref.read(initialDataProvider);
 
   // ---------- persistence ----------
-  void _set(AppData next) {
+  void _set(AppData next, {bool reminders = false}) {
     state = next;
     if (kScreenshotMode) return; // never overwrite real data with demo data
     _saveTimer?.cancel();
     _saveTimer = Timer(const Duration(milliseconds: 300), () {
       ref.read(repositoryProvider).save(state);
+      WidgetBridge.instance.push(state);
     });
+    if (reminders) NotificationService.instance.syncHabits(next.active);
   }
 
   Future<void> flush() async {
     _saveTimer?.cancel();
     await ref.read(repositoryProvider).save(state);
+    await WidgetBridge.instance.push(state);
   }
 
-  // ---------- maps ----------
+  /// Takes over what was ticked on a home screen widget.
+  Future<void> collectWidgetToggles() async {
+    final list = await WidgetBridge.instance.takePending();
+    if (list.isEmpty) return;
+    var next = state;
+    for (final t in list) {
+      if (next.habits.any((h) => h.id == t.habitId)) next = _withDone(next, t.habitId, t.day, t.done);
+    }
+    _set(next);
+  }
+
+  // ---------- habits ----------
   String newId() => DateTime.now().microsecondsSinceEpoch.toRadixString(36);
 
-  bool get canAddMap =>
-      state.settings.premium || state.maps.length < kFreeMapLimit;
+  bool get canAddHabit => state.settings.premium || state.active.length < kFreeHabitLimit;
 
-  void addMap(PixMap map) {
-    _set(state.copyWith(maps: [...state.maps, map]));
+  void addHabit(Habit h) => _set(state.copyWith(habits: [...state.habits, h]), reminders: true);
+
+  void updateHabit(Habit h) => _set(state.copyWith(habits: [for (final x in state.habits) x.id == h.id ? h : x]), reminders: true);
+
+  void deleteHabit(String id) {
+    _set(
+      state.copyWith(
+        habits: state.habits.where((h) => h.id != id).toList(),
+        done: Map.of(state.done)..remove(id),
+        notes: Map.of(state.notes)..remove(id),
+      ),
+      reminders: true,
+    );
   }
 
-  void updateMap(PixMap map) {
-    _set(state.copyWith(
-      maps: [for (final m in state.maps) m.id == map.id ? map : m],
-    ));
+  void archive(String id, bool archived) {
+    final h = state.habits.firstWhere((x) => x.id == id);
+    updateHabit(h.copyWith(archived: archived));
   }
 
-  void deleteMap(String id) {
-    final entries = Map<String, Map<String, int>>.from(state.entries)
-      ..remove(id);
-    _set(state.copyWith(
-      maps: state.maps.where((m) => m.id != id).toList(),
-      entries: entries,
-    ));
-  }
-
-  void reorderMaps(int oldIndex, int newIndex) {
-    final list = [...state.maps];
+  /// Reorders within the active habits; archived ones keep their place at the end.
+  void reorder(int oldIndex, int newIndex) {
+    final list = state.active;
     if (newIndex > oldIndex) newIndex -= 1;
-    final item = list.removeAt(oldIndex);
-    list.insert(newIndex, item);
-    _set(state.copyWith(maps: list));
+    list.insert(newIndex, list.removeAt(oldIndex));
+    _set(state.copyWith(habits: [...list, ...state.archived]));
   }
 
-  // ---------- entries ----------
-  int? entry(String mapId, DateTime date) =>
-      state.entries[mapId]?[Dates.key(date)];
+  void renameCategory(String from, String to) {
+    _set(state.copyWith(habits: [for (final h in state.habits) h.category == from ? h.copyWith(category: to.trim()) : h]));
+  }
 
-  void setEntry(String mapId, DateTime date, int? level) {
-    final all = <String, Map<String, int>>{};
-    state.entries.forEach((k, v) => all[k] = Map<String, int>.from(v));
-    final inner = all.putIfAbsent(mapId, () => <String, int>{});
-    final key = Dates.key(date);
-    if (level == null) {
-      inner.remove(key);
-    } else {
-      inner[key] = level;
-    }
-    _set(state.copyWith(entries: all));
+  // ---------- days ----------
+  static AppData _withDone(AppData data, String id, String key, bool value) {
+    final set = {...data.doneOf(id)};
+    value ? set.add(key) : set.remove(key);
+    return data.copyWith(done: {...data.done, id: set});
+  }
+
+  /// Sets or removes the check mark of a day. Without [value] it flips.
+  void toggle(String id, DateTime day, [bool? value]) {
+    final key = Dates.key(day), v = value ?? !state.doneOf(id).contains(key);
+    if (v == state.doneOf(id).contains(key)) return;
+    var next = _withDone(state, id, key, v);
+    if (v) next = next.copyWith(settings: next.settings.copyWith(checks: next.settings.checks + 1));
+    _set(next);
+  }
+
+  void setNote(String id, DateTime day, String text) {
+    final inner = {...?state.notes[id]};
+    final key = Dates.key(day);
+    text.trim().isEmpty ? inner.remove(key) : inner[key] = text.trim();
+    _set(state.copyWith(notes: {...state.notes, id: inner}));
   }
 
   // ---------- settings ----------
-  void updateSettings(Settings Function(Settings) fn) {
-    _set(state.copyWith(settings: fn(state.settings)));
-  }
+  void updateSettings(Settings Function(Settings) fn) => _set(state.copyWith(settings: fn(state.settings)));
 
-  void markCheckinDone(DateTime forDate) {
-    updateSettings((s) => s.copyWith(
-          lastCheckinDate: Dates.key(Dates.today()),
-          checkinCount: s.checkinCount + 1,
-        ));
-  }
-
-  bool get checkinDoneToday =>
-      state.settings.lastCheckinDate == Dates.key(Dates.today());
-
-  /// The day the check-in asks about: yesterday as long as one of the maps
-  /// still misses yesterday, otherwise today.
-  DateTime get checkinDate {
-    final y = Dates.key(Dates.yesterday());
-    final missing = state.maps.any((m) => !(state.entries[m.id]?.containsKey(y) ?? false));
-    return missing ? Dates.yesterday() : Dates.today();
-  }
-
-  /// Marks the check-in as done without counting it (used by the onboarding,
-  /// which already logged yesterday).
-  void markCheckinDoneQuietly() {
-    updateSettings((s) => s.copyWith(lastCheckinDate: Dates.key(Dates.today())));
+  /// Replaces everything with an imported backup, keeping what belongs to this install.
+  void importData(AppData data) {
+    _set(
+      data.copyWith(settings: data.settings.copyWith(onboardingDone: true, premium: state.settings.premium)),
+      reminders: true,
+    );
   }
 }
 
 final appProvider = NotifierProvider<AppNotifier, AppData>(AppNotifier.new);
 
 /// Convenience selectors.
-final mapsProvider = Provider<List<PixMap>>((ref) => ref.watch(appProvider).maps);
-final settingsProvider =
-    Provider<Settings>((ref) => ref.watch(appProvider).settings);
-final isPremiumProvider =
-    Provider<bool>((ref) => ref.watch(settingsProvider).premium);
+final habitsProvider = Provider<List<Habit>>((ref) => ref.watch(appProvider).active);
+final settingsProvider = Provider<Settings>((ref) => ref.watch(appProvider).settings);
+final isPremiumProvider = Provider<bool>((ref) => ref.watch(settingsProvider).premium);
+final accentProvider = Provider<Color>((ref) => PixiColors.accent(ref.watch(settingsProvider.select((s) => s.accent))));
 
-/// Index of the map currently shown on the home screen.
-final selectedMapIndexProvider = StateProvider<int>((ref) => 0);
+/// Bumped when the day changes or the app comes back, so "today" is fresh.
+final todayProvider = StateProvider<DateTime>((ref) => Dates.today());
 
-/// Year shown on the home screen.
-final selectedYearProvider = StateProvider<int>((ref) => DateTime.now().year);
+/// Numbers of every habit, all time.
+final statsProvider = Provider<Map<String, HabitStats>>((ref) {
+  final data = ref.watch(appProvider), today = ref.watch(todayProvider);
+  return {for (final h in data.habits) h.id: habitStats(h, data.doneOf(h.id), today: today)};
+});

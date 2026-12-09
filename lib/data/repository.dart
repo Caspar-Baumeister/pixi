@@ -3,10 +3,10 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
-import '../models/pix_map.dart';
+import '../models/habit.dart';
 
-/// JSON file persistence. The data set is tiny (a few maps × 365 days),
-/// so a single file is simpler and safer than a database for v1.
+/// JSON file persistence. The data set is tiny (a few habits times 365 days),
+/// so a single file is simpler and safer than a database.
 class Repository {
   Repository._(this._file);
 
@@ -14,7 +14,7 @@ class Repository {
 
   static Future<Repository> open() async {
     final dir = await getApplicationDocumentsDirectory();
-    final file = File('${dir.path}/pixi_data.json');
+    final file = File('${dir.path}/pixi_habits.json');
     return Repository._(file);
   }
 

@@ -1,305 +1,209 @@
 import 'dart:math';
 
+import '../models/habit.dart';
 import 'dates.dart';
-import '../models/pix_map.dart';
 
-class MapStats {
-  MapStats({
-    required this.count,
-    required this.average,
-    required this.monthAverages,
-    required this.weekdayAverages,
-    required this.distribution,
-    required this.streak,
+/// Numbers of one habit. Streaks count in the habit's own unit: days for
+/// daily habits, weeks for "per week", months for "per month".
+class HabitStats {
+  const HabitStats({
+    this.total = 0,
+    this.current = 0,
+    this.best = 0,
+    this.rate = 0,
+    this.weekdayDone = const [0, 0, 0, 0, 0, 0, 0],
+    this.weekdayPoss = const [0, 0, 0, 0, 0, 0, 0],
   });
 
-  final int count;
+  /// Days done (in [year] when one was given).
+  final int total;
+  final int current;
+  final int best;
 
-  /// Average level index (0..levels-1), null if no data.
-  final double? average;
-
-  /// 12 entries, null when no data in that month.
-  final List<double?> monthAverages;
-
-  /// 7 entries (Mon..Sun), null when no data.
-  final List<double?> weekdayAverages;
-
-  /// Count per level index.
-  final List<int> distribution;
-
-  /// Consecutive days logged, ending today or yesterday.
-  final int streak;
-
-  int? get bestMonth => _argmax(monthAverages);
-  int? get worstMonth => _argmin(monthAverages);
-  int? get bestWeekday => _argmax(weekdayAverages);
-  int? get worstWeekday => _argmin(weekdayAverages);
-
-  static int? _argmax(List<double?> l) {
-    int? idx;
-    for (var i = 0; i < l.length; i++) {
-      final v = l[i];
-      if (v == null) continue;
-      if (idx == null || v > l[idx]!) idx = i;
-    }
-    return idx;
-  }
-
-  static int? _argmin(List<double?> l) {
-    int? idx;
-    for (var i = 0; i < l.length; i++) {
-      final v = l[i];
-      if (v == null) continue;
-      if (idx == null || v < l[idx]!) idx = i;
-    }
-    return idx;
-  }
+  /// 0..1, share of the planned days (or planned times) that were done.
+  final double rate;
+  final List<int> weekdayDone;
+  final List<int> weekdayPoss;
 }
 
-MapStats computeStats(PixMap map, Map<String, int> entries, int year) {
-  final levels = map.levels.length;
-  final dist = List<int>.filled(levels, 0);
-  final monthSum = List<double>.filled(12, 0);
-  final monthN = List<int>.filled(12, 0);
-  final wdSum = List<double>.filled(7, 0);
-  final wdN = List<int>.filled(7, 0);
-  var total = 0.0;
-  var n = 0;
-
-  entries.forEach((k, v) {
-    if (!k.startsWith('$year-')) return;
-    final d = Dates.parse(k);
-    final lvl = v.clamp(0, levels - 1);
-    dist[lvl]++;
-    total += lvl;
-    n++;
-    monthSum[d.month - 1] += lvl;
-    monthN[d.month - 1]++;
-    wdSum[d.weekday - 1] += lvl;
-    wdN[d.weekday - 1]++;
-  });
-
-  // streak
-  var streak = 0;
-  var cursor = Dates.today();
-  if (!entries.containsKey(Dates.key(cursor))) {
-    cursor = cursor.subtract(const Duration(days: 1));
+/// First day that counts: the day the habit was created, or the first day
+/// that was filled in afterwards for the time before.
+DateTime firstDay(Habit h, Set<String> done) {
+  var first = Dates.parse(h.createdOn);
+  for (final k in done) {
+    if (k.compareTo(Dates.key(first)) < 0) first = Dates.parse(k);
   }
-  while (entries.containsKey(Dates.key(cursor))) {
-    streak++;
-    cursor = cursor.subtract(const Duration(days: 1));
-  }
+  return first;
+}
 
-  return MapStats(
-    count: n,
-    average: n == 0 ? null : total / n,
-    monthAverages: List.generate(
-        12, (i) => monthN[i] == 0 ? null : monthSum[i] / monthN[i]),
-    weekdayAverages:
-        List.generate(7, (i) => wdN[i] == 0 ? null : wdSum[i] / wdN[i]),
-    distribution: dist,
-    streak: streak,
+HabitStats habitStats(Habit h, Set<String> done, {DateTime? today, int? year}) {
+  final now = today ?? Dates.today();
+  final start = firstDay(h, done);
+  if (start.isAfter(now)) return const HabitStats();
+  var total = 0, run = 0, best = 0, hit = 0, poss = 0;
+  final wdDone = List<int>.filled(7, 0), wdPoss = List<int>.filled(7, 0);
+  bool inYear(DateTime d) => year == null || d.year == year;
+
+  if (h.period == GoalPeriod.day) {
+    for (var d = start; !d.isAfter(now); d = Dates.addDays(d, 1)) {
+      final isDone = done.contains(Dates.key(d)), sched = h.scheduledOn(d), isToday = Dates.sameDay(d, now);
+      if (isDone) {
+        run++;
+        best = max(best, run);
+        if (inYear(d)) total++;
+      } else if (sched && !isToday) {
+        run = 0;
+      }
+      if (inYear(d) && (sched || isDone) && (!isToday || isDone)) {
+        poss++;
+        wdPoss[d.weekday - 1]++;
+        if (isDone) {
+          hit++;
+          wdDone[d.weekday - 1]++;
+        }
+      }
+    }
+  } else {
+    // buckets: weeks (by their Monday) or months
+    int bucket(DateTime d) {
+      if (h.period == GoalPeriod.month) return d.year * 12 + d.month;
+      final m = Dates.monday(d);
+      return DateTime.utc(m.year, m.month, m.day).difference(DateTime.utc(2000, 1, 3)).inDays ~/ 7;
+    }
+
+    final nowBucket = bucket(now);
+    var cur = bucket(start), cnt = 0;
+    var curInYear = inYear(start);
+    void close(bool isCurrent) {
+      if (cnt >= h.times) {
+        run++;
+        best = max(best, run);
+      } else if (!isCurrent) {
+        run = 0;
+      }
+      if (curInYear) {
+        hit += min(cnt, h.times);
+        poss += isCurrent ? min(cnt, h.times) : h.times;
+      }
+    }
+
+    for (var d = start; !d.isAfter(now); d = Dates.addDays(d, 1)) {
+      final b = bucket(d);
+      if (b != cur) {
+        close(false);
+        cur = b;
+        cnt = 0;
+        curInYear = inYear(d);
+      }
+      final isDone = done.contains(Dates.key(d));
+      if (inYear(d)) wdPoss[d.weekday - 1]++;
+      if (isDone) {
+        cnt++;
+        if (inYear(d)) {
+          total++;
+          wdDone[d.weekday - 1]++;
+        }
+      }
+    }
+    close(cur == nowBucket);
+  }
+  return HabitStats(
+    total: total,
+    current: run,
+    best: best,
+    rate: poss == 0 ? 0 : hit / poss,
+    weekdayDone: wdDone,
+    weekdayPoss: wdPoss,
   );
 }
 
-class Correlation {
-  Correlation({required this.sharedDays, required this.r, required this.diff});
-
-  final int sharedDays;
-
-  /// Pearson correlation of normalised levels, null if not computable.
-  final double? r;
-
-  /// Average level of B on "high A" days minus on "low A" days (in B levels).
-  final double? diff;
-
-  bool get meaningful => sharedDays >= 10 && r != null && r!.abs() >= 0.2;
-}
-
-Correlation correlate(
-  PixMap a,
-  Map<String, int> ea,
-  PixMap b,
-  Map<String, int> eb,
-) {
-  final xs = <double>[];
-  final ys = <double>[];
-  final rawB = <double>[];
-  final la = max(1, a.levels.length - 1).toDouble();
-  final lb = max(1, b.levels.length - 1).toDouble();
-  ea.forEach((k, va) {
-    final vb = eb[k];
-    if (vb == null) return;
-    xs.add(va / la);
-    ys.add(vb / lb);
-    rawB.add(vb.toDouble());
-  });
-  final n = xs.length;
-  if (n < 3) return Correlation(sharedDays: n, r: null, diff: null);
-
-  final mx = xs.reduce((p, q) => p + q) / n;
-  final my = ys.reduce((p, q) => p + q) / n;
-  var sxy = 0.0, sxx = 0.0, syy = 0.0;
+/// One year of a habit for the circle: -1 neutral (future, before the start,
+/// not planned), 0 planned but open, 1 done.
+List<int> yearStates(Habit h, Set<String> done, int year, {DateTime? today}) {
+  final now = today ?? Dates.today(), n = Dates.daysInYear(year), start = firstDay(h, done);
+  final out = List<int>.filled(n, -1);
   for (var i = 0; i < n; i++) {
-    sxy += (xs[i] - mx) * (ys[i] - my);
-    sxx += (xs[i] - mx) * (xs[i] - mx);
-    syy += (ys[i] - my) * (ys[i] - my);
-  }
-  final denom = sqrt(sxx * syy);
-  final r = denom == 0 ? null : sxy / denom;
-
-  // high/low split of A around its mean
-  var hiSum = 0.0, hiN = 0, loSum = 0.0, loN = 0;
-  for (var i = 0; i < n; i++) {
-    if (xs[i] >= mx) {
-      hiSum += rawB[i];
-      hiN++;
-    } else {
-      loSum += rawB[i];
-      loN++;
+    final d = Dates.fromDayOfYear(year, i);
+    if (done.contains(Dates.key(d))) {
+      out[i] = 1;
+    } else if (!d.isAfter(now) && !d.isBefore(start) && h.period == GoalPeriod.day && h.scheduledOn(d)) {
+      out[i] = 0;
     }
   }
-  final diff = (hiN == 0 || loN == 0) ? null : hiSum / hiN - loSum / loN;
-  return Correlation(sharedDays: n, r: r, diff: diff);
-}
-
-/// How often each level was logged in one month, plus the change against the
-/// month before. Index matches `map.levels`.
-class MonthColors {
-  MonthColors({
-    required this.year,
-    required this.month,
-    required this.counts,
-    required this.previous,
-  });
-
-  final int year;
-  final int month;
-  final List<int> counts;
-  final List<int> previous;
-
-  int get total => counts.fold(0, (a, b) => a + b);
-  int get previousTotal => previous.fold(0, (a, b) => a + b);
-
-  /// counts[i] - previous[i]
-  int delta(int i) => counts[i] - previous[i];
-
-  /// Level logged most often this month, null when the month is empty.
-  int? get top {
-    int? idx;
-    for (var i = 0; i < counts.length; i++) {
-      if (counts[i] == 0) continue;
-      if (idx == null || counts[i] > counts[idx]) idx = i;
-    }
-    return idx;
-  }
-
-  /// Biggest change against last month (by absolute value), null if flat.
-  int? get biggestMove {
-    int? idx;
-    for (var i = 0; i < counts.length; i++) {
-      if (delta(i) == 0) continue;
-      if (idx == null || delta(i).abs() > delta(idx).abs()) idx = i;
-    }
-    return idx;
-  }
-}
-
-/// One colour that showed up more or less often than in the month before.
-class ColorShift {
-  const ColorShift(this.level, this.delta);
-  final int level;
-
-  /// Days this month minus days last month (never 0).
-  final int delta;
-}
-
-/// Changes against last month, biggest first. Only colours that moved.
-List<ColorShift> monthShifts(MonthColors m) {
-  final out = <ColorShift>[
-    for (var i = 0; i < m.counts.length; i++)
-      if (m.delta(i) != 0) ColorShift(i, m.delta(i)),
-  ];
-  out.sort((a, b) => b.delta.abs().compareTo(a.delta.abs()));
   return out;
 }
 
-/// The colour that stands out on one weekday: it shows up there clearly more
-/// often than on the other days.
-class WeekdayStandout {
-  const WeekdayStandout({required this.weekday, required this.level, required this.lift});
-
-  /// 0 = Monday … 6 = Sunday.
-  final int weekday;
-  final int level;
-
-  /// How much more often than overall (1.0 = same). Used for ranking only.
-  final double lift;
-}
-
-/// For every weekday the most over-represented colour of [year], or null when
-/// nothing stands out. Never an average: it is always a real colour.
-List<WeekdayStandout?> weekdayStandouts(
-  PixMap map,
-  Map<String, int> entries,
-  int year, {
-  int minCount = 3,
-  double minLift = 1.2,
-}) {
-  final levels = map.levels.length;
-  final perDay = List.generate(7, (_) => List<int>.filled(levels, 0));
-  final dayN = List<int>.filled(7, 0);
-  final total = List<int>.filled(levels, 0);
-  var n = 0;
-  entries.forEach((k, v) {
-    if (!k.startsWith('$year-')) return;
-    final d = Dates.parse(k);
-    final lvl = v.clamp(0, levels - 1);
-    perDay[d.weekday - 1][lvl]++;
-    dayN[d.weekday - 1]++;
-    total[lvl]++;
-    n++;
+/// All habits of one year together.
+class Overview {
+  const Overview({
+    required this.levels,
+    required this.checkins,
+    required this.perfectDays,
+    required this.bestStreak,
+    required this.rate,
+    required this.weekdayRate,
   });
-  return List.generate(7, (wd) {
-    if (dayN[wd] < minCount || n == 0) return null;
-    WeekdayStandout? best;
-    for (var l = 0; l < levels; l++) {
-      final c = perDay[wd][l];
-      if (c < minCount || total[l] == 0) continue;
-      final lift = (c / dayN[wd]) / (total[l] / n);
-      if (lift < minLift) continue;
-      if (best == null || lift > best.lift) best = WeekdayStandout(weekday: wd, level: l, lift: lift);
+
+  /// Per day: -1 nothing planned, 0 nothing done, 1..4 share of the planned habits done.
+  final List<int> levels;
+  final int checkins;
+  final int perfectDays;
+  final int bestStreak;
+  final double rate;
+
+  /// Monday first, 0..1.
+  final List<double> weekdayRate;
+
+  int get bestWeekday {
+    var b = 0;
+    for (var i = 1; i < 7; i++) {
+      if (weekdayRate[i] > weekdayRate[b]) b = i;
     }
-    return best;
-  });
+    return b;
+  }
 }
 
-/// How the whole year splits into colours (share 0..1 per level).
-List<double> yearShares(PixMap map, Map<String, int> entries, int year) {
-  final levels = map.levels.length;
-  final c = List<int>.filled(levels, 0);
-  var n = 0;
-  entries.forEach((k, v) {
-    if (!k.startsWith('$year-')) return;
-    c[v.clamp(0, levels - 1)]++;
-    n++;
-  });
-  return [for (final x in c) n == 0 ? 0.0 : x / n];
-}
-
-MonthColors monthColors(PixMap map, Map<String, int> entries, int year, int month) {
-  final levels = map.levels.length;
-  final now = List<int>.filled(levels, 0);
-  final prev = List<int>.filled(levels, 0);
-  final pm = month == 1 ? 12 : month - 1;
-  final py = month == 1 ? year - 1 : year;
-
-  entries.forEach((k, v) {
-    final d = Dates.parse(k);
-    final lvl = v.clamp(0, levels - 1);
-    if (d.year == year && d.month == month) now[lvl]++;
-    if (d.year == py && d.month == pm) prev[lvl]++;
-  });
-
-  return MonthColors(year: year, month: month, counts: now, previous: prev);
+Overview overview(AppData data, int year, {DateTime? today}) {
+  final now = today ?? Dates.today(), n = Dates.daysInYear(year), habits = data.active;
+  final levels = List<int>.filled(n, -1), wdC = List<int>.filled(7, 0), wdP = List<int>.filled(7, 0);
+  final first = {for (final h in habits) h.id: firstDay(h, data.doneOf(h.id))};
+  var checkins = 0, perfect = 0, sumC = 0, sumP = 0;
+  for (var i = 0; i < n; i++) {
+    final d = Dates.fromDayOfYear(year, i);
+    if (d.isAfter(now)) break;
+    final key = Dates.key(d), isToday = Dates.sameDay(d, now);
+    var c = 0, p = 0, planned = 0;
+    for (final h in habits) {
+      if (d.isBefore(first[h.id]!)) continue;
+      final isDone = data.doneOf(h.id).contains(key);
+      if (h.period == GoalPeriod.day && h.scheduledOn(d)) {
+        planned++;
+        if (!isToday || isDone) p++;
+      } else if (isDone) {
+        p++;
+      }
+      if (isDone) c++;
+    }
+    checkins += c;
+    if (p == 0) continue;
+    c = min(c, p);
+    levels[i] = c == 0 ? 0 : 1 + min(3, (c / p * 4 - .001).floor());
+    if (planned > 0 && c == p && !(isToday && c < planned)) perfect++;
+    sumC += c;
+    sumP += p;
+    wdC[d.weekday - 1] += c;
+    wdP[d.weekday - 1] += p;
+  }
+  var best = 0;
+  for (final h in habits) {
+    if (h.period == GoalPeriod.day) best = max(best, habitStats(h, data.doneOf(h.id), today: now).best);
+  }
+  return Overview(
+    levels: levels,
+    checkins: checkins,
+    perfectDays: perfect,
+    bestStreak: best,
+    rate: sumP == 0 ? 0 : sumC / sumP,
+    weekdayRate: [for (var i = 0; i < 7; i++) wdP[i] == 0 ? 0 : wdC[i] / wdP[i]],
+  );
 }

@@ -1,389 +1,325 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../core/strings.dart';
+import '../core/icons.dart';
 import '../core/theme.dart';
-import '../models/pix_map.dart';
-import 'pixel_grid.dart';
 
-/// Full-width pill button (Amy-style bottom CTA).
-class PrimaryButton extends StatelessWidget {
-  const PrimaryButton({
-    super.key,
-    required this.label,
-    this.onPressed,
-    this.color = PixiColors.ink,
-    this.textColor = Colors.white,
-    this.loading = false,
-  });
+/// Round white button with a line icon (top bars).
+class RoundBtn extends StatelessWidget {
+  const RoundBtn(this.icon, {super.key, this.onTap, this.dark = false, this.size = 40, this.stroke = 2, this.iconSize = 20, this.soft = false});
 
-  final String label;
-  final VoidCallback? onPressed;
-  final Color color;
-  final Color textColor;
-  final bool loading;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onPressed != null && !loading;
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 200),
-      opacity: enabled ? 1 : 0.45,
-      child: SizedBox(
-        width: double.infinity,
-        height: 58,
-        child: FilledButton(
-          onPressed: enabled
-              ? () {
-                  HapticFeedback.lightImpact();
-                  onPressed!();
-                }
-              : null,
-          style: FilledButton.styleFrom(
-            backgroundColor: color,
-            disabledBackgroundColor: color,
-            foregroundColor: textColor,
-            shape: const StadiumBorder(),
-            elevation: 0,
-          ),
-          child: loading
-              ? SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2.4, color: textColor),
-                )
-              : FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(label, maxLines: 1, softWrap: false, style: PixiText.button(color: textColor)),
-                ),
-        ),
-      ),
-    );
-  }
-}
-
-class SecondaryButton extends StatelessWidget {
-  const SecondaryButton({super.key, required this.label, this.onPressed});
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: TextButton(
-        onPressed: onPressed,
-        style: TextButton.styleFrom(
-          foregroundColor: PixiColors.inkSoft,
-          shape: const StadiumBorder(),
-        ),
-        child: Text(label, style: PixiText.button(color: PixiColors.inkSoft)),
-      ),
-    );
-  }
-}
-
-/// Round icon button on paper (back arrow etc.).
-class CircleIconButton extends StatelessWidget {
-  const CircleIconButton({super.key, required this.icon, this.onTap, this.size = 44});
-  final IconData icon;
+  final String icon;
   final VoidCallback? onTap;
-  final double size;
+  final bool dark;
+  final bool soft;
+  final double size, stroke, iconSize;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: PixiColors.paperDark,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Icon(icon, size: 20, color: onTap == null ? PixiColors.faint : PixiColors.ink),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: dark ? PixiColors.ink : (soft ? PixiColors.soft : PixiColors.card),
+          boxShadow: dark || soft ? null : kCardShadow,
         ),
+        alignment: Alignment.center,
+        child: PixiIcon(icon, size: iconSize, stroke: stroke, color: dark ? Colors.white : (soft ? PixiColors.muted : PixiColors.ink)),
       ),
     );
   }
 }
 
-/// White rounded card with the paper hairline.
-class PaperCard extends StatelessWidget {
-  const PaperCard({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(18),
-    this.glowColor,
-    this.radius = 22,
-    this.onTap,
-  });
+/// White card with the soft shadow.
+class PCard extends StatelessWidget {
+  const PCard({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.radius = 24, this.margin, this.color = PixiColors.card, this.onTap});
 
   final Widget child;
-  final EdgeInsets padding;
-  final Color? glowColor;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? margin;
   final double radius;
+  final Color color;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final card = Container(
-      decoration: BoxDecoration(
-        color: PixiColors.card,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: PixiColors.line),
-        boxShadow: [
-          if (glowColor != null)
-            BoxShadow(color: glowColor!.withValues(alpha: 0.28), blurRadius: 40, spreadRadius: 2),
-        ],
-      ),
+    final box = Container(
+      margin: margin,
       padding: padding,
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius), boxShadow: kCardShadow),
       child: child,
     );
-    if (onTap == null) return card;
-    return GestureDetector(onTap: onTap, child: card);
+    return onTap == null ? box : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: box);
   }
 }
 
-/// The level chooser: a row of coloured circles with labels underneath.
-class LevelPicker extends StatelessWidget {
-  const LevelPicker({
-    super.key,
-    required this.map,
-    required this.onPick,
-    this.selected,
-    this.size = 52,
-  });
+/// The check button in the middle of a year circle.
+class Tick extends StatelessWidget {
+  const Tick({super.key, required this.done, required this.color, this.size = 40, this.onTap, this.border = 2.5});
 
-  final PixMap map;
-  final int? selected;
-  final void Function(int level) onPick;
-  final double size;
+  final bool done;
+  final Color color;
+  final double size, border;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context);
-    final n = map.levels.length;
-    final dotSize = n > 4 ? size * 0.9 : size;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < n; i++)
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap == null
+          ? null
+          : () {
+              done ? HapticFeedback.selectionClick() : HapticFeedback.mediumImpact();
+              onTap!();
+            },
+      child: Padding(
+        // a larger touch target than the visible button
+        padding: EdgeInsets.all(onTap == null ? 0 : 6),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutBack,
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: done ? color : Colors.white,
+            border: Border.all(color: color, width: border),
+          ),
+          alignment: Alignment.center,
+          child: AnimatedScale(
+            scale: done ? 1 : .85,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutBack,
+            child: PixiIcon('check', size: size * .45, stroke: 2.8, color: done ? Colors.white : color.withValues(alpha: .35)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Segmented control.
+class Seg extends StatelessWidget {
+  const Seg({super.key, required this.options, required this.index, required this.onChanged});
+
+  final List<String> options;
+  final int index;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: PixiColors.line, borderRadius: BorderRadius.circular(15)),
+      child: Row(children: [
+        for (var i = 0; i < options.length; i++)
           Expanded(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {
                 HapticFeedback.selectionClick();
-                onPick(i);
+                onChanged(i);
               },
-              child: Column(
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutBack,
-                    width: selected == i ? dotSize * 1.18 : dotSize,
-                    height: selected == i ? dotSize * 1.18 : dotSize,
-                    decoration: BoxDecoration(
-                      color: map.levels[i].color,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: selected == i ? PixiColors.ink : Colors.white,
-                        width: selected == i ? 2.5 : 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: map.baseColor.withValues(alpha: selected == i ? 0.5 : 0.22),
-                          blurRadius: selected == i ? 22 : 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    s.r(map.levels[i].label),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    style: PixiText.label(
-                      size: 11.5,
-                      color: selected == i ? PixiColors.ink : PixiColors.muted,
-                    ),
-                  ),
-                ],
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(color: i == index ? Colors.white : Colors.transparent, borderRadius: BorderRadius.circular(12)),
+                alignment: Alignment.center,
+                child: Text(options[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(14.5, 600, color: i == index ? PixiColors.ink : PixiColors.muted)),
               ),
             ),
           ),
-      ],
+      ]),
     );
   }
 }
 
-/// Portrait map card: title, glowing grid, legend – used in the onboarding
-/// carousel and the maps overview.
-class MapCard extends StatelessWidget {
-  const MapCard({
-    super.key,
-    required this.map,
-    required this.entries,
-    required this.year,
-    this.title,
-    this.subtitle,
-    this.selected = false,
-    this.onTap,
-    this.showLegend = true,
-    this.padding = const EdgeInsets.fromLTRB(16, 16, 16, 14),
-  });
+class PToggle extends StatelessWidget {
+  const PToggle({super.key, required this.value, required this.color, this.onChanged});
 
-  final PixMap map;
-  final Map<String, int> entries;
-  final int year;
-  final String? title;
-  final String? subtitle;
-  final bool selected;
-  final VoidCallback? onTap;
-  final bool showLegend;
-  final EdgeInsets padding;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        decoration: BoxDecoration(
-          color: PixiColors.card,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(
-            color: selected ? PixiColors.ink : PixiColors.line,
-            width: selected ? 1.6 : 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: map.baseColor.withValues(alpha: selected ? 0.42 : 0.22),
-              blurRadius: selected ? 56 : 32,
-              spreadRadius: selected ? 4 : 0,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        padding: padding,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title ?? s.r(map.title), style: PixiText.title(size: 20)),
-            if (subtitle != null) ...[
-              const SizedBox(height: 2),
-              Text(subtitle!, style: PixiText.label(size: 12)),
-            ],
-            const SizedBox(height: 12),
-            PixelGrid(map: map, entries: entries, year: year, showLabels: true),
-            if (showLegend) ...[
-              const SizedBox(height: 12),
-              MapLegend(map: map, compact: true),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Thin progress bar for onboarding / check-in.
-class ThinProgress extends StatelessWidget {
-  const ThinProgress({super.key, required this.value, this.color = PixiColors.ink});
-  final double value;
+  final bool value;
   final Color color;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(99),
-      child: SizedBox(
-        height: 5,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(color: PixiColors.line),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: AnimatedFractionallySizedBox(
-                duration: const Duration(milliseconds: 350),
-                curve: Curves.easeOutCubic,
-                widthFactor: value.clamp(0.02, 1.0),
-                heightFactor: 1,
-                child: ColoredBox(color: color),
-              ),
-            ),
-          ],
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onChanged == null
+          ? null
+          : () {
+              HapticFeedback.selectionClick();
+              onChanged!(!value);
+            },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        width: 48,
+        height: 29,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(color: value ? color : PixiColors.faint.withValues(alpha: .6), borderRadius: BorderRadius.circular(15)),
+        child: AnimatedAlign(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(width: 23, height: 23, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
         ),
       ),
     );
   }
 }
 
-/// Small close button for paywalls: first a ring that fills up for [delay],
-/// then a little X. Keeps the choice honest without a big "later" button.
-class DelayedCloseButton extends StatefulWidget {
-  const DelayedCloseButton({super.key, required this.onTap, this.delay = const Duration(seconds: 4)});
+/// Large filled button.
+class PrimaryBtn extends StatelessWidget {
+  const PrimaryBtn({super.key, required this.label, required this.color, this.onTap, this.icon, this.ghost = false, this.height = 56});
+
+  final String label;
+  final Color color;
   final VoidCallback? onTap;
-  final Duration delay;
+  final String? icon;
+
+  /// White with dark text instead of filled.
+  final bool ghost;
+  final double height;
 
   @override
-  State<DelayedCloseButton> createState() => _DelayedCloseButtonState();
+  Widget build(BuildContext context) {
+    final fg = ghost ? PixiColors.ink : Colors.white;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap == null
+          ? null
+          : () {
+              HapticFeedback.lightImpact();
+              onTap!();
+            },
+      child: Opacity(
+        opacity: onTap == null ? .45 : 1,
+        child: Container(
+          height: height,
+          decoration: BoxDecoration(color: ghost ? PixiColors.card : color, borderRadius: BorderRadius.circular(20), boxShadow: ghost ? kCardShadow : null),
+          alignment: Alignment.center,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (icon != null) ...[PixiIcon(icon!, size: 19, stroke: 2, color: fg), const SizedBox(width: 8)],
+            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.button(color: fg))),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
-class _DelayedCloseButtonState extends State<DelayedCloseButton> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: widget.delay)..forward();
+/// Top bar of a pushed screen: back, centred title, optional action.
+class TopBar extends StatelessWidget {
+  const TopBar({super.key, required this.title, this.leading, this.trailing, this.close = false});
 
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
+  final String title;
+  final Widget? leading;
+  final Widget? trailing;
+  final bool close;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 36,
-      height: 36,
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (context, _) {
-          final done = _c.isCompleted;
-          return AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            child: done
-                ? Material(
-                    key: const ValueKey('x'),
-                    color: PixiColors.paperDark,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: widget.onTap,
-                      child: const SizedBox(
-                        width: 36,
-                        height: 36,
-                        child: Icon(Icons.close_rounded, size: 18, color: PixiColors.inkSoft),
-                      ),
-                    ),
-                  )
-                : Padding(
-                    key: const ValueKey('ring'),
-                    padding: const EdgeInsets.all(9),
-                    child: CircularProgressIndicator(
-                      value: _c.value,
-                      strokeWidth: 2,
-                      color: PixiColors.faint,
-                      backgroundColor: PixiColors.line,
-                    ),
-                  ),
-          );
-        },
+      height: 50,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        child: Row(children: [
+          leading ?? RoundBtn(close ? 'x' : 'back', stroke: close ? 2 : 2.2, onTap: () => Navigator.of(context).maybePop()),
+          Expanded(child: Text(title, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.title())),
+          trailing ?? const SizedBox(width: 40),
+        ]),
       ),
     );
   }
+}
+
+/// Three (or two) number tiles in a row.
+class StatTiles extends StatelessWidget {
+  const StatTiles(this.items, {super.key});
+
+  /// value, label
+  final List<(String, String)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Row(children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
+          Expanded(
+            child: PCard(
+              radius: 20,
+              padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(items[i].$1, style: PixiText.heavy(24))),
+                const SizedBox(height: 3),
+                Text(items[i].$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.label(size: 12.5)),
+              ]),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+class SheetGrab extends StatelessWidget {
+  const SheetGrab({super.key});
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Container(
+          width: 40,
+          height: 5,
+          margin: const EdgeInsets.only(top: 10, bottom: 10),
+          decoration: BoxDecoration(color: const Color(0xFFD9D0C4), borderRadius: BorderRadius.circular(3)),
+        ),
+      );
+}
+
+/// Small square with an icon on a soft ground (settings rows, form rows).
+class IconTile extends StatelessWidget {
+  const IconTile(this.icon, {super.key, this.color = PixiColors.ink, this.ground = PixiColors.soft, this.size = 36, this.radius = 12, this.iconSize = 18});
+
+  final String icon;
+  final Color color, ground;
+  final double size, radius, iconSize;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: ground, borderRadius: BorderRadius.circular(radius)),
+        alignment: Alignment.center,
+        child: PixiIcon(icon, size: iconSize, stroke: 1.7, color: color),
+      );
+}
+
+/// Uppercase section label of forms.
+class CapsLabel extends StatelessWidget {
+  const CapsLabel(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+        child: Text(text.toUpperCase(), style: PixiText.caps()),
+      );
+}
+
+void showPixiSnack(BuildContext context, String text) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text(text, style: PixiText.body1(color: Colors.white, size: 14)),
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: PixiColors.ink,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      duration: const Duration(seconds: 2),
+    ));
 }

@@ -1,20 +1,50 @@
 import 'package:flutter/material.dart';
 
-/// Pixi design tokens – paper-like light UI, one accent colour per map.
+/// Pixi design tokens: warm paper, white cards, one colour per habit.
 class PixiColors {
   PixiColors._();
 
-  static const Color paper = Color(0xFFFAF9F6);
-  static const Color paperDark = Color(0xFFF1EFEA);
+  static const Color paper = Color(0xFFFAF6F0);
   static const Color card = Color(0xFFFFFFFF);
-  static const Color line = Color(0xFFECEBE7);
-  static const Color ink = Color(0xFF1B1B1F);
-  static const Color inkSoft = Color(0xFF5A5A62);
-  static const Color muted = Color(0xFF8A8A90);
-  static const Color faint = Color(0xFFB9B9BE);
-  static const Color emptyCell = Color(0xFFEBEAE6);
-  static const Color futureCell = Color(0xFFF3F2EE);
+  static const Color line = Color(0xFFEFE8DE);
+  static const Color soft = Color(0xFFF6F1EA);
+  static const Color ink = Color(0xFF2A2521);
+  static const Color inkSoft = Color(0xFF6B625A);
+  static const Color muted = Color(0xFF91877C);
+  static const Color faint = Color(0xFFC2B8AB);
+
+  /// Days that do not count: future, not planned, before the habit existed.
+  static const Color neutral = Color(0xFFF2EDE6);
+  static const Color dim = Color(0xFFE9E2D8);
   static const Color danger = Color(0xFFD9534F);
+
+  /// Colours a habit can have.
+  static const List<Color> habit = [
+    Color(0xFFE9A13B), // amber
+    Color(0xFFE56B52), // coral
+    Color(0xFFD7739A), // pink
+    Color(0xFF8E5A7E), // plum
+    Color(0xFF2A9D94), // teal
+    Color(0xFF6C8FC7), // blue
+    Color(0xFF7FA36B), // sage
+    Color(0xFFC4634F), // terracotta
+    Color(0xFFD9B44A), // honey
+    Color(0xFFA48FD6), // lilac
+    Color(0xFF5BA9C9), // sky
+    Color(0xFFA4BC55), // olive
+  ];
+
+  /// App accent (buttons, switches, overview), chosen in the settings.
+  static const List<Color> accents = [
+    Color(0xFFD7739A),
+    Color(0xFFE56B52),
+    Color(0xFFE9A13B),
+    Color(0xFF8E5A7E),
+    Color(0xFF2A9D94),
+  ];
+  static const List<String> accentNames = ['theme_rose', 'theme_coral', 'theme_apricot', 'theme_plum', 'theme_teal'];
+
+  static Color accent(int i) => accents[i.clamp(0, accents.length - 1)];
 }
 
 class PixiText {
@@ -23,56 +53,44 @@ class PixiText {
   static const String display = 'Fraunces';
   static const String body = 'Manrope';
 
-  static TextStyle title({double size = 28, Color color = PixiColors.ink}) =>
-      TextStyle(
+  static TextStyle w(double size, int weight, {Color color = PixiColors.ink, double? height, double spacing = 0}) => TextStyle(
+        fontFamily: body,
+        fontSize: size,
+        height: height,
+        letterSpacing: spacing,
+        color: color,
+        fontWeight: FontWeight.values[(weight ~/ 100 - 1).clamp(0, 8)],
+        fontVariations: [FontVariation('wght', weight.toDouble())],
+      );
+
+  /// Big numbers and screen titles.
+  static TextStyle heavy(double size, {Color color = PixiColors.ink}) => w(size, 800, color: color, height: 1.05, spacing: -size * .025);
+  static TextStyle title({double size = 17, Color color = PixiColors.ink}) => w(size, 700, color: color, spacing: -.15);
+  static TextStyle body1({double size = 15, Color color = PixiColors.ink}) => w(size, 600, color: color, height: 1.3);
+  static TextStyle label({double size = 13, Color color = PixiColors.muted}) => w(size, 600, color: color, height: 1.25);
+  static TextStyle caps({Color color = PixiColors.muted}) => w(12.5, 700, color: color, spacing: .9);
+  static TextStyle button({Color color = Colors.white, double size = 17}) => w(size, 700, color: color);
+
+  /// Serif, for the month band of the year circle and for headlines in the first-run flow.
+  static TextStyle serif(double size, {Color color = PixiColors.ink, int weight = 600}) => TextStyle(
         fontFamily: display,
         fontSize: size,
         height: 1.12,
         letterSpacing: -0.3,
         color: color,
         fontWeight: FontWeight.w600,
-        fontVariations: const [FontVariation('wght', 600)],
-      );
-
-  static TextStyle body1({double size = 16, Color color = PixiColors.inkSoft}) =>
-      TextStyle(
-        fontFamily: body,
-        fontSize: size,
-        height: 1.4,
-        color: color,
-        fontWeight: FontWeight.w500,
-        fontVariations: const [FontVariation('wght', 500)],
-      );
-
-  static TextStyle label({double size = 13, Color color = PixiColors.muted}) =>
-      TextStyle(
-        fontFamily: body,
-        fontSize: size,
-        height: 1.3,
-        color: color,
-        fontWeight: FontWeight.w600,
-        fontVariations: const [FontVariation('wght', 600)],
-      );
-
-  static TextStyle button({Color color = Colors.white}) => TextStyle(
-        fontFamily: body,
-        fontSize: 16,
-        color: color,
-        fontWeight: FontWeight.w700,
-        fontVariations: const [FontVariation('wght', 700)],
+        fontVariations: [FontVariation('wght', weight.toDouble())],
       );
 }
 
-ThemeData buildPixiTheme() {
+const List<BoxShadow> kCardShadow = [BoxShadow(color: Color(0x123C2814), blurRadius: 2, offset: Offset(0, 1))];
+
+ThemeData buildPixiTheme([Color accent = const Color(0xFFD7739A)]) {
   final base = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
     scaffoldBackgroundColor: PixiColors.paper,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: PixiColors.ink,
-      brightness: Brightness.light,
-      surface: PixiColors.paper,
-    ),
+    colorScheme: ColorScheme.fromSeed(seedColor: accent, brightness: Brightness.light, surface: PixiColors.paper, primary: accent),
     fontFamily: PixiText.body,
   );
   return base.copyWith(
@@ -83,70 +101,33 @@ ThemeData buildPixiTheme() {
       scrolledUnderElevation: 0,
       centerTitle: true,
     ),
-    textTheme: base.textTheme.apply(
-      bodyColor: PixiColors.ink,
-      displayColor: PixiColors.ink,
-      fontFamily: PixiText.body,
-    ),
+    textTheme: base.textTheme.apply(bodyColor: PixiColors.ink, displayColor: PixiColors.ink, fontFamily: PixiText.body),
     dividerColor: PixiColors.line,
-    splashFactory: InkSparkle.splashFactory,
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: Colors.transparent,
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: PixiColors.paper,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(34))),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: PixiColors.paper,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     ),
-    switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.all(Colors.white),
-      trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected)
-            ? PixiColors.ink
-            : PixiColors.faint,
-      ),
-      trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
-    ),
-    sliderTheme: const SliderThemeData(
-      activeTrackColor: PixiColors.ink,
-      thumbColor: PixiColors.ink,
-      inactiveTrackColor: PixiColors.line,
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: PixiColors.card,
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: PixiColors.line),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: PixiColors.line),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: PixiColors.ink, width: 1.4),
-      ),
-    ),
+    textSelectionTheme: TextSelectionThemeData(cursorColor: accent, selectionColor: accent.withValues(alpha: .25), selectionHandleColor: accent),
   );
 }
 
-/// Helpers for colours.
 extension PixiColorX on Color {
-  Color withOpacityF(double o) => withValues(alpha: o);
-
   /// Mix with another colour, t in 0..1.
   Color mix(Color other, double t) => Color.lerp(this, other, t)!;
+
+  /// This colour thinned out on white (or another ground).
+  Color tint(double t, [Color ground = Colors.white]) => Color.lerp(ground, this, t)!;
 
   bool get isDark => computeLuminance() < 0.35;
 }
 
-/// Store colours as ARGB int in JSON.
 int colorToInt(Color c) => c.toARGB32();
 Color colorFromInt(int v) => Color(v);

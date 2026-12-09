@@ -39,4 +39,16 @@ class Dates {
     });
     return m;
   }
+
+  static DateTime addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
+
+  static int daysInYear(int y) => isLeap(y) ? 366 : 365;
+
+  /// Zero-based day of the year.
+  static int dayOfYear(DateTime d) => DateTime.utc(d.year, d.month, d.day).difference(DateTime.utc(d.year)).inDays;
+
+  static DateTime fromDayOfYear(int year, int doy) => DateTime(year, 1, doy + 1);
+
+  /// Monday of the week [d] lies in.
+  static DateTime monday(DateTime d) => DateTime(d.year, d.month, d.day - (d.weekday - 1));
 }
