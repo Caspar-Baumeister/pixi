@@ -198,6 +198,7 @@ class AppData {
     required this.done,
     required this.notes,
     required this.settings,
+    this.levels = const {},
   });
 
   factory AppData.empty() => const AppData(habits: [], done: {}, notes: {}, settings: Settings());
@@ -212,12 +213,40 @@ class AppData {
   final Map<String, Map<String, String>> notes;
   final Settings settings;
 
+  /// How strongly a done day was done: habitId -> (yyyy-MM-dd -> 1 light or
+  /// 2 medium). A done day without an entry is full (3), which is never
+  /// stored. Every level counts as done; the numbers do not look at it.
+  final Map<String, Map<String, int>> levels;
+
   List<Habit> get active => habits.where((h) => !h.archived).toList();
   List<Habit> get archived => habits.where((h) => h.archived).toList();
 
   Set<String> doneOf(String id) => done[id] ?? const {};
   bool isDone(String id, DateTime d) => done[id]?.contains(Dates.key(d)) ?? false;
   String noteOf(String id, DateTime d) => notes[id]?[Dates.key(d)] ?? '';
+
+  /// The stored levels of one habit (only light and medium days).
+  Map<String, int> levelsOf(String id) => levels[id] ?? const {};
+
+  /// 0 not done, 1 light, 2 medium, 3 full.
+  int levelOf(String id, DateTime d) => levelOfKey(id, Dates.key(d));
+
+  int levelOfKey(String id, String key) {
+    if (!(done[id]?.contains(key) ?? false)) return 0;
+    final l = levels[id]?[key];
+    return l == 1 || l == 2 ? l! : 3;
+  }
+
+  /// This data with one day of a habit set to [level]: 0 takes the check
+  /// mark (and its level) away, 1 to 3 mark the day done that strongly.
+  AppData withLevel(String id, String key, int level) {
+    final set = {...doneOf(id)}, inner = {...levelsOf(id)};
+    level <= 0 ? set.remove(key) : set.add(key);
+    level == 1 || level == 2 ? inner[key] = level : inner.remove(key);
+    final all = {...levels};
+    inner.isEmpty ? all.remove(id) : all[id] = inner;
+    return copyWith(done: {...done, id: set}, levels: all);
+  }
 
   /// Categories in use, in order of first appearance.
   List<String> get categories {
@@ -233,12 +262,14 @@ class AppData {
     Map<String, Set<String>>? done,
     Map<String, Map<String, String>>? notes,
     Settings? settings,
+    Map<String, Map<String, int>>? levels,
   }) =>
       AppData(
         habits: habits ?? this.habits,
         done: done ?? this.done,
         notes: notes ?? this.notes,
         settings: settings ?? this.settings,
+        levels: levels ?? this.levels,
       );
 
   Map<String, dynamic> toJson() => {
@@ -246,6 +277,7 @@ class AppData {
         'habits': habits.map((h) => h.toJson()).toList(),
         'done': done.map((k, v) => MapEntry(k, v.toList()..sort())),
         'notes': notes,
+        'levels': levels,
         'settings': settings.toJson(),
       };
 
@@ -258,11 +290,26 @@ class AppData {
     ((j['notes'] as Map<String, dynamic>?) ?? const {}).forEach((id, v) {
       notes[id] = (v as Map<String, dynamic>).map((k, t) => MapEntry(k, t as String));
     });
+    // Files from before the levels have none. Only light and medium days
+    // that are done are kept, whatever the file holds.
+    final levels = <String, Map<String, int>>{};
+    final rawLevels = j['levels'];
+    if (rawLevels is Map) {
+      rawLevels.forEach((id, v) {
+        if (v is! Map) return;
+        final inner = <String, int>{};
+        v.forEach((k, l) {
+          if ((l == 1 || l == 2) && (done[id]?.contains(k) ?? false)) inner[k as String] = (l as num).toInt();
+        });
+        if (inner.isNotEmpty) levels[id as String] = inner;
+      });
+    }
     return AppData(
       habits: ((j['habits'] as List?) ?? const []).map((e) => Habit.fromJson(e as Map<String, dynamic>)).toList(),
       done: done,
       notes: notes,
       settings: Settings.fromJson((j['settings'] as Map<String, dynamic>?) ?? const {}),
+      levels: levels,
     );
   }
 }

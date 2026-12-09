@@ -58,7 +58,8 @@ class AppNotifier extends Notifier<AppData> {
     }
     var next = state;
     for (final t in list) {
-      if (next.habits.any((h) => h.id == t.habitId)) next = _withDone(next, t.habitId, t.day, t.done);
+      // a tick made on a widget is a full one
+      if (next.habits.any((h) => h.id == t.habitId)) next = next.withLevel(t.habitId, t.day, t.done ? 3 : 0);
     }
     _set(next);
   }
@@ -78,6 +79,7 @@ class AppNotifier extends Notifier<AppData> {
         habits: state.habits.where((h) => h.id != id).toList(),
         done: Map.of(state.done)..remove(id),
         notes: Map.of(state.notes)..remove(id),
+        levels: Map.of(state.levels)..remove(id),
       ),
       reminders: true,
     );
@@ -101,18 +103,21 @@ class AppNotifier extends Notifier<AppData> {
   }
 
   // ---------- days ----------
-  static AppData _withDone(AppData data, String id, String key, bool value) {
-    final set = {...data.doneOf(id)};
-    value ? set.add(key) : set.remove(key);
-    return data.copyWith(done: {...data.done, id: set});
-  }
-
   /// Sets or removes the check mark of a day. Without [value] it flips.
+  /// A new check mark is a full one; taking it away takes its level along.
   void toggle(String id, DateTime day, [bool? value]) {
     final key = Dates.key(day), v = value ?? !state.doneOf(id).contains(key);
     if (v == state.doneOf(id).contains(key)) return;
-    var next = _withDone(state, id, key, v);
-    if (v) next = next.copyWith(settings: next.settings.copyWith(checks: next.settings.checks + 1));
+    setLevel(id, day, v ? 3 : 0);
+  }
+
+  /// How strongly a day was done: 0 not done, 1 light, 2 medium, 3 full.
+  /// Any level above 0 marks the day done.
+  void setLevel(String id, DateTime day, int level) {
+    final key = Dates.key(day), before = state.levelOfKey(id, key), l = level.clamp(0, 3);
+    if (l == before) return;
+    var next = state.withLevel(id, key, l);
+    if (before == 0) next = next.copyWith(settings: next.settings.copyWith(checks: next.settings.checks + 1));
     _set(next);
   }
 

@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../data/providers.dart';
 import '../../models/habit.dart';
 import '../../services/analytics.dart';
+import '../../widgets/level_picker.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/year_mosaic.dart';
 import '../feedback/feedback_sheet.dart';
@@ -58,12 +59,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     ref.read(appProvider.notifier).collectWidgetToggles();
   }
 
-  void _toggle(Habit h) {
+  /// A tap on the check button: done in full, or not done again.
+  void _toggle(Habit h) => _mark(h, ref.read(appProvider).isDone(h.id, ref.read(todayProvider)) ? 0 : 3);
+
+  /// A long press on the check button: how much was it today?
+  Future<void> _choose(Habit h) async {
+    final level = await LevelSheet.show(context, habit: h, level: ref.read(appProvider).levelOf(h.id, ref.read(todayProvider)));
+    if (level != null && mounted) _mark(h, level);
+  }
+
+  /// Sets today's level of [h]: 0 not done, 1 light, 2 medium, 3 full.
+  void _mark(Habit h, int level) {
     final today = ref.read(todayProvider), notifier = ref.read(appProvider.notifier);
     final wasDone = ref.read(appProvider).isDone(h.id, today);
-    notifier.toggle(h.id, today);
-    if (wasDone) return;
-    Analytics.instance.track('habit_checked', {'source': 'home'});
+    notifier.setLevel(h.id, today, level);
+    if (wasDone || level == 0) return;
+    Analytics.instance.track('habit_checked', {'source': 'home', 'level': level});
     // Once, after a first small streak: ask how it is going.
     final data = ref.read(appProvider);
     if (!data.settings.feedbackShown && data.settings.checks >= 12 && habitStats(h, data.doneOf(h.id)).current >= 3) {
@@ -149,11 +160,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                         key: ValueKey(h.id),
                         habit: h,
                         states: yearStates(h, data.doneOf(h.id), today.year, today: today),
+                        strength: yearStrength(data.doneOf(h.id), data.levelsOf(h.id), today.year),
                         year: today.year,
                         stats: stats[h.id] ?? const HabitStats(),
                         done: data.isDone(h.id, today),
+                        level: data.levelOf(h.id, today),
                         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HabitScreen(habitId: h.id))),
                         onToggle: () => _toggle(h),
+                        onLevel: () => _choose(h),
                       );
                     },
                   ),
@@ -172,8 +186,11 @@ class HabitCard extends StatelessWidget {
     required this.year,
     required this.stats,
     required this.done,
+    this.level,
+    this.strength,
     this.onTap,
     this.onToggle,
+    this.onLevel,
   });
 
   final Habit habit;
@@ -181,8 +198,18 @@ class HabitCard extends StatelessWidget {
   final int year;
   final HabitStats stats;
   final bool done;
+
+  /// How strongly today was done (1 light, 2 medium, else full), for the
+  /// shade of the check button.
+  final int? level;
+
+  /// Per day of the year, the shades of the circle (stats.dart, yearStrength).
+  final List<int>? strength;
   final VoidCallback? onTap;
   final VoidCallback? onToggle;
+
+  /// Long press on the check button.
+  final VoidCallback? onLevel;
 
   @override
   Widget build(BuildContext context) {
@@ -217,9 +244,10 @@ class HabitCard extends StatelessWidget {
           YearMosaic(
             year: year,
             states: states,
+            strength: strength,
             color: c,
             size: 100,
-            center: Tick(done: done, color: c, onTap: onToggle),
+            center: Tick(done: done, level: level, color: c, onTap: onToggle, onLongPress: onLevel),
           ),
         ]),
       ),

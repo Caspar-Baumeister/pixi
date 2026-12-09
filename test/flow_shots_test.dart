@@ -8,13 +8,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixi/core/dates.dart';
+import 'package:pixi/core/strings.dart';
 import 'package:pixi/core/strings_flow.dart';
 import 'package:pixi/data/providers.dart';
 import 'package:pixi/data/repository.dart';
 import 'package:pixi/features/feedback/feedback_sheet.dart';
 import 'package:pixi/features/onboarding/onboarding_screen.dart';
+import 'package:pixi/features/onboarding/widget_demo.dart';
 import 'package:pixi/features/premium/paywall_screen.dart';
 import 'package:pixi/models/habit.dart';
+import 'package:pixi/models/habit_templates.dart';
 import 'package:pixi/widgets/ui.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
@@ -136,8 +139,29 @@ void main() {
         await _wait(tester, 1200);
         await capture(tester, 'flow_ob6_preview_$tag');
 
+        // the widgets: the small one has landed and the medium one is in the
+        // air, then the first tick, then all of them
+        debugDisableShadows = false; // soft shadows, as on the phone
+        await tester.tap(find.byType(PrimaryBtn));
+        await _wait(tester, 1220);
+        await capture(tester, 'flow_ob7_widgets_landing_$tag');
+        await _wait(tester, 1000);
+        await capture(tester, 'flow_ob7_widgets_landed_$tag');
+        await _wait(tester, 460);
+        await capture(tester, 'flow_ob7_widgets_tick_$tag');
+        await _wait(tester, 400);
+        await capture(tester, 'flow_ob7_widgets_one_$tag');
+        await _wait(tester, 2600);
+        await capture(tester, 'flow_ob7_widgets_all_$tag');
+        expect(find.text(de ? '3 von 3' : '3 of 3'), findsOneWidget);
+        // through the end of the first pass into the second one
+        await _wait(tester, 3700);
+        expect(find.text(de ? '0 von 3' : '0 of 3'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        debugDisableShadows = true;
+
         await cta();
-        await capture(tester, 'flow_ob7_reminder_$tag');
+        await capture(tester, 'flow_ob8_reminder_$tag');
         // English: "Not now". German: ask (the plugin is missing in tests, which counts as denied).
         if (de) {
           await cta();
@@ -146,7 +170,7 @@ void main() {
           await _wait(tester);
         }
         await _wait(tester, 900);
-        await capture(tester, 'flow_ob8_review_$tag');
+        await capture(tester, 'flow_ob9_review_$tag');
 
         if (de) {
           await cta();
@@ -185,6 +209,33 @@ void main() {
         }
         await tester.tap(find.byType(RoundBtn));
         expect(closed, 1);
+      });
+    }
+
+    // Reduced motion: no film, the ticked end state at once. One habit picked
+    // (filled up to three) on the small phone, four on the large one.
+    for (final (name, keys, size) in const [('one_se', ['yoga'], Size(375, 667)), ('four', ['water', 'workout', 'read', 'phone'], Size(390, 844))]) {
+      testWidgets('widget demo still $name $lang', (tester) async {
+        final s = S(Locale(lang));
+        final habits = [
+          for (final t in widgetDemoTemplates([for (final k in keys) templateByKey(k)!])) habitFromTemplate(t, id: t.key, s: s, today: kShotToday),
+        ];
+        await shot(
+          tester,
+          'flow_ob7_widgets_still_${name}_$lang',
+          Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: Scaffold(body: SafeArea(child: Padding(padding: const EdgeInsets.all(16), child: WidgetDemo(habits: habits, today: kShotToday)))),
+            ),
+          ),
+          locale: Locale(lang),
+          size: size,
+        );
+        final n = habits.length;
+        expect(n, name == 'four' ? 4 : 3);
+        expect(find.text(de ? '$n von $n' : '$n of $n'), findsOneWidget);
+        expect(tester.hasRunningAnimations, isFalse);
       });
     }
 

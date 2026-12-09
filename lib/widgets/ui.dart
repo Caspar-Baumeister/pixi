@@ -57,17 +57,24 @@ class PCard extends StatelessWidget {
   }
 }
 
-/// The check button in the middle of a year circle.
+/// The check button in the middle of a year circle. A tap sets or removes
+/// the check mark, a long press asks how strongly the day was done.
 class Tick extends StatelessWidget {
-  const Tick({super.key, required this.done, required this.color, this.size = 40, this.onTap, this.border = 2.5});
+  const Tick({super.key, required this.done, required this.color, this.size = 40, this.onTap, this.onLongPress, this.border = 2.5, this.level});
 
   final bool done;
   final Color color;
   final double size, border;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  /// How strongly the day was done: 1 light, 2 medium, anything else full.
+  /// The button is filled in that shade.
+  final int? level;
 
   @override
   Widget build(BuildContext context) {
+    final l = !done ? 0 : (level == 1 || level == 2 ? level! : 3);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap == null
@@ -75,6 +82,12 @@ class Tick extends StatelessWidget {
           : () {
               done ? HapticFeedback.selectionClick() : HapticFeedback.mediumImpact();
               onTap!();
+            },
+      onLongPress: onLongPress == null
+          ? null
+          : () {
+              HapticFeedback.mediumImpact();
+              onLongPress!();
             },
       child: Padding(
         // a larger touch target than the visible button
@@ -86,7 +99,7 @@ class Tick extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: done ? color : Colors.white,
+            color: done ? PixiColors.level(color, l, color.tint(.15)) : Colors.white,
             border: Border.all(color: color, width: border),
           ),
           alignment: Alignment.center,
@@ -94,7 +107,8 @@ class Tick extends StatelessWidget {
             scale: done ? 1 : .85,
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutBack,
-            child: PixiIcon('check', size: size * .45, stroke: 2.8, color: done ? Colors.white : color.withValues(alpha: .35)),
+            // on the light shade a white check would get lost
+            child: PixiIcon('check', size: size * .45, stroke: 2.8, color: done ? (l == 1 ? color : Colors.white) : color.withValues(alpha: .35)),
           ),
         ),
       ),

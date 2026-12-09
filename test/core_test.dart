@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -119,8 +120,12 @@ void main() {
 
     test('csv has a header and one line per check mark', () {
       final data = Demo.data(today: today), lines = exportCsv(data).split('\n');
-      expect(lines.first, 'date,habit,note');
+      expect(lines.first, 'date,habit,note,level');
       expect(lines.length - 1, data.habits.fold<int>(0, (a, h) => a + data.doneOf(h.id).length));
+      // the last column is the level of the day
+      final walk = data.habits.first, light = data.levelsOf(walk.id).entries.firstWhere((e) => e.value == 1).key;
+      expect(lines, contains('$light,"${walk.name}","",1'));
+      expect(lines, contains('${Dates.key(today)},"${walk.name}","",3'));
     });
 
     test('demo habits use icons that exist', () {
@@ -130,6 +135,116 @@ void main() {
       for (final i in kHabitIcons) {
         expect(kIconPaths.containsKey(i), isTrue, reason: i);
       }
+    });
+  });
+
+  group('levels', () {
+    const day = '2026-12-07', other = '2026-12-06';
+    final base = AppData(habits: [_h()], done: const {'a': {day, other}}, notes: const {}, settings: const Settings());
+
+    test('a done day without a level is full, a day that is not done has none', () {
+      expect(base.levelOf('a', DateTime(2026, 12, 7)), 3);
+      expect(base.levelOf('a', DateTime(2026, 12, 5)), 0);
+      expect(base.levelOf('nobody', DateTime(2026, 12, 7)), 0);
+      expect(base.levels, isEmpty);
+    });
+
+    test('setting a level marks the day done, full is never stored', () {
+      var d = base.withLevel('a', '2026-12-05', 1);
+      expect(d.isDone('a', DateTime(2026, 12, 5)), isTrue);
+      expect(d.levelOf('a', DateTime(2026, 12, 5)), 1);
+      d = d.withLevel('a', day, 2);
+      expect(d.levels, {'a': {'2026-12-05': 1, day: 2}});
+      d = d.withLevel('a', day, 3);
+      expect(d.levelOf('a', DateTime(2026, 12, 7)), 3);
+      expect(d.levels, {'a': {'2026-12-05': 1}});
+      d = d.withLevel('a', '2026-12-05', 3);
+      expect(d.levels, isEmpty);
+      expect(d.doneOf('a'), {day, other, '2026-12-05'});
+    });
+
+    test('taking the check mark away takes its level along', () {
+      var d = base.withLevel('a', day, 1).withLevel('a', other, 2);
+      d = d.withLevel('a', day, 0);
+      expect(d.isDone('a', DateTime(2026, 12, 7)), isFalse);
+      expect(d.levelOf('a', DateTime(2026, 12, 7)), 0);
+      expect(d.levels, {'a': {other: 2}});
+      // ticked again it is a full day, not the old light one
+      expect(d.withLevel('a', day, 3).levelOf('a', DateTime(2026, 12, 7)), 3);
+    });
+
+    test('json round trip with levels', () {
+      final d = base.withLevel('a', day, 1).withLevel('a', other, 2).withLevel('a', '2026-12-01', 3);
+      final json = jsonDecode(jsonEncode(d.toJson())) as Map<String, dynamic>;
+      expect(json['levels'], {'a': {day: 1, other: 2}});
+      final back = AppData.fromJson(json);
+      expect(back.levels, d.levels);
+      expect(back.done, d.done);
+      expect(back.levelOf('a', DateTime(2026, 12, 7)), 1);
+      expect(back.levelOf('a', DateTime(2026, 12, 6)), 2);
+      expect(back.levelOf('a', DateTime(2026, 12, 1)), 3);
+    });
+
+    test('json without levels reads as before: every done day is full', () {
+      final json = jsonDecode(jsonEncode(base.toJson())) as Map<String, dynamic>..remove('levels');
+      final back = AppData.fromJson(json);
+      expect(back.levels, isEmpty);
+      expect(back.done, base.done);
+      expect(back.levelOf('a', DateTime(2026, 12, 7)), 3);
+    });
+
+    test('levels that make no sense are dropped when reading', () {
+      final json = jsonDecode(jsonEncode(base.toJson())) as Map<String, dynamic>;
+      json['levels'] = {
+        'a': {day: 2, other: 3, '2026-11-01': 1, '2026-12-05': 'x'},
+        'gone': {day: 1},
+        'odd': 7,
+      };
+      expect(AppData.fromJson(json).levels, {'a': {day: 2}});
+    });
+
+    test('the demo year round trips and has a believable mix', () {
+      final data = Demo.data(today: today), back = AppData.fromJson(jsonDecode(jsonEncode(data.toJson())) as Map<String, dynamic>);
+      expect(back.levels, data.levels);
+      expect(Demo.data(today: today).levels, data.levels, reason: 'the same on every run');
+      for (final h in data.habits) {
+        final n = data.doneOf(h.id).length, l = data.levelsOf(h.id).values;
+        final light = l.where((v) => v == 1).length, medium = l.where((v) => v == 2).length;
+        expect(light, greaterThan(0), reason: h.name);
+        expect(medium, greaterThan(light), reason: h.name);
+        expect(n - light - medium, greaterThan(n * .6), reason: '${h.name}: mostly full');
+        expect(data.doneOf(h.id).containsAll(data.levelsOf(h.id).keys), isTrue);
+      }
+    });
+
+    test('the numbers do not look at the level', () {
+      final data = Demo.data(today: today), plain = data.copyWith(levels: const {});
+      var light = plain;
+      for (final h in data.habits) {
+        for (final k in data.doneOf(h.id)) {
+          light = light.withLevel(h.id, k, 1);
+        }
+      }
+      for (final d in [data, light]) {
+        for (final h in d.habits) {
+          final a = habitStats(h, d.doneOf(h.id), today: today, year: 2026), b = habitStats(h, plain.doneOf(h.id), today: today, year: 2026);
+          expect([a.total, a.current, a.best, a.rate, a.weekdayDone], [b.total, b.current, b.best, b.rate, b.weekdayDone]);
+          expect(yearStates(h, d.doneOf(h.id), 2026, today: today), yearStates(h, plain.doneOf(h.id), 2026, today: today));
+        }
+        final o = overview(d, 2026, today: today), p = overview(plain, 2026, today: today);
+        expect([o.checkins, o.perfectDays, o.bestStreak, o.rate, o.levels], [p.checkins, p.perfectDays, p.bestStreak, p.rate, p.levels]);
+      }
+    });
+
+    test('strength of a year for the circle', () {
+      final d = base.withLevel('a', day, 1).withLevel('a', other, 2).withLevel('a', '2026-01-01', 3).withLevel('a', '2025-12-31', 1);
+      final st = yearStrength(d.doneOf('a'), d.levelsOf('a'), 2026);
+      expect(st.length, 365);
+      expect(st[0], 3);
+      expect(st[Dates.dayOfYear(DateTime(2026, 12, 7))], 1);
+      expect(st[Dates.dayOfYear(DateTime(2026, 12, 6))], 2);
+      expect(st.where((v) => v > 0).length, 3);
+      expect(yearStrength(d.doneOf('a'), d.levelsOf('a'), 2025).last, 1);
     });
   });
 

@@ -183,6 +183,7 @@ class YearMosaic extends StatelessWidget {
     this.onTapDay,
     this.center,
     this.levels,
+    this.strength,
     this.ground = Colors.white,
     this.months,
     this.core,
@@ -202,6 +203,7 @@ class YearMosaic extends StatelessWidget {
     this.onTapDay,
     this.center,
     this.levels,
+    this.strength,
     this.ground = Colors.white,
     this.core,
   })  : r1 = 79,
@@ -227,6 +229,12 @@ class YearMosaic extends StatelessWidget {
   /// Colours for the levels 1.. when there is more than one (overview).
   final List<Color>? levels;
 
+  /// How strongly each done day of a habit was done, per day of the year:
+  /// 1 light, 2 medium, anything else full (stats.dart, yearStrength). Light
+  /// and medium days get a thinner shade of [color]. Without it every done
+  /// day is full.
+  final List<int>? strength;
+
   /// What the circle lies on; open days are the habit colour thinned on it.
   final Color ground;
 
@@ -239,13 +247,16 @@ class YearMosaic extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final geo = MosaicGeo.of(year, r0, r1, poster ? 0 : 1.7);
+    final off = color.tint(levels == null ? .17 : .1, ground);
     Widget paint = CustomPaint(
       size: Size.square(size),
       painter: _MosaicPainter(
         geo: geo,
         states: states,
         on: levels ?? [color],
-        off: color.tint(levels == null ? .17 : .1, ground),
+        strength: levels == null ? strength : null,
+        shades: [PixiColors.level(color, 1, off), PixiColors.level(color, 2, off)],
+        off: off,
         neutral: poster ? ground.mix(PixiColors.neutral, .5) : PixiColors.neutral.mix(ground, ground == Colors.white ? 0 : .35),
         poster: poster,
         numbers: numbers && poster && size >= 280,
@@ -285,6 +296,8 @@ class _MosaicPainter extends CustomPainter {
     required this.geo,
     required this.states,
     required this.on,
+    required this.strength,
+    required this.shades,
     required this.off,
     required this.neutral,
     required this.poster,
@@ -297,6 +310,10 @@ class _MosaicPainter extends CustomPainter {
   final MosaicGeo geo;
   final List<int> states;
   final List<Color> on;
+
+  /// Per day 1 light, 2 medium: these done days take [shades] instead of [on].
+  final List<int>? strength;
+  final List<Color> shades;
   final Color off, neutral, core;
   final bool poster, numbers;
   final int? selected;
@@ -306,7 +323,15 @@ class _MosaicPainter extends CustomPainter {
     final s = i < states.length ? states[i] : -1;
     if (s < 0) return neutral;
     if (s == 0) return off;
-    return on[min(s, on.length) - 1];
+    final l = _light(i);
+    return l > 0 ? shades[l - 1] : on[min(s, on.length) - 1];
+  }
+
+  /// 1 or 2 when the done day [i] is a light or medium one, else 0.
+  int _light(int i) {
+    final st = strength;
+    if (st == null || i >= st.length) return 0;
+    return st[i] == 1 || st[i] == 2 ? st[i] : 0;
   }
 
   @override
@@ -410,6 +435,8 @@ class _MosaicPainter extends CustomPainter {
           fontVariations: const [FontVariation('wght', 700)],
         );
     final dark = st(ink.withValues(alpha: .6)), light = st(Colors.white.withValues(alpha: .92));
+    // on the light shade white gets lost: the habit colour, darkened
+    final faint = st(on.first.mix(ink, .5));
     var day = 0, m = 0;
     for (var i = 0; i < geo.cells.length; i++) {
       if (i == geo.monthStart[m + 1]) {
@@ -419,7 +446,7 @@ class _MosaicPainter extends CustomPainter {
       day++;
       if (geo.cells[i].length < 3) continue;
       final onCell = i < states.length && states[i] > 0;
-      final tp = TextPainter(text: TextSpan(text: '$day', style: onCell ? light : dark), textDirection: TextDirection.ltr)..layout();
+      final tp = TextPainter(text: TextSpan(text: '$day', style: onCell ? (_light(i) == 1 ? faint : light) : dark), textDirection: TextDirection.ltr)..layout();
       tp.paint(canvas, geo.centres[i] - Offset(tp.width / 2, tp.height / 2));
     }
   }
@@ -450,6 +477,8 @@ class _MosaicPainter extends CustomPainter {
       old.geo != geo ||
       !listEquals(old.states, states) ||
       !listEquals(old.on, on) ||
+      !listEquals(old.strength, strength) ||
+      !listEquals(old.shades, shades) ||
       old.off != off ||
       old.neutral != neutral ||
       old.poster != poster ||

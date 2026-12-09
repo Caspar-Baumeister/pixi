@@ -58,16 +58,40 @@ class Demo {
     return out;
   }
 
+  /// How strongly the done days were done: mostly in full, [medium] of them
+  /// medium, [light] of them light, the same days on every run. Lighter days
+  /// come in little runs, like a tired week does. Today stays full.
+  static Map<String, int> _levels(Set<String> done, DateTime now, int seed, double light, double medium) {
+    final r = Random(seed), out = <String, int>{}, today = Dates.key(now);
+    var last = 3;
+    for (final k in done.toList()..sort()) {
+      var v = r.nextDouble();
+      // a light or medium day makes the next one more likely to be one too
+      if (last < 3) v *= .55;
+      last = v < light ? 1 : (v < light + medium ? 2 : 3);
+      if (last < 3 && k != today) out[k] = last;
+    }
+    return out;
+  }
+
   static AppData data({bool de = false, DateTime? today}) {
     final now = today ?? Dates.today(), hs = habits(de: de, today: now);
+    final done = {
+      hs[0].id: _gen(hs[0], now, 11, .92, .6, 23, true, const [[44, 49]]),
+      hs[1].id: _gen(hs[1], now, 23, .88, .5, 9, true),
+      hs[2].id: _gen(hs[2], now, 37, .86, .55, 6, false, const [[199, 211]]),
+      hs[3].id: _gen(hs[3], now, 53, .82, .34, 4, false, const [[199, 211]]),
+      hs[4].id: _gen(hs[4], now, 71, .9, .42, 15, true, const [[150, 162]]),
+    };
     return AppData(
       habits: hs,
-      done: {
-        hs[0].id: _gen(hs[0], now, 11, .92, .6, 23, true, const [[44, 49]]),
-        hs[1].id: _gen(hs[1], now, 23, .88, .5, 9, true),
-        hs[2].id: _gen(hs[2], now, 37, .86, .55, 6, false, const [[199, 211]]),
-        hs[3].id: _gen(hs[3], now, 53, .82, .34, 4, false, const [[199, 211]]),
-        hs[4].id: _gen(hs[4], now, 71, .9, .42, 15, true, const [[150, 162]]),
+      done: done,
+      levels: {
+        hs[0].id: _levels(done[hs[0].id]!, now, 111, .07, .16),
+        hs[1].id: _levels(done[hs[1].id]!, now, 123, .09, .19),
+        hs[2].id: _levels(done[hs[2].id]!, now, 137, .06, .2),
+        hs[3].id: _levels(done[hs[3].id]!, now, 153, .1, .18),
+        hs[4].id: _levels(done[hs[4].id]!, now, 171, .08, .15),
       },
       notes: const {},
       settings: const Settings(onboardingDone: true, premium: true, feedbackShown: true, checks: 900),

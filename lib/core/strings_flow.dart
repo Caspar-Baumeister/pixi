@@ -51,6 +51,11 @@ const Map<String, String> flowEn = {
   'ob_preview_sub': 'Every habit grows its own picture. Open days stay light, nothing turns red.',
   'ob_preview_promise': 'No ads. No account. Your habits stay on your phone.',
 
+  'ob_widgets_title': 'Your habits, right on your home screen.',
+  'ob_widgets_sub': 'Tick off a day without opening the app.',
+  'ob_widgets_today': 'Today',
+  'ob_widgets_count': '{n} of {m}',
+
   'ob_rem_title': 'A small nudge at the right time?',
   'ob_rem_sub': 'Pixi only reminds you of your habits, at the time you pick. Nothing else.',
   'ob_rem_note': 'You can change the time for each habit later.',
@@ -239,6 +244,11 @@ const Map<String, String> flowDe = {
   'ob_preview_title': 'So kann ein Jahr aussehen.',
   'ob_preview_sub': 'Jede Gewohnheit bekommt ihr eigenes Bild. Offene Tage bleiben hell, nichts wird rot.',
   'ob_preview_promise': 'Keine Werbung. Kein Konto. Deine Gewohnheiten bleiben auf deinem Handy.',
+
+  'ob_widgets_title': 'Abhaken direkt vom Home-Bildschirm.',
+  'ob_widgets_sub': 'Hak einen Tag ab, ohne die App zu öffnen.',
+  'ob_widgets_today': 'Heute',
+  'ob_widgets_count': '{n} von {m}',
 
   'ob_rem_title': 'Ein kleiner Stups zur richtigen Zeit?',
   'ob_rem_sub': 'Pixi erinnert dich nur an deine Gewohnheiten, zur Zeit deiner Wahl. Sonst nichts.',

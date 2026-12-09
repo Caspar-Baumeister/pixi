@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../data/providers.dart';
 import '../../models/habit.dart';
 import '../../services/analytics.dart';
+import '../../widgets/level_picker.dart';
 import '../../widgets/month_calendar.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/year_mosaic.dart';
@@ -73,6 +74,7 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
                   child: YearMosaic.poster(
                     year: year,
                     states: yearStates(h, done, year, today: today),
+                    strength: yearStrength(done, data.levelsOf(h.id), year),
                     color: c,
                     months: s.monthsUpper,
                     size: size,
@@ -84,6 +86,7 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
                     ]),
                   ),
                 ),
+                Padding(padding: const EdgeInsets.only(top: 4), child: Center(child: LevelLegend(color: c))),
                 StatTiles([
                   ('${yearly.total}', s.t('days_done')),
                   ('${all.best}', s.t('best_streak')),
@@ -95,6 +98,7 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
                   child: MonthCalendar(
                     habit: h,
                     done: done,
+                    levels: data.levelsOf(h.id),
                     month: month,
                     today: today,
                     weekStart: data.settings.weekStart,

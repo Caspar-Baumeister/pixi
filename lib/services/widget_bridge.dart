@@ -113,10 +113,15 @@ List<WidgetToggle> parsePending(String? raw) {
 ///       streakLabel  "23 days", "6 in a row", "5 weeks"
 ///       states       one character per day of the year:
 ///                    '1' done, '0' planned but open, '.' neutral
+///       levels       one character per day of the year, how strongly a
+///                    done day was done: '1' light, '2' medium, '.' for
+///                    every other day (a done day without a level is full).
+///                    Snapshots from before the levels have no such field.
 ///
 /// The widgets bring the states forward themselves when the day changes and
 /// flip today's character when a check button is tapped (see
 /// ios/Shared/PixiWidgetShared.swift), so the format must stay in step.
+/// A check mark set on a widget is a full one.
 Map<String, Object?> widgetSnapshot(AppData data, {DateTime? today, String? lang}) {
   final now = today ?? Dates.today(), year = now.year;
   final language = lang ?? (PlatformDispatcher.instance.locale.languageCode == 'de' ? 'de' : 'en');
@@ -145,6 +150,9 @@ Map<String, Object?> widgetSnapshot(AppData data, {DateTime? today, String? lang
             'streakLabel': _streakLabel(h, habitStats(h, done, today: now).current, language == 'de'),
             'states': String.fromCharCodes([
               for (final s in yearStates(h, done, year, today: now)) s > 0 ? 0x31 : (s == 0 ? 0x30 : 0x2E),
+            ]),
+            'levels': String.fromCharCodes([
+              for (final l in yearStrength(done, data.levelsOf(h.id), year)) l == 1 ? 0x31 : (l == 2 ? 0x32 : 0x2E),
             ]),
           };
         }(),

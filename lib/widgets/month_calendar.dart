@@ -17,6 +17,7 @@ class MonthCalendar extends StatelessWidget {
     required this.month,
     required this.today,
     this.weekStart = 1,
+    this.levels = const {},
     this.selected,
     this.onTap,
     this.cell = 30,
@@ -25,6 +26,9 @@ class MonthCalendar extends StatelessWidget {
 
   final Habit habit;
   final Set<String> done;
+
+  /// Light (1) and medium (2) days by their key; every other done day is full.
+  final Map<String, int> levels;
 
   /// Any day of the month to show.
   final DateTime month;
@@ -70,7 +74,8 @@ class MonthCalendar extends StatelessWidget {
   }
 
   Widget _day(DateTime d, Color c, DateTime start) {
-    final isDone = done.contains(Dates.key(d)), future = d.isAfter(today);
+    final key = Dates.key(d), isDone = done.contains(key), future = d.isAfter(today);
+    final level = !isDone ? 0 : (levels[key] == 1 || levels[key] == 2 ? levels[key]! : 3);
     final open = !isDone && !future && !d.isBefore(start) && habit.period == GoalPeriod.day && habit.scheduledOn(d);
     final isToday = Dates.sameDay(d, today), isSel = selected != null && Dates.sameDay(d, selected!);
     final ring = isSel ? PixiColors.ink : (isToday ? c : null);
@@ -83,11 +88,11 @@ class MonthCalendar extends StatelessWidget {
           height: cell,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isDone ? c : (open ? c.tint(.15) : null),
+            color: isDone ? PixiColors.level(c, level, c.tint(.15)) : (open ? c.tint(.15) : null),
             boxShadow: ring == null ? null : [BoxShadow(color: ring, spreadRadius: 4), const BoxShadow(color: Colors.white, spreadRadius: 2)],
           ),
           alignment: Alignment.center,
-          child: Text('${d.day}', style: PixiText.w(cell * .43, 600, color: isDone ? Colors.white : (future || !open ? PixiColors.faint : PixiColors.ink))),
+          child: Text('${d.day}', style: PixiText.w(cell * .43, 600, color: isDone ? (level == 1 ? PixiColors.ink : Colors.white) : (future || !open ? PixiColors.faint : PixiColors.ink))),
         ),
       ),
     );

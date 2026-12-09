@@ -151,6 +151,9 @@ struct MosaicView: View {
   let year: Int
   /// One cell per day, see `PixiCell`. Missing days are neutral.
   let states: [UInt8]
+  /// How strongly the done days were done, see `PixiLevel`. Missing days
+  /// are full.
+  var levels: [UInt8] = []
   /// ARGB of the habit colour.
   let argb: UInt32
   var r0: Double = 46
@@ -162,12 +165,21 @@ struct MosaicView: View {
   var body: some View {
     Canvas(rendersAsynchronously: false) { context, size in
       let geo = MosaicGeo.of(year, r0, r1, gap)
-      var done = Path(), open = Path(), neutral = Path()
+      var done = Path(), medium = Path(), light = Path(), open = Path(), neutral = Path()
       for (i, cell) in geo.cells.enumerated() where cell.count >= 3 {
         let c = i < states.count ? states[i] : PixiCell.neutral
         if c == PixiCell.done {
-          done.addLines(cell)
-          done.closeSubpath()
+          let l = i < levels.count ? levels[i] : PixiLevel.none
+          if l == PixiLevel.light {
+            light.addLines(cell)
+            light.closeSubpath()
+          } else if l == PixiLevel.medium {
+            medium.addLines(cell)
+            medium.closeSubpath()
+          } else {
+            done.addLines(cell)
+            done.closeSubpath()
+          }
         } else if c == PixiCell.open {
           open.addLines(cell)
           open.closeSubpath()
@@ -181,8 +193,12 @@ struct MosaicView: View {
       context.scaleBy(x: k, y: k)
       let edge = StrokeStyle(lineWidth: 0.7, lineJoin: .round)
       let fills: [(Path, Color)] = plain
-        ? [(neutral, .white.opacity(0.14)), (open, .white.opacity(0.36)), (done, .white)]
-        : [(neutral, PixiPalette.neutral), (open, PixiPalette.tint(argb, 0.17)), (done, PixiPalette.color(argb))]
+        ? [(neutral, .white.opacity(0.14)), (open, .white.opacity(PixiPalette.plainLevel(0))),
+           (light, .white.opacity(PixiPalette.plainLevel(1))), (medium, .white.opacity(PixiPalette.plainLevel(2))),
+           (done, .white)]
+        : [(neutral, PixiPalette.neutral), (open, PixiPalette.tint(argb, 0.17)),
+           (light, PixiPalette.level(argb, 1)), (medium, PixiPalette.level(argb, 2)),
+           (done, PixiPalette.color(argb))]
       for (path, fill) in fills where !path.isEmpty {
         context.fill(path, with: .color(fill))
         // a thin stroke in the same colour rounds the corners

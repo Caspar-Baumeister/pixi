@@ -25,6 +25,24 @@ enum PixiPalette {
     }
     return Color(.sRGB, red: mix(16), green: mix(8), blue: mix(0), opacity: 1)
   }
+
+  /// How much of the habit colour a done day shows: light, medium, full.
+  /// The same numbers as PixiColors.levelStrength in lib/core/theme.dart.
+  static let levelStrength: [Double] = [0.42, 0.68, 1]
+
+  /// Fill of a done day of `level` (1 light, 2 medium, 3 full): the habit
+  /// colour laid over the fill of an open day, which is `open` of it on white.
+  static func level(_ argb: UInt32, _ level: Int, open: Double = 0.17) -> Color {
+    let t = levelStrength[min(max(level, 1), 3) - 1]
+    return tint(argb, open + (1 - open) * t)
+  }
+
+  /// The same steps without colours (tinted home screen, StandBy): the
+  /// strength of white for an open day (0) and the three levels.
+  static func plainLevel(_ level: Int) -> Double {
+    let open = 0.36
+    return level <= 0 ? open : open + (1 - open) * levelStrength[min(level, 3) - 1]
+  }
 }
 
 /// Manrope, the app's typeface (the variable font of assets/fonts, bundled
@@ -111,6 +129,9 @@ struct CheckFace: View {
   /// Diameter: 44 in the small widget, 30 in the medium one.
   let size: CGFloat
   var plain = false
+  /// How strongly today was done: 1 light, 2 medium, anything else full.
+  /// The button is filled in that shade, like the app's.
+  var level = 3
 
   var body: some View {
     let small = size < 38
@@ -123,11 +144,17 @@ struct CheckFace: View {
       .frame(width: icon, height: icon)
     ZStack {
       if done {
-        Circle().fill(color)
         if plain {
+          Circle().fill(color)
           // no second colour to draw with: cut the check out
           check.foregroundStyle(.black).blendMode(.destinationOut)
+        } else if level == 1 || level == 2 {
+          Circle().fill(PixiPalette.level(argb, level, open: 0.15))
+          Circle().strokeBorder(color, lineWidth: border)
+          // on the light shade a white check would get lost
+          check.foregroundStyle(level == 1 ? color : Color.white)
         } else {
+          Circle().fill(color)
           check.foregroundStyle(.white)
         }
       } else {
@@ -155,9 +182,11 @@ struct HabitRing: View {
 
   var body: some View {
     ZStack {
-      MosaicView(year: year, states: habit.states, argb: habit.color, r0: r0, gap: gap, plain: plain)
+      MosaicView(year: year, states: habit.states, levels: habit.levels, argb: habit.color, r0: r0, gap: gap,
+                 plain: plain)
       Button(intent: ToggleHabitIntent(habitId: habit.id)) {
-        CheckFace(argb: habit.color, done: habit.isDone(today), size: button, plain: plain)
+        CheckFace(argb: habit.color, done: habit.isDone(today), size: button, plain: plain,
+                  level: habit.level(today))
       }
       .buttonStyle(.plain)
     }

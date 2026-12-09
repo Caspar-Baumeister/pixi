@@ -8,7 +8,8 @@ import WidgetKit
 ///
 ///  - `snapshot`: JSON written by the app (lib/services/widget_bridge.dart).
 ///    The widgets draw from it. A check mark set on a widget flips today's
-///    character in `states` right in the stored snapshot.
+///    character in `states` right in the stored snapshot (and clears the
+///    day's character in `levels`: a tick made on a widget is a full one).
 ///  - `pending`: JSON array `[{"id","day","done"}]`. The widget appends what
 ///    was ticked, the app reads and clears it when it comes to the front.
 enum PixiShared {
@@ -118,6 +119,14 @@ enum PixiCell {
   static let done = UInt8(ascii: "1")
 }
 
+/// How strongly a done day was done, as the characters of `levels`. Any
+/// other character, or no character at all, is a full day.
+enum PixiLevel {
+  static let light = UInt8(ascii: "1")
+  static let medium = UInt8(ascii: "2")
+  static let none = UInt8(ascii: ".")
+}
+
 struct PixiHabit: Equatable {
   var id: String
   var name: String
@@ -138,6 +147,9 @@ struct PixiHabit: Equatable {
   var streakLabel: String
   /// One cell per day of the snapshot's year, already brought up to today.
   var states: [UInt8]
+  /// One character per day, see `PixiLevel`. Empty in snapshots written
+  /// before the levels existed: every done day is full then.
+  var levels: [UInt8]
 
   init(json j: [String: Any]) {
     id = j["id"] as? String ?? ""
@@ -152,7 +164,18 @@ struct PixiHabit: Equatable {
     carry = (j["carry"] as? NSNumber)?.intValue ?? 0
     streakLabel = j["streakLabel"] as? String ?? ""
     states = Array((j["states"] as? String ?? "").utf8)
+    levels = Array((j["levels"] as? String ?? "").utf8)
   }
+
+  /// How strongly the day with index `i` was done: 0 not done, 1 light,
+  /// 2 medium, 3 full.
+  func level(at i: Int) -> Int {
+    guard i >= 0, i < states.count, states[i] == PixiCell.done else { return 0 }
+    guard i < levels.count else { return 3 }
+    return levels[i] == PixiLevel.light ? 1 : (levels[i] == PixiLevel.medium ? 2 : 3)
+  }
+
+  func level(_ today: PixiDay) -> Int { level(at: today.dayOfYear) }
 
   /// True when `day` is a day this habit asks for. Week and month goals have
   /// no fixed days.
@@ -288,11 +311,13 @@ enum PixiRules {
           carry = streak(old, upTo: old.count - 1, lastCounts: true, carry: model.carry)
         }
         h["carry"] = carry
+        h["levels"] = nil  // they belong to the old year
       } else {
         // the clock went back: nothing is known about this year
         cells = []
         from = todayIndex
         h["carry"] = 0
+        h["levels"] = nil
       }
       cells = fitted(cells, n)
       open(&cells, from: from, through: todayIndex, jan1: jan1, habit: model)
@@ -329,6 +354,12 @@ enum PixiRules {
     let i = day.dayOfYear
     cells[i] = done ? PixiCell.done : (model.planned(day) ? PixiCell.open : PixiCell.neutral)
     list[k]["states"] = String(decoding: cells, as: UTF8.self)
+    // a tick made here is a full one, and a day that is not done has no level
+    if i < model.levels.count, model.levels[i] != PixiLevel.none {
+      var levels = model.levels
+      levels[i] = PixiLevel.none
+      list[k]["levels"] = String(decoding: levels, as: UTF8.self)
+    }
     root["habits"] = list
     return true
   }

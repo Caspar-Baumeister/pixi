@@ -104,7 +104,7 @@ void main() {
       for (final h in habits) {
         expect(
             h.keys.toSet(),
-            {'id', 'name', 'short', 'icon', 'color', 'period', 'days', 'times', 'created', 'carry', 'streakLabel', 'states'});
+            {'id', 'name', 'short', 'icon', 'color', 'period', 'days', 'times', 'created', 'carry', 'streakLabel', 'states', 'levels'});
       }
       // must survive the trip through JSON unchanged
       expect(jsonDecode(jsonEncode(snap)), snap);
@@ -125,6 +125,33 @@ void main() {
         expect(states[i], want[i] > 0 ? '1' : (want[i] == 0 ? '0' : '.'));
       }
       expect(states[Dates.dayOfYear(today)], '1');
+    });
+
+    test('one level per day: light and medium days, full ones and the rest stay plain', () {
+      for (var k = 0; k < habits.length; k++) {
+        final src = data.habits[k], states = habits[k]['states'] as String, levels = habits[k]['levels'] as String;
+        expect(levels.length, 365);
+        expect(RegExp(r'^[12.]+$').hasMatch(levels), isTrue);
+        for (var i = 0; i < 365; i++) {
+          final l = data.levelOf(src.id, Dates.fromDayOfYear(2026, i));
+          expect(levels[i], l == 1 ? '1' : (l == 2 ? '2' : '.'), reason: '${src.name} day $i');
+          // a level only ever sits on a done day
+          if (levels[i] != '.') expect(states[i], '1');
+        }
+        expect(levels.contains('1') && levels.contains('2'), isTrue, reason: 'the demo year has both');
+      }
+    });
+
+    test('levels follow the data, and no levels give a plain row', () {
+      const h = Habit(id: 'd', name: 'Run', color: 0xFF6C8FC7, createdOn: '2026-12-01');
+      const own = AppData(habits: [h], done: {'d': {'2026-12-06', '2026-12-07', '2026-12-08'}}, notes: {}, settings: Settings());
+      String levels(AppData d) => ((widgetSnapshot(d, today: today, lang: 'en')['habits'] as List).single as Map)['levels'] as String;
+      expect(levels(own), '.' * 365);
+      final set = own.withLevel('d', '2026-12-07', 1).withLevel('d', '2026-12-08', 2);
+      expect(levels(set).substring(339, 342), '.12');
+      expect(levels(set).replaceAll('.', '').length, 2);
+      // unticked: the level is gone with the check mark
+      expect(levels(set.withLevel('d', '2026-12-07', 0)).substring(339, 342), '..2');
     });
 
     test('habit fields', () {
@@ -155,14 +182,14 @@ void main() {
       const week = Habit(id: 'w', name: 'Run', color: 0xFF2A9D94, period: GoalPeriod.week, times: 2, createdOn: '2025-11-03');
       const gone = Habit(id: 'x', name: 'Old', color: 0xFF2A9D94, createdOn: '2026-01-01', archived: true);
       const daily = Habit(id: 'd', name: '  Deep   work block ', color: 0xFF6C8FC7, createdOn: '2025-12-20');
-      final own = AppData(
-        habits: const [week, gone, daily],
+      const own = AppData(
+        habits: [week, gone, daily],
         done: {
           'w': {'2026-11-24', '2026-11-26', '2026-12-01', '2026-12-03'},
           'd': {'2025-12-29', '2025-12-30', '2025-12-31', '2026-01-01', '2026-12-08'},
         },
-        notes: const {},
-        settings: const Settings(accent: 4),
+        notes: {},
+        settings: Settings(accent: 4),
       );
       final snap = widgetSnapshot(own, today: today, lang: 'en');
       final hs = (snap['habits'] as List).cast<Map<String, Object?>>();

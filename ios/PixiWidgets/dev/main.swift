@@ -259,6 +259,38 @@ func rules() {
   s = PixiSnapshot.load(today: day("2027-01-03"), defaults: defaults)
   equal(String(decoding: s.habits[0].states.prefix(4), as: UTF8.self), "010.", "next day")
   equal(PixiStore.takePending(defaults: defaults).contains("2027-01-02"), true, "pending carries the new year's day")
+
+  // levels: how strongly a done day was done
+  equal(PixiSnapshot.parse(raw, today: d)!.habits[0].levels.count, 365, "the app sends one level per day")
+  var lv = [UInt8](repeating: PixiLevel.none, count: 365)
+  lv[340] = PixiLevel.light
+  lv[341] = PixiLevel.medium
+  h = ["id": "l", "name": "L", "period": "day", "days": [1, 2, 3, 4, 5, 6, 7], "created": "2026-01-01", "carry": 0,
+       "states": String(repeating: "1", count: 342) + String(repeating: ".", count: 23),
+       "levels": String(decoding: lv, as: UTF8.self)]
+  let levelled = own(h, written: "2026-12-08")
+  s = PixiSnapshot.parse(levelled, today: d)!
+  equal(s.habits[0].level(at: 339), 3, "a done day without a level is full")
+  equal(s.habits[0].level(at: 340), 1, "light")
+  equal(s.habits[0].level(d), 2, "medium today")
+  equal(s.habits[0].level(at: 350), 0, "not done has no level")
+  equal(s.habits[0].streak(d), 342, "every level counts for the streak")
+  s = PixiSnapshot.parse(#"{"year":2026,"habits":[{"id":"q","states":"11"}]}"#, today: d)!
+  equal(s.habits[0].level(at: 0), 3, "a snapshot without levels: full")
+  equal(s.habits[0].level(at: 5), 0, "and nothing where nothing is done")
+  equal(PixiSnapshot.parse(levelled, today: jan1)!.habits[0].levels.count, 0, "a new year starts without levels")
+  equal(PixiStore.takePending(defaults: defaults), "[]", "nothing pending before the level checks")
+  equal(PixiStore.write(snapshot: levelled, defaults: defaults), true, "levelled snapshot")
+  equal(PixiStore.toggleToday(habitId: "l", now: noon("2026-12-08"), defaults: defaults), true, "untick the medium day")
+  equal(PixiSnapshot.load(today: d, defaults: defaults).habits[0].level(d), 0, "gone")
+  equal(PixiStore.toggleToday(habitId: "l", now: noon("2026-12-08"), defaults: defaults), true, "tick it again")
+  s = PixiSnapshot.load(today: d, defaults: defaults)
+  equal(s.habits[0].level(d), 3, "a tick made on a widget is a full one")
+  equal(s.habits[0].level(at: 340), 1, "the other days keep their level")
+  // the app pushes its older state before it collected: the widget's full tick stays
+  equal(PixiStore.write(snapshot: levelled, defaults: defaults), false, "pending full tick survives a push")
+  equal(PixiSnapshot.load(today: d, defaults: defaults).habits[0].level(d), 3, "still full")
+  _ = PixiStore.takePending(defaults: defaults)
 }
 
 // MARK: - render
@@ -334,6 +366,13 @@ func render() {
   save(HabitWidgetView(snapshot: PixiSnapshot.parse(demo(), today: jan)!, today: jan, habitId: nil), small, "small_new_year.png", to: out, wall: wall)
   save(TodayWidgetView(snapshot: .sample(today: d, german: false), today: d), medium, "medium_sample.png", to: out, wall: wall)
   save(HabitWidgetView(snapshot: .sample(today: d, german: true), today: d, habitId: nil), small, "small_sample_de.png", to: out, wall: wall)
+
+  // today done lightly and half: the check buttons take the shade
+  var shades = en
+  shades.habits[0].levels[d.dayOfYear] = PixiLevel.light
+  shades.habits[1].levels[d.dayOfYear] = PixiLevel.medium
+  save(HabitWidgetView(snapshot: shades, today: d, habitId: nil), small, "small_light_today.png", to: out, wall: wall)
+  save(TodayWidgetView(snapshot: shades, today: d), medium, "medium_levels_today.png", to: out, wall: wall)
 
   // tinted home screen and StandBy: no colours
   save(HabitWidgetView(snapshot: en, today: d, habitId: nil).environment(\.widgetRenderingMode, .accented), small,

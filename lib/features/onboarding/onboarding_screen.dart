@@ -22,13 +22,15 @@ import '../../services/notification_service.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/year_mosaic.dart';
 import '../home/home_screen.dart' show HabitCard;
+import 'widget_demo.dart';
 
 /// The steps, in order. The enum names are the `name` of
 /// `onboarding_step_viewed`, so renaming one changes the funnel.
-enum _Step { welcome, goals, pace, pick, tick, preview, reminder, review }
+enum _Step { welcome, goals, pace, pick, tick, preview, widgets, reminder, review }
 
 /// First run: a promise, two light questions, pick up to four habits, tick
-/// the first one, see where it leads, allow a reminder, done. Nothing is
+/// the first one, see where it leads, see the home screen widgets, allow a
+/// reminder, done. Nothing is
 /// written before the end: the habits, today's check mark and
 /// `onboardingDone` are stored together in [_OnboardingState._finish]. The
 /// app shell shows the paywall once afterwards, then the home screen.
@@ -128,6 +130,8 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
         if (!_tickedOnce) return;
         _go(_Step.preview);
       case _Step.preview:
+        _go(_Step.widgets);
+      case _Step.widgets:
         _go(_Step.reminder);
       case _Step.reminder:
         _askReminder();
@@ -255,6 +259,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
       _Step.pick => _Pick(selected: _picked, suggested: _suggested, onToggle: _togglePick),
       _Step.tick => _TickStage(habits: habits, today: today, done: _ticked, everDone: _tickedOnce, onToggle: _toggleTick),
       _Step.preview => _Preview(today: today),
+      _Step.widgets => _Widgets(chosen: chosen, today: today),
       _Step.reminder => _Reminder(
           habit: habits.isEmpty ? null : habits.first,
           accent: accent,
@@ -1113,7 +1118,32 @@ class _PreviewState extends State<_Preview> with SingleTickerProviderStateMixin 
 }
 
 // -----------------------------------------------------------------------------
-// 7. Reminder
+// 7. The widgets on the home screen (the film itself is in widget_demo.dart)
+
+class _Widgets extends StatelessWidget {
+  const _Widgets({required this.chosen, required this.today});
+  final List<HabitTemplate> chosen;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context), small = MediaQuery.sizeOf(context).height < 700;
+    // the habits picked before, filled up to three if there are fewer
+    final habits = [for (final t in widgetDemoTemplates(chosen)) habitFromTemplate(t, id: 'ob-${t.key}', s: s, today: today)];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(padding: const EdgeInsets.fromLTRB(24, 10, 24, 0), child: _Head(s.t('ob_widgets_title'), s.t('ob_widgets_sub'))),
+      Expanded(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, small ? 12 : 20, 16, small ? 2 : 10),
+          child: WidgetDemo(habits: habits, today: today),
+        ),
+      ),
+    ]);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 8. Reminder
 
 class _Reminder extends StatelessWidget {
   const _Reminder({required this.habit, required this.accent, required this.hour, required this.minute, required this.onChanged});
@@ -1234,7 +1264,7 @@ class _TimeWheelState extends State<_TimeWheel> {
 }
 
 // -----------------------------------------------------------------------------
-// 8. A rating, if you like
+// 9. A rating, if you like
 
 class _Review extends StatelessWidget {
   const _Review();

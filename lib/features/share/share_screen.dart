@@ -73,7 +73,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                   clipBehavior: Clip.antiAlias,
                   child: RepaintBoundary(
                     key: _key,
-                    child: YearPoster(habit: h, done: data.doneOf(h.id), today: today, size: size, numbers: numbers),
+                    child: YearPoster(habit: h, done: data.doneOf(h.id), levels: data.levelsOf(h.id), today: today, size: size, numbers: numbers),
                   ),
                 ),
               ),
@@ -108,10 +108,13 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
 
 /// The picture itself. Laid out at a fixed logical size and captured at 3x.
 class YearPoster extends StatelessWidget {
-  const YearPoster({super.key, required this.habit, required this.done, required this.today, required this.size, this.numbers = true});
+  const YearPoster({super.key, required this.habit, required this.done, this.levels = const {}, required this.today, required this.size, this.numbers = true});
 
   final Habit habit;
   final Set<String> done;
+
+  /// Light (1) and medium (2) days by their key, for the shades.
+  final Map<String, int> levels;
   final DateTime today;
   final Size size;
   final bool numbers;
@@ -141,6 +144,7 @@ class YearPoster extends StatelessWidget {
         YearMosaic.poster(
           year: year,
           states: yearStates(habit, done, year, today: today),
+          strength: yearStrength(done, levels, year),
           color: c,
           months: s.monthsUpper,
           size: circle,

@@ -45,6 +45,14 @@ class PixiColors {
   static const List<String> accentNames = ['theme_rose', 'theme_coral', 'theme_apricot', 'theme_plum', 'theme_teal'];
 
   static Color accent(int i) => accents[i.clamp(0, accents.length - 1)];
+
+  /// How much of the habit colour a done day shows, by level: light, medium,
+  /// full. The widgets use the same numbers (ios/PixiWidgets/WidgetViews.swift).
+  static const List<double> levelStrength = [.42, .68, 1];
+
+  /// Fill of a done day of [level] (1 light, 2 medium, 3 full): the habit
+  /// colour laid over the fill of an open day, [open].
+  static Color level(Color color, int level, Color open) => Color.lerp(open, color, levelStrength[level.clamp(1, 3) - 1])!;
 }
 
 class PixiText {

@@ -10,12 +10,13 @@ import '../../core/theme.dart';
 import '../../data/providers.dart';
 import '../../models/habit.dart';
 import '../../services/analytics.dart';
+import '../../widgets/level_picker.dart';
 import '../../widgets/month_calendar.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/year_mosaic.dart';
 
 /// Fill in or correct past days: tap a day in the circle or in the calendar,
-/// mark it done or not, add a note.
+/// mark it done or not, say how strongly, add a note.
 class EditDaysScreen extends ConsumerStatefulWidget {
   const EditDaysScreen({super.key, required this.habitId, required this.day});
   final String habitId;
@@ -54,10 +55,12 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
     });
   }
 
-  void _set(bool value) {
-    value ? HapticFeedback.mediumImpact() : HapticFeedback.selectionClick();
-    ref.read(appProvider.notifier).toggle(widget.habitId, _day, value);
-    if (value) Analytics.instance.track('habit_checked', {'source': 'edit_days'});
+  /// 0 not done, 1 light, 2 medium, 3 full.
+  void _setLevel(int level) {
+    final before = ref.read(appProvider).levelOf(widget.habitId, _day);
+    level > 0 ? HapticFeedback.mediumImpact() : HapticFeedback.selectionClick();
+    ref.read(appProvider.notifier).setLevel(widget.habitId, _day, level);
+    if (level > 0 && before == 0) Analytics.instance.track('habit_checked', {'source': 'edit_days', 'level': level});
   }
 
   @override
@@ -65,10 +68,11 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
     final s = S.of(context), data = ref.watch(appProvider), today = ref.watch(todayProvider);
     final Habit? h = data.habits.where((x) => x.id == widget.habitId).firstOrNull;
     if (h == null) return const Scaffold(body: SizedBox.shrink());
-    final c = Color(h.color), done = data.doneOf(h.id), isDone = data.isDone(h.id, _day);
+    final c = Color(h.color), done = data.doneOf(h.id), levels = data.levelsOf(h.id), level = data.levelOf(h.id, _day), isDone = level > 0;
     final mq = MediaQuery.of(context), keyboard = mq.viewInsets.bottom > 0;
-    // The circle takes the room that the calendar (six rows) and the panel leave.
-    final room = mq.size.height - mq.padding.top - mq.padding.bottom - 56 - 235 - 310;
+    // The circle takes the room that the calendar (six rows, with the hint
+    // above it) and the panel (234 without the inset at the bottom) leave.
+    final room = mq.size.height - mq.padding.top - mq.padding.bottom - 56 - 250 - 310;
     final circle = room.clamp(0.0, 184.0);
 
     return Scaffold(
@@ -92,6 +96,7 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
                     child: YearMosaic.poster(
                       year: _month.year,
                       states: yearStates(h, done, _month.year, today: today),
+                      strength: yearStrength(done, levels, _month.year),
                       color: c,
                       months: s.monthsUpper,
                       size: circle,
@@ -109,6 +114,7 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
                   child: MonthCalendar(
                     habit: h,
                     done: done,
+                    levels: levels,
                     month: _month,
                     today: today,
                     weekStart: data.settings.weekStart,
@@ -127,7 +133,7 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
               borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
               boxShadow: [BoxShadow(color: Color(0x1A3C2814), blurRadius: 30, offset: Offset(0, -8))],
             ),
-            padding: EdgeInsets.fromLTRB(20, 0, 20, keyboard ? 12 : 14 + MediaQuery.of(context).padding.bottom),
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 12 + (keyboard ? 0 : MediaQuery.of(context).padding.bottom)),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               const SheetGrab(),
               Row(children: [
@@ -139,15 +145,21 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
                 ),
                 PixiIcon(h.icon, size: 22, color: c),
               ]),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               Row(children: [
-                Expanded(child: _State(label: s.t('done'), icon: 'check', selected: isDone, color: c, filled: true, onTap: () => _set(true))),
+                // a new check mark is a full one; on a done day the level stays
+                Expanded(child: _State(label: s.t('done'), icon: 'check', selected: isDone, color: c, filled: true, onTap: () => isDone ? null : _setLevel(3))),
                 const SizedBox(width: 8),
-                Expanded(child: _State(label: s.t('not_done'), selected: !isDone, color: c, filled: false, onTap: () => _set(false))),
+                Expanded(child: _State(label: s.t('not_done'), selected: !isDone, color: c, filled: false, onTap: () => _setLevel(0))),
               ]),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
+              Row(children: [
+                Padding(padding: const EdgeInsets.only(left: 2, right: 12), child: Text(s.t('level_q'), style: PixiText.label(size: 13.5))),
+                Expanded(child: LevelSteps(level: level, color: c, onChanged: _setLevel)),
+              ]),
+              const SizedBox(height: 8),
               Container(
-                height: 46,
+                height: 44,
                 decoration: BoxDecoration(color: PixiColors.soft, borderRadius: BorderRadius.circular(16)),
                 padding: const EdgeInsets.only(left: 14, right: 8),
                 child: Row(children: [
@@ -194,7 +206,7 @@ class _State extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        height: 48,
+        height: 44,
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(16),

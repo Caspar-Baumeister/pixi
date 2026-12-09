@@ -133,6 +133,19 @@ List<int> yearStates(Habit h, Set<String> done, int year, {DateTime? today}) {
   return out;
 }
 
+/// How strongly the done days of one year were done, for the shades of the
+/// circle: per day 0 (not done), 1 light, 2 medium, 3 full. [levels] holds
+/// the light and medium days (AppData.levelsOf).
+List<int> yearStrength(Set<String> done, Map<String, int> levels, int year) {
+  final out = List<int>.filled(Dates.daysInYear(year), 0), prefix = '$year-';
+  for (final k in done) {
+    if (!k.startsWith(prefix)) continue;
+    final l = levels[k], i = Dates.dayOfYear(Dates.parse(k));
+    if (i < out.length) out[i] = l == 1 || l == 2 ? l! : 3;
+  }
+  return out;
+}
+
 /// All habits of one year together.
 class Overview {
   const Overview({
