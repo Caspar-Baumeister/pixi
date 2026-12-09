@@ -223,6 +223,7 @@ const Map<String, String> _en = {
   'restore_ok': 'Pixi Pro restored',
   'restore_none': 'No purchase found for this Apple ID.',
   'privacy': 'Privacy policy',
+  'licenses': 'Licenses',
   'terms': 'Terms of use',
 
   // ---------- quit habits ----------
@@ -392,6 +393,7 @@ const Map<String, String> _de = {
   'restore_ok': 'Pixi Pro wiederhergestellt',
   'restore_none': 'Kein Kauf für diese Apple-ID gefunden.',
   'privacy': 'Datenschutz',
+  'licenses': 'Lizenzen',
   'terms': 'Nutzungsbedingungen',
 
   // ---------- quit habits ----------

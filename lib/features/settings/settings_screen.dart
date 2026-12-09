@@ -256,6 +256,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   _Row('repeat', s.t('restore'), onTap: _restore),
                   _Row('shield', s.t('privacy'), onTap: () => launchUrl(Uri.parse(Links.privacy), mode: LaunchMode.externalApplication)),
                   _Row('book', s.t('terms'), onTap: () => launchUrl(Uri.parse(Links.terms), mode: LaunchMode.externalApplication)),
+                  _Row('book', s.t('licenses'), onTap: () => showLicensePage(context: context, applicationName: 'Pixi')),
                 ]),
                 if (kDebugMode)
                   _Group([

@@ -31,6 +31,14 @@ Show the App Store Connect app record for this bundle ID
 
 Build a signed App Store .ipa
 
+### ios widget_ids
+
+```sh
+[bundle exec] fastlane ios widget_ids
+```
+
+Widgets, one time: register the extension's bundle ID and enable App Groups on both IDs (the group itself is created by hand, see the Fastfile)
+
 ### ios metadata_text
 
 ```sh

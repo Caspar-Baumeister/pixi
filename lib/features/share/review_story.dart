@@ -93,6 +93,13 @@ class _ReviewStoryState extends ConsumerState<ReviewStory> with SingleTickerProv
   @override
   void dispose() {
     _c.dispose();
+    // A dark card switches the status bar to light text. The rest of the app
+    // is light, so hand the dark text back on the way out.
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+    ));
     super.dispose();
   }
 

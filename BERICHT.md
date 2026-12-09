@@ -331,3 +331,48 @@ Version 1.1.1: PREPARE_FOR_SUBMISSION, Build 13 angehängt, Freigabe automatisch
 2. Vor dem Einreichen: Namen und Prüfhinweise der beiden Käufe in App Store Connect stammen noch von 1.x ("Pixi Premium", "3-day free trial", "unlimited maps") und müssen auf Pixi Pro und Gewohnheiten umgestellt werden. Dazu neue Review-Screenshots der Paywall.
 3. HabitKit hat zusätzlich ein Jahresabo (12,99 €). Pixi hat keines. Wenn gewünscht: neues Produkt, RevenueCat-Paket, dritte Karte auf der Paywall.
 4. Store-Texte, Keywords und Screenshots für die neue Ausrichtung. Punkt 3 bis 5 aus 9.6 gelten weiter.
+
+## 11. Update: Stärke, Aufhören, Erinnerungen, Symbole, Statistik, Jahresrückblick, neues Icon (9. Dezember 2026)
+
+### 11.1 Entscheidungen (Caspar)
+- Stärke pro Tag wie bei HabitKit: Leicht, Mittel, Voll. Die Kachel im Kreis wird entsprechend heller oder kräftiger.
+- Gewohnheiten zum Aufhören kommen rein. Symbole nachziehen. Erinnerungen gleich wie bei HabitKit.
+- Statistik um die Auswertungen von HabitKit erweitern, mit eigenem Anstrich. Jahresrückblick als Story zum Teilen.
+- Icon: Vorschlag 1 aus der zweiten Runde (Bernstein-Mosaik in drei Stärken, Haken in der Farbe). Falls Nummer 1 aus der ersten Runde gemeint war, ist der Tausch eine Sache von Minuten.
+- Screenshots: nur eine Überschrift pro Bild, keine Unterzeile, kein gelber Hintergrund, der große Kreis über drei Bilder soll rein. Der fertige Satz liegt in `tool/shot_concepts/final2/`.
+- Namen, Untertitel und Keywords wie vom ASO-Durchlauf empfohlen.
+
+### 11.2 Gebaut
+- **Stärke:** langer Druck auf den Haken öffnet "How much?" mit Leicht (0,42), Mittel (0,68), Voll (1,0) und Nicht gemacht. Legende "Less / More" unter jedem Kreis.
+- **Aufhören:** beim Anlegen Wahl zwischen Aufbauen und Aufhören. Gespeichert werden nur die Ausrutscher, jeder Tag ohne Ausrutscher zählt als geschafft. Karte zeigt "n days clean" oder "Fresh start", der Knopf ist ein X. Widgets, CSV-Export (fünfte Spalte `entry`) und Import kennen den Typ.
+- **Erinnerungen:** bis zu drei pro Gewohnheit, je mit Uhrzeit und Wochentagen. Gratis eine, mit Pixi Pro drei. Erledigte Tage werden nicht erinnert. Dazu "Daily check-in" in den Einstellungen: eine Erinnerung für alles, still wenn alles erledigt ist. Technisch einzelne Mitteilungen für die nächsten 60 Tage, höchstens 60 Stück (Grenze von iOS ist 64), neu geplant bei Start, Rückkehr und jeder Änderung.
+- **Symbole:** 419 Symbole in Gruppen mit Suche, dazu jedes Emoji. Lizenzen der Symbole stehen jetzt unter Einstellungen, Lizenzen.
+- **Statistik:** Jahreswahl, Filter pro Gewohnheit, großer Kreis, vier Kennzahlen, Kurve "Done per month", Wochentage, Stärkeverteilung, Rangliste der Gewohnheiten.
+- **Jahresrückblick:** bis zu sieben Karten (Auftakt, Summe, stärkste Gewohnheit, längste Serie, bester Monat und Wochentag, alle Kreise, Abschluss). Tippen links und rechts, Halten pausiert, einzeln teilen oder alle auf einmal teilen und sichern (1080 x 1920). In der App heißt er "Your 2026 in Pixi", nicht "Wrapped".
+- **Onboarding:** neuer Schritt, der zeigt, wie Widgets auf den Homescreen kommen und abgehakt werden.
+
+### 11.3 Store (gesetzt, nicht eingereicht)
+| Sprache | Name | Untertitel | Keywords |
+|---|---|---|---|
+| en-US, en-GB | Pixi: Habit Tracker & Goals | Cute Year Circle & Routines | calendar,consistency,daily,planner,setting,progress,life,pixels,mood,self,care,aesthetic,journal |
+| de-DE | Pixi: Gewohnheitstracker | Ziele erreichen, Morgenroutine | gewohnheiten,disziplin,stimmungstagebuch,jahreskalender,jahr,pixeln,selbstfürsorge,vorsätze,routinen |
+| es-MX | Pixi: Hábitos y Metas | Tu año en un círculo | how,do,you,feel,feelings,streak,women,checklist,quit,widget,rutina,objetivos,diario |
+
+Die übrigen Sprachen tragen noch die Namen von 1.x.
+
+### 11.4 Stolpersteine
+- Erinnerungsschritt im Onboarding: Im frisch gestarteten Simulator kam die Abfrage von iOS nie zurück, der Knopf blieb gesperrt und auch "Not now" ging nicht. Jetzt lässt sich der Schritt immer überspringen, eine verspätete Antwort wird ignoriert.
+- Nach einer dunklen Karte im Jahresrückblick blieb die Statusleiste weiß und war auf dem hellen Hintergrund unsichtbar. Beim Schließen wird sie zurückgesetzt.
+
+### 11.5 Geprüft
+- `flutter analyze`: ein Hinweis (veraltetes `purchasePackage` in `premium_service.dart`). `flutter test`: 148 Tests grün.
+- Im Simulator (iPhone 17 Pro, iOS 27) durchgeklickt: Onboarding mit Widget-Schritt, Paywall, Stärkeauswahl, neue Gewohnheit zum Aufhören mit Emoji und Erinnerung, Sperre der zweiten Erinnerung, Ausrutscher setzen und zurücknehmen, Statistik, Jahresrückblick mit Teilen einer Karte und aller Karten, Erinnerungsseite, Lizenzseite.
+- Nicht im Simulator prüfbar: echte Widgets auf dem Homescreen, Zustellung der Mitteilungen, Kauf.
+
+### 11.6 Offen
+1. Bekannte Grenze: Wer im Widget abhakt, bekommt die Erinnerung für heute trotzdem, solange die App nicht geöffnet wurde.
+2. Wahl Aufbauen oder Aufhören geht nur beim Anlegen, nicht nachträglich.
+3. Saubere Tage zählen in Statistik und Rückblick als "check marks". Eine Aufhör-Gewohnheit wird dadurch schnell zur stärksten Gewohnheit mit der längsten Serie. Entscheidung von Caspar offen: so lassen oder getrennt zählen.
+4. Karte einer Aufhör-Gewohnheit zeigt als Unterzeile "Every day". Besser wäre ein eigener Text.
+5. Im Emoji-Reiter öffnet sich die Buchstabentastatur, man muss selbst auf Emoji umschalten.
+6. Store: Beschreibung, Neuigkeiten, Namen der übrigen Sprachen, Texte der beiden Käufe, Review-Screenshots, neue Screenshots hochladen. Einreichen nur mit Caspars Ja.

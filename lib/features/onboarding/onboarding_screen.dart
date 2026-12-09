@@ -177,8 +177,13 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
     });
   }
 
+  // Counts the permission requests, so an answer that arrives after the
+  // user already chose "Not now" is ignored.
+  int _askRun = 0;
+
   Future<void> _askReminder() async {
     if (_busy) return;
+    final run = ++_askRun;
     setState(() => _busy = true);
     var ok = false;
     try {
@@ -186,8 +191,8 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
     } catch (e) {
       debugPrint('Notification permission failed: $e');
     }
+    if (!mounted || run != _askRun) return;
     Analytics.instance.track('onboarding_notifications', {'choice': ok ? 'allowed' : 'denied'});
-    if (!mounted) return;
     setState(() {
       _busy = false;
       _reminderOn = ok;
@@ -195,8 +200,11 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
     _go(_Step.review);
   }
 
+  /// Also works while the system has not answered the permission request
+  /// yet, so nobody is ever stuck on this step.
   void _skipReminder() {
-    if (_busy) return;
+    _askRun++;
+    _busy = false;
     _reminderOn = false;
     Analytics.instance.track('onboarding_notifications', {'choice': 'later'});
     _go(_Step.review);
