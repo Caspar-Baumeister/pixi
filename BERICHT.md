@@ -429,7 +429,7 @@ Die übrigen Sprachen tragen noch die Namen von 1.x.
 - Widget-Erinnerung von Ende zu Ende: Gewohnheit in der App geöffnet, Erinnerung `253400000` steht in der Warteschlange von iOS. Haken im kleinen Widget gesetzt, die Erinnerung ist weg, die der Aufhör-Gewohnheit und alle von morgen bleiben.
 
 ### 12.8 Offen
-1. Einreichen: Caspar schaut sich Build 18 erst in TestFlight an und meldet sich dann. Bis dahin wird nichts eingereicht.
+1. Eingereicht am 9. Dezember 2026 um 19:50 Uhr auf Caspars Ansage ("dann einreichen mit screenshots namen, icon und neuen build"): Version 2.0.0 mit Build 18, Zustand "Waiting for Review". Der erste Versuch endete mit einem Serverfehler von Apple (500), der zweite ging durch. Freigabe automatisch nach der Prüfung.
 2. Kaufnamen auf der Webseite in "Pixi Pro" ändern (siehe 12.6).
 3. Kategorie: Caspar hat entschieden, Produktivität zuerst, dann Gesundheit und Fitness. Gesetzt und zurückgelesen.
 4. Ein im Widget zurückgenommener Haken bekommt seine Erinnerung erst wieder, wenn die App geöffnet wird.
