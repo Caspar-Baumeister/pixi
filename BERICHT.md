@@ -415,6 +415,8 @@ Die übrigen Sprachen tragen noch die Namen von 1.x.
 - **Käufe:** Prüfhinweise und Review-Screenshots (neue Paywall) für `pixi_premium_monthly` und `pixi_premium_lifetime` gesetzt, interne Namen jetzt "Pixi Pro Monthly" und "Pixi Pro Lifetime". Probezeitraum ist in allen 175 Ländern eine Woche, passt zur App.
 - **Prüfhinweise der Version** neu geschrieben (Habit Tracker, Paywall mit X, Widgets, wie man kauft).
 
+- **Build:** 2.0.0 (18) ist verarbeitet, in TestFlight (Gruppe Pixi Team) und an Version 2.0.0 angehängt. Zustand der Version: bereit zum Einreichen, Freigabe automatisch nach der Prüfung.
+
 ### 12.6 Stolpersteine
 - Die sichtbaren Kaufnamen ("Pixi Premium Monthly", "Pixi Premium für immer") und der Name der Abo-Gruppe lassen sich über die API nicht ändern, solange sie freigegeben sind (409, "Cannot edit ... in ACTIVE state"). Das geht nur auf der Webseite von App Store Connect, und Chrome war dort nicht angemeldet.
 - Upload von Build 17 endete mit einem Serverfehler von Apple (500), der Build kam trotzdem an und wurde verarbeitet. Für Build 18 lief der Upload direkt über `altool`, weil die Lane `beta` die Buildnummer erst nach fertiger Verarbeitung des Vorgängers richtig hochzählt.
