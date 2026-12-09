@@ -429,9 +429,9 @@ Die übrigen Sprachen tragen noch die Namen von 1.x.
 - Widget-Erinnerung von Ende zu Ende: Gewohnheit in der App geöffnet, Erinnerung `253400000` steht in der Warteschlange von iOS. Haken im kleinen Widget gesetzt, die Erinnerung ist weg, die der Aufhör-Gewohnheit und alle von morgen bleiben.
 
 ### 12.8 Offen
-1. Einreichen nur mit Caspars Ja.
+1. Einreichen: Caspar schaut sich Build 18 erst in TestFlight an und meldet sich dann. Bis dahin wird nichts eingereicht.
 2. Kaufnamen auf der Webseite in "Pixi Pro" ändern (siehe 12.6).
-3. Kategorie ist noch Gesundheit und Fitness, dann Lifestyle. Für einen Habit Tracker liegt Produktivität näher. Entscheidung von Caspar.
+3. Kategorie: Caspar hat entschieden, Produktivität zuerst, dann Gesundheit und Fitness. Gesetzt und zurückgelesen.
 4. Ein im Widget zurückgenommener Haken bekommt seine Erinnerung erst wieder, wenn die App geöffnet wird.
 5. Zitat von James Clear: voller Wortlaut oder die jetzige Kurzform, Entscheidung von Caspar.
 6. Nach Januar das Neujahrsbild und die Neujahrs-Keywords zurücktauschen.
