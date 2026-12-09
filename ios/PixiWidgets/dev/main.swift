@@ -211,6 +211,10 @@ func rules() {
   equal(defaults.string(forKey: "snapshot"), raw, "stored as the app sent it")
 
   equal(PixiStore.toggleToday(habitId: "demo-yoga", now: noon("2026-12-08"), defaults: defaults), true, "tick yoga")
+  // a tick on the widget silences today's reminders of that habit (ids as in lib/core/reminders.dart)
+  let yogaIds = PixiStore.silencedReminders(habitId: "demo-yoga", now: noon("2026-12-08"), defaults: defaults)
+  equal(Array(yogaIds.prefix(4)), ["253300008", "253300009", "253300010", "253300011"], "third habit, 8 December 2026")
+  equal(PixiStore.silencedReminders(habitId: "nobody", now: noon("2026-12-08"), defaults: defaults), [], "unknown habit: nothing")
   s = PixiSnapshot.load(today: d, defaults: defaults)
   equal(s.habits[2].isDone(d), true, "yoga done")
   equal(s.habits[2].streak(d), 7, "yoga streak grows at once")
@@ -227,6 +231,7 @@ func rules() {
   equal(PixiSnapshot.load(today: d, defaults: defaults).habits[2].isDone(d), true, "still done")
 
   equal(PixiStore.toggleToday(habitId: "demo-yoga", now: noon("2026-12-08"), defaults: defaults), true, "untick yoga")
+  equal(PixiStore.silencedReminders(habitId: "demo-yoga", now: noon("2026-12-08"), defaults: defaults), [], "open again: nothing to silence")
   s = PixiSnapshot.load(today: d, defaults: defaults)
   equal(cell(s.habits[2], "2026-12-08"), "0", "open again, it is planned")
   equal(PixiStore.toggleToday(habitId: "demo-walk", now: noon("2026-12-08"), defaults: defaults), true, "untick walk")
@@ -313,6 +318,7 @@ func rules() {
   equal(s.habits[5].streak(jan1), 36, "and the streak crosses the year")
   equal(PixiStore.write(snapshot: raw, defaults: defaults), true, "demo snapshot again")
   equal(PixiStore.toggleToday(habitId: "demo-sugar", now: noon("2026-12-08"), defaults: defaults), true, "a tap enters a slip")
+  equal(PixiStore.silencedReminders(habitId: "demo-sugar", now: noon("2026-12-08"), defaults: defaults), [], "a quit habit keeps its reminders")
   s = PixiSnapshot.load(today: d, defaults: defaults)
   equal(s.habits[5].isDone(d), false, "slip today")
   equal(cell(s.habits[5], "2026-12-08"), "0", "the slip is an open day")

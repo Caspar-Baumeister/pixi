@@ -107,6 +107,11 @@ void main() {
         await capture(tester, 'flow_ob1_welcome_full_$tag');
 
         await cta();
+        await _wait(tester, 1200);
+        expect(find.text(t['ob_q1_text']!), findsOneWidget);
+        await capture(tester, 'flow_ob1b_quote_$tag');
+
+        await cta();
         for (final g in const ['move', 'calm', 'sleep']) {
           await tester.tap(find.text(t['ob_goal_$g']!));
         }
@@ -134,6 +139,11 @@ void main() {
         await capture(tester, 'flow_ob5_tick_pop_$tag');
         await _wait(tester, 1400);
         await capture(tester, 'flow_ob5_tick_done_$tag');
+
+        await cta();
+        await _wait(tester, 1200);
+        expect(find.text(t['ob_q2_text']!), findsOneWidget);
+        await capture(tester, 'flow_ob5b_quote_$tag');
 
         await cta();
         await _wait(tester, 1200);

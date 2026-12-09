@@ -35,14 +35,15 @@ class PixiColors {
   ];
 
   /// App accent (buttons, switches, overview), chosen in the settings.
+  /// The first one is the default: the amber of the app icon.
   static const List<Color> accents = [
-    Color(0xFFD7739A),
-    Color(0xFFE56B52),
     Color(0xFFE9A13B),
+    Color(0xFFE56B52),
+    Color(0xFFD7739A),
     Color(0xFF8E5A7E),
     Color(0xFF2A9D94),
   ];
-  static const List<String> accentNames = ['theme_rose', 'theme_coral', 'theme_apricot', 'theme_plum', 'theme_teal'];
+  static const List<String> accentNames = ['theme_apricot', 'theme_coral', 'theme_rose', 'theme_plum', 'theme_teal'];
 
   static Color accent(int i) => accents[i.clamp(0, accents.length - 1)];
 
@@ -93,7 +94,7 @@ class PixiText {
 
 const List<BoxShadow> kCardShadow = [BoxShadow(color: Color(0x123C2814), blurRadius: 2, offset: Offset(0, 1))];
 
-ThemeData buildPixiTheme([Color accent = const Color(0xFFD7739A)]) {
+ThemeData buildPixiTheme([Color accent = const Color(0xFFE9A13B)]) {
   final base = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,

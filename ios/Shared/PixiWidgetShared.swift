@@ -410,6 +410,35 @@ enum PixiStore {
     return true
   }
 
+  /// The reminders of today that a check mark set on a widget has made
+  /// pointless, as the identifiers the app scheduled them under. Read after
+  /// `toggleToday`. The app cannot take them back itself, because it is not
+  /// running when a widget is tapped.
+  ///
+  /// The numbers follow `_id` in lib/core/reminders.dart: the days since
+  /// 1 January 2020 (modulo 10000) times 100000, plus the slot. A habit's
+  /// slots are its place in the list times four plus the reminder, the daily
+  /// check-in has slot 99999. The check-in goes too once nothing planned for
+  /// today is open any more. A quit habit keeps its reminders, and a check
+  /// mark that was taken back gets its reminder again when the app opens.
+  static func silencedReminders(habitId: String, now: Date = Date(),
+                                defaults: UserDefaults? = PixiShared.defaults) -> [String] {
+    guard let defaults = defaults,
+          let raw = defaults.string(forKey: PixiShared.snapshotKey),
+          let stored = PixiRules.object(raw) else { return [] }
+    let today = PixiDay(now)
+    let habits = PixiRules.habits(PixiRules.rolled(stored, to: today)).map { PixiHabit(json: $0) }
+    guard let k = habits.firstIndex(where: { $0.id == habitId }) else { return [] }
+    let habit = habits[k]
+    guard !habit.quit, habit.isDone(today) else { return [] }
+    let base = ((today.serial - PixiDay(year: 2020, month: 1, day: 1).serial) % 10_000) * 100_000
+    var ids = (0..<4).map { String(base + k * 4 + $0) }
+    let i = today.dayOfYear
+    let open = habits.contains { !$0.quit && i < $0.states.count && $0.states[i] == PixiCell.open }
+    if !open && (habit.period != "day" || habit.planned(today)) { ids.append(String(base + 99_999)) }
+    return ids
+  }
+
   /// App side: stores the snapshot the app built. Check marks from a widget
   /// that the app has not collected yet stay visible. Returns true when the
   /// stored snapshot changed.

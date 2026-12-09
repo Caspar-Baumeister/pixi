@@ -102,7 +102,7 @@ void main() {
       expect(snap['year'], 2026);
       expect(snap['written'], '2026-12-08');
       expect(snap['lang'], 'en');
-      expect(snap['accent'], 0xFFD7739A);
+      expect(snap['accent'], 0xFFE9A13B);
       expect(habits.length, 6);
       for (final h in habits) {
         expect(

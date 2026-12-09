@@ -33,6 +33,7 @@ import 'package:pixi/features/habit/habit_screen.dart';
 import 'package:pixi/features/home/home_screen.dart';
 import 'package:pixi/features/overview/overview_screen.dart';
 import 'package:pixi/models/habit.dart';
+import 'package:pixi/widgets/ui.dart';
 import 'package:pixi/widgets/year_mosaic.dart';
 
 const _out = 'tool/shot_concepts/final2/src';
@@ -180,7 +181,7 @@ void main() {
       const size = 322.0; // the size of the circle on the habit screen
       final key = GlobalKey(), s = S(Locale(lang));
       final data = Demo.data(today: _today, de: de), h = data.habits.firstWhere((x) => x.id == 'demo-walk');
-      final done = data.doneOf(h.id), all = habitStats(h, done, today: _today);
+      final done = data.doneOf(h.id);
       tester.view.physicalSize = const Size(size, size);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -197,10 +198,8 @@ void main() {
               months: s.monthsUpper,
               size: size,
               ground: PixiColors.paper,
-              center: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text('${all.current}', style: PixiText.heavy(36)),
-                Text(s.n('unit_days', all.current), textAlign: TextAlign.center, style: PixiText.label(size: 12.5)),
-              ]),
+              // the check button, as on the cards of the home screen: this circle is ticked off
+              center: Tick(done: true, color: Color(h.color), size: 62, border: 3.5),
             ),
           ),
         ),

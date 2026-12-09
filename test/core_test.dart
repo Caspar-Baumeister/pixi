@@ -525,6 +525,18 @@ void main() {
       expect(reminderPlan(data([h('a')]), now: noon).map((p) => p.signature), plan.map((p) => p.signature));
     });
 
+    test('the ids are the ones the widgets take away after a tick', () {
+      // ios/Shared/PixiWidgetShared.swift (silencedReminders) builds the same numbers:
+      // days since 1 January 2020 times 100000, plus place in the list times four plus the reminder
+      final two = [const Reminder(hour: 18), const Reminder(hour: 21)];
+      final plan = reminderPlan(data([h('a'), h('b'), h('c', rem: two)], settings: const Settings(checkIn: true)), now: noon);
+      final today = plan.where((p) => p.when.day == 8).toList();
+      expect(today.where((p) => p.habitId == 'a').single.id, 253300000);
+      expect(today.where((p) => p.habitId == 'b').single.id, 253300004);
+      expect(today.where((p) => p.habitId == 'c').map((p) => p.id), [253300008, 253300009]);
+      expect(today.where((p) => p.habitId == null).single.id, 253399999, reason: 'the daily check-in');
+    });
+
     test('silent once done: today is left out, tomorrow comes as planned', () {
       final done = data([h('a'), h('b')], done: const {'a': {'2026-12-08'}});
       final plan = reminderPlan(done, now: noon);

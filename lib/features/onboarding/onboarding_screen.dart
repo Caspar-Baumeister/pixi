@@ -26,7 +26,7 @@ import 'widget_demo.dart';
 
 /// The steps, in order. The enum names are the `name` of
 /// `onboarding_step_viewed`, so renaming one changes the funnel.
-enum _Step { welcome, goals, pace, pick, tick, preview, widgets, reminder, review }
+enum _Step { welcome, quoteDo, goals, pace, pick, tick, quoteSystem, preview, widgets, reminder, review }
 
 /// First run: a promise, two light questions, pick up to four habits, tick
 /// the first one, see where it leads, see the home screen widgets, allow a
@@ -96,6 +96,8 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
   void _next() {
     switch (_step) {
       case _Step.welcome:
+        _go(_Step.quoteDo);
+      case _Step.quoteDo:
         _go(_Step.goals);
       case _Step.goals:
         _answer('goals', _goals.isEmpty ? 'none' : (_goals.toList()..sort()).join(','));
@@ -128,6 +130,8 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
         _go(_Step.tick);
       case _Step.tick:
         if (!_tickedOnce) return;
+        _go(_Step.quoteSystem);
+      case _Step.quoteSystem:
         _go(_Step.preview);
       case _Step.preview:
         _go(_Step.widgets);
@@ -262,10 +266,19 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
 
     final Widget body = switch (_step) {
       _Step.welcome => _Welcome(accent: accent, today: today),
+      _Step.quoteDo => _Quote(text: s.t('ob_q1_text'), by: s.t('ob_q1_by'), source: s.t('ob_q1_src'), accent: accent),
       _Step.goals => _Goals(selected: _goals, onToggle: _toggleGoal),
       _Step.pace => _Pace(selected: _pace, onSelect: _choosePace),
       _Step.pick => _Pick(selected: _picked, suggested: _suggested, onToggle: _togglePick),
       _Step.tick => _TickStage(habits: habits, today: today, done: _ticked, everDone: _tickedOnce, onToggle: _toggleTick),
+      _Step.quoteSystem => _Quote(
+          lead: s.t('ob_q2_lead'),
+          text: s.t('ob_q2_text'),
+          by: s.t('ob_q2_by'),
+          source: s.t('ob_q2_src'),
+          after: s.t('ob_q2_after'),
+          accent: accent,
+        ),
       _Step.preview => _Preview(today: today),
       _Step.widgets => _Widgets(chosen: chosen, today: today),
       _Step.reminder => _Reminder(
@@ -350,7 +363,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                PrimaryBtn(label: label, color: accent, onTap: enabled ? _next : null),
+                PrimaryBtn(label: label, color: PixiColors.ink, onTap: enabled ? _next : null),
                 AnimatedSize(
                   duration: const Duration(milliseconds: 200),
                   alignment: Alignment.topCenter,
@@ -523,9 +536,65 @@ class _FillingCircleState extends State<_FillingCircle> with SingleTickerProvide
           size: widget.size,
           r0: 40,
           ground: PixiColors.paper,
-          center: Tick(done: _c.value > .6, color: colCur, size: widget.size * .2, border: 3),
+          center: Tick(done: _c.value > .6, color: colCur, size: widget.size * .29, border: 3.5),
         );
       },
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// A quote, set large
+
+/// One sentence somebody else said better, with who said it and where.
+/// [lead] and [after] are Pixi's own words around it.
+class _Quote extends StatelessWidget {
+  const _Quote({required this.text, required this.by, required this.source, required this.accent, this.lead, this.after});
+  final String text, by, source;
+  final String? lead, after;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final small = MediaQuery.sizeOf(context).height < 700;
+    Widget rise(int i, Widget child) => TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: Duration(milliseconds: 520 + i * 160),
+          curve: Interval(i * .16 / (.52 + i * .16), 1, curve: Curves.easeOutCubic),
+          builder: (context, t, c) => Opacity(opacity: t, child: Transform.translate(offset: Offset(0, 14 * (1 - t)), child: c)),
+          child: child,
+        );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 30),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (lead != null) ...[
+          rise(0, Text(lead!, style: PixiText.w(16, 600, color: PixiColors.inkSoft, height: 1.35))),
+          const SizedBox(height: 4),
+        ],
+        // the opening mark, large and in the accent colour
+        rise(0, SizedBox(height: small ? 58 : 70, child: Text('\u201C', style: PixiText.serif(small ? 92 : 112, color: accent, weight: 700)))),
+        rise(1, Text(text, style: PixiText.serif(small ? 27 : 32, weight: 600).copyWith(height: 1.2))),
+        const SizedBox(height: 26),
+        rise(
+          2,
+          Row(children: [
+            Container(width: 26, height: 3, decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(2))),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(by, style: PixiText.title(size: 16)),
+                const SizedBox(height: 2),
+                Text(source, style: PixiText.label(size: 13.5)),
+              ]),
+            ),
+          ]),
+        ),
+        if (after != null) ...[
+          const SizedBox(height: 34),
+          rise(3, Text(after!, style: PixiText.w(16, 600, color: PixiColors.inkSoft, height: 1.35))),
+        ],
+        const SizedBox(height: 30),
+      ]),
     );
   }
 }

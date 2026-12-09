@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pixi 2.0 App Store screenshots, final set: 8 frames, 1284 x 2778, English and German.
+"""Pixi 2.0 App Store screenshots, final set: 7 frames, 1284 x 2778, English and German.
 
 Every frame is an HTML page rendered with headless Chrome; frames 1 to 3 are one wide page
 cut into three, so the big year circle runs through them without a seam.
@@ -15,7 +15,7 @@ Rerun:
   tool/shot_concepts/final2/widgets/render.sh                  (only when the widgets changed)
   python3 tool/shot_concepts/final2/build.py [en] [de] [frame numbers, e.g. 6]
 
-Output: en-US/01.png ... 08.png, de-DE/01.png ... 08.png, overview_en.png, overview_de.png
+Output: en-US/01.png ... 07.png, de-DE/01.png ... 07.png, overview_en.png, overview_de.png
 """
 import os
 import subprocess
@@ -37,23 +37,22 @@ STORE = {'en': 'en-US', 'de': 'de-DE'}
 
 # ---------------------------------------------------------------- texts: one headline per frame, two lines
 HEAD = {
-    'en': [('Habit tracker', 'for your year.'),
-           ('365 days.', 'One circle.'),
+    'en': [("Your New Year's", 'resolutions.'),
+           ('Habit tracker', 'for your year.'),
            ('Build habits.', 'Break bad ones.'),
-           ('Your day.', 'Your year.'),
+           ('Every habit gets', 'its own color.'),
            ('Tick it off', 'from a widget.'),
            ('One tap.', 'One more tile.'),
-           ('Every habit gets', 'its own color.'),
            ('Your year', 'in review.')],
-    'de': [('Habit Tracker', 'für dein Jahr.'),
-           ('365 Tage.', 'Ein Kreis.'),
+    'de': [('Deine Vorsätze', 'fürs neue Jahr.'),
+           ('Habit Tracker', 'für dein Jahr.'),
            ('Angewöhnen.', 'Oder abgewöhnen.'),
-           ('Dein Tag.', 'Dein Jahr.'),
+           ('Jede Gewohnheit', 'in ihrer Farbe.'),
            ('Direkt im Widget', 'abhaken.'),
            ('Ein Tipp.', 'Ein Feld mehr.'),
-           ('Jede Gewohnheit', 'in ihrer Farbe.'),
            ('Dein Jahr', 'im Rückblick.')],
 }
+N = len(HEAD['en'])    # frames per language
 for _l in HEAD.values():
     for _t in _l:
         assert not any(c in ' '.join(_t) for c in '–—') and ' - ' not in ' '.join(_t)
@@ -254,10 +253,9 @@ def panorama(lang, size):
     return o
 
 
-def f_phones(lang, size):
-    """Frame 4: the list of today and the year of one habit."""
-    return (glow() + title(HEAD[lang][3], size) + phone(490, 640, 840, pic('habit', lang))
-            + phone(-40, 900, 840, pic('home', lang)))
+def f_colors(lang, size):
+    """Frame 4: the list of today, one whole phone. Every habit has its circle in its own colour."""
+    return glow(x=-220, y=820) + title(HEAD[lang][3], size) + phone(152, 620, 980, pic('home', lang))
 
 
 def f_widgets(lang, size):
@@ -272,20 +270,9 @@ def f_tap(lang, size):
             + crop(tp, wide_cards(tp, 5)[0], 72, 2200, 1140, r=40, rot=-2.5, shadow=SH_CARD))
 
 
-def f_cards(lang, size):
-    """Frame 7: all six habits as floating cards."""
-    home, quit_ = pic('home', lang), pic('home_quit', lang)
-    cards = [(home, b) for b in wide_cards(home, 5)] + [(quit_, wide_cards(quit_, 5)[0])]
-    o = title(HEAD[lang][6], size)
-    lay = [(70, -3), (214, 2), (96, -1.5), (224, 2.5), (120, -2), (200, 1.5)]
-    for i, ((path, b), (x, rot)) in enumerate(zip(cards, lay)):
-        o += crop(path, b, x, 620 + i * 352, 980, r=40, rot=rot, shadow=SH_CARD)
-    return o
-
-
 def f_review(lang, size):
-    """Frame 8: the year in review story cards and the statistics."""
-    o = title(HEAD[lang][7], size)
+    """Frame 7: the year in review story cards and the statistics."""
+    o = title(HEAD[lang][6], size)
     st = pic('stats', lang)
     curve, _, habits = wide_cards(st, 3)
     o += crop(st, habits, 160, 2200, 1040, r=40, rot=1.5, shadow=SH_CARD)
@@ -296,7 +283,7 @@ def f_review(lang, size):
     return o
 
 
-FRAMES = [f_phones, f_widgets, f_tap, f_cards, f_review]     # frames 4 to 8
+FRAMES = [f_colors, f_widgets, f_tap, f_review]     # frames 4 to 7
 
 
 # ================================================================ rendering
@@ -341,11 +328,11 @@ def build(job):
 def overview(lang, scale=0.3):
     fw, fh = round(W * scale), round(H * scale)
     gap, pad, lab = round(44 * scale), round(110 * scale), round(120 * scale)
-    sheet = Image.new('RGB', (pad * 2 + 8 * fw + 7 * gap, pad + lab + fh + pad), '#ECE9E4')
+    sheet = Image.new('RGB', (pad * 2 + N * fw + (N - 1) * gap, pad + lab + fh + pad), '#ECE9E4')
     dr = ImageDraw.Draw(sheet)
     font = ImageFont.truetype(os.path.join(FONTS, 'Manrope-Variable.ttf'), round(64 * scale))
     font.set_variation_by_axes([800])
-    for j in range(8):
+    for j in range(N):
         x = pad + j * (fw + gap)
         dr.text((x, pad), f'{j + 1:02d}', font=font, fill='#C7583A')
         im = Image.open(os.path.join(HERE, STORE[lang], f'{j + 1:02d}.png')).convert('RGB').resize((fw, fh), Image.LANCZOS)

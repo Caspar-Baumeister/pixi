@@ -108,7 +108,7 @@ class Tick extends StatelessWidget {
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutBack,
             // on the light shade a white check would get lost
-            child: PixiIcon('check', size: size * .45, stroke: 2.8, color: done ? (l == 1 ? color : Colors.white) : color.withValues(alpha: .35)),
+            child: PixiIcon('check', size: size * .45, stroke: size > 40 ? size * .07 : 2.8, color: done ? (l == 1 ? color : Colors.white) : color.withValues(alpha: .35)),
           ),
         ),
       ),

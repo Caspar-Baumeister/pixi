@@ -339,7 +339,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> with WidgetsBindi
           decoration: const BoxDecoration(color: PixiColors.paper, border: Border(top: BorderSide(color: PixiColors.line))),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Stack(alignment: Alignment.center, children: [
-              PrimaryBtn(label: _busy ? '' : _cta(s), color: accent, onTap: _selected == null ? null : (_busy ? () {} : _buy)),
+              PrimaryBtn(label: _busy ? '' : _cta(s), color: PixiColors.ink, onTap: _selected == null ? null : (_busy ? () {} : _buy)),
               if (_busy) const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.6)),
             ]),
             if (_selected != null) ...[

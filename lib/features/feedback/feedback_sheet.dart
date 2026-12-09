@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/strings.dart';
 import '../../core/theme.dart';
-import '../../data/providers.dart';
 import '../../services/analytics.dart';
 import '../../services/review_service.dart';
 import '../../services/support_service.dart';
@@ -76,7 +75,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context), accent = ref.watch(accentProvider), r = _rating;
+    final s = S.of(context), r = _rating;
     const colors = [3, 0, 4]; // plum, amber, teal
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 10 + MediaQuery.of(context).viewInsets.bottom),
@@ -122,7 +121,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                     padding: const EdgeInsets.fromLTRB(6, 16, 6, 18),
                     child: Text(s.t(r == 2 ? 'fb_good_note' : 'fb_tell'), textAlign: TextAlign.center, style: PixiText.label(size: 14, color: PixiColors.inkSoft)),
                   ),
-                  PrimaryBtn(label: s.t(r == 2 ? 'fb_rate' : 'fb_send'), color: accent, onTap: _act),
+                  PrimaryBtn(label: s.t(r == 2 ? 'fb_rate' : 'fb_send'), color: PixiColors.ink, onTap: _act),
                 ]),
         ),
         GestureDetector(

@@ -1,4 +1,5 @@
 import AppIntents
+import UserNotifications
 import WidgetKit
 
 /// The check button of the widgets: sets or removes today's check mark of one
@@ -19,7 +20,15 @@ struct ToggleHabitIntent: AppIntent {
   }
 
   func perform() async throws -> some IntentResult {
-    PixiStore.toggleToday(habitId: habitId)
+    if PixiStore.toggleToday(habitId: habitId) {
+      // Done on the widget: today's reminder of this habit must stay silent.
+      // The extension shares the notification centre of the app, so it can
+      // take the waiting reminder away itself.
+      let ids = PixiStore.silencedReminders(habitId: habitId)
+      if !ids.isEmpty {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+      }
+    }
     // the other Pixi widgets show the same habit
     PixiShared.reloadWidgets()
     return .result()
