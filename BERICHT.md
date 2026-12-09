@@ -369,10 +369,15 @@ Die übrigen Sprachen tragen noch die Namen von 1.x.
 - Im Simulator (iPhone 17 Pro, iOS 27) durchgeklickt: Onboarding mit Widget-Schritt, Paywall, Stärkeauswahl, neue Gewohnheit zum Aufhören mit Emoji und Erinnerung, Sperre der zweiten Erinnerung, Ausrutscher setzen und zurücknehmen, Statistik, Jahresrückblick mit Teilen einer Karte und aller Karten, Erinnerungsseite, Lizenzseite.
 - Nicht im Simulator prüfbar: echte Widgets auf dem Homescreen, Zustellung der Mitteilungen, Kauf.
 
-### 11.6 Offen
+### 11.6 Build und Screenshots
+- `fastlane beta`: 2.0.0 (16) hochgeladen, von Apple ohne Fehler angenommen (Upload `COMPLETE`, Build `VALID`). Liegt in TestFlight für die Gruppe "Pixi Team".
+- Finaler Screenshot-Satz in `tool/shot_concepts/final2/`: acht Bilder je Sprache (en-US, de-DE), 1284 x 2778, eine Überschrift pro Bild, Creme. Bild 1 bis 3 sind ein durchgehender Kreis. Neu bauen mit `python3 build.py`. Noch nicht hochgeladen.
+
+### 11.7 Offen
 1. Bekannte Grenze: Wer im Widget abhakt, bekommt die Erinnerung für heute trotzdem, solange die App nicht geöffnet wurde.
 2. Wahl Aufbauen oder Aufhören geht nur beim Anlegen, nicht nachträglich.
 3. Saubere Tage zählen in Statistik und Rückblick als "check marks". Eine Aufhör-Gewohnheit wird dadurch schnell zur stärksten Gewohnheit mit der längsten Serie. Entscheidung von Caspar offen: so lassen oder getrennt zählen.
 4. Karte einer Aufhör-Gewohnheit zeigt als Unterzeile "Every day". Besser wäre ein eigener Text.
 5. Im Emoji-Reiter öffnet sich die Buchstabentastatur, man muss selbst auf Emoji umschalten.
-6. Store: Beschreibung, Neuigkeiten, Namen der übrigen Sprachen, Texte der beiden Käufe, Review-Screenshots, neue Screenshots hochladen. Einreichen nur mit Caspars Ja.
+6. Screenshots: Caspar schaut auf die Übersicht. Offen sind die Überschrift von Bild 3 (neu, "Build habits. Break bad ones." und "Angewöhnen. Oder abgewöhnen.") und die gelbe Karte in Bild 8.
+7. Store: Beschreibung, Neuigkeiten, Namen der übrigen Sprachen, Texte der beiden Käufe, Review-Screenshots, neue Screenshots hochladen. Einreichen nur mit Caspars Ja.
