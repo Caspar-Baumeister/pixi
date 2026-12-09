@@ -251,3 +251,21 @@ Version 1.1.1: PREPARE_FOR_SUBMISSION, Build 13 angehängt, Freigabe automatisch
 - 1.1.1 seit 25.11.2026, 23:09 Uhr live. Neue Namen, Untertitel und Keywords (Update 4) sind in der Live-Version bestätigt.
 - Store-Test (Product Page Optimization) bewusst noch nicht angelegt: bei rund 10 Downloads im Monat bekäme jede Variante zu wenig Besucher für ein Ergebnis. Entscheidung Caspar: vorerst nur das gelbe Set 02, in ein paar Wochen manuell wechseln (Set 04 Aquarell oder 08 Mondjahr, fertige Sets in `tool/shot_concepts/final/`).
 - Mitte Dezember in Astro prüfen, ob die neuen Keywords greifen (feelings, emotion, mood meter, mood map, feelings tracker, stimmungstagebuch, gefühle). Erst danach die Screenshots wechseln, damit sich die Effekte nicht vermischen.
+
+## 8. Neue Richtung: Habit Tracker nach dem Vorbild HabitKit (8. und 9. Dezember 2026)
+
+### 8.1 Anlass und Entscheidung
+- Zahlen bis 3.12.: Impressionen 433 auf 354 pro Woche, 5 bis 7 Downloads pro Woche, zwei Testphasen, beide gekündigt, 0 € Umsatz. Caspar will Pixi deshalb Richtung HabitKit verschieben: Design, Funktionen und Keywords.
+- Vorgaben von Caspar: Der Jahreskreis ist das Alleinstellungsmerkmal, heller Hintergrund, Farben, die eher Frauen ansprechen, sonst fast alles wie bei HabitKit, die Katze tritt in den Hintergrund.
+
+### 8.2 Was vorliegt (alles in `tool/habitkit/`, am App-Code ist nichts geändert)
+- `research.md`: Funktionen und Aufbau von HabitKit, 340 Bewertungen ausgewertet, Preise, Keywords, Vorschlag für Name und Untertitel, Risiken.
+- `index.html`: 20 Designrichtungen mit je drei Bildschirmen. Caspar hat 1 (Ringraster) und 17 (Mandala) gewählt.
+- `four.html`: diese beiden ausgearbeitet, dazu der heutige Pixi-Kreis (zwölf Keile, kantige Tage) einmal im Ringraster-Stil und einmal im Mandala-Stil. Vier Varianten A bis D mit je acht Bildschirmen: Start, Gewohnheit, Tage nachtragen, neue Gewohnheit, Übersicht, Widgets, Teilen, Einstellungen.
+- `mosaic.js` zeichnet den heutigen Pixi-Kreis als SVG, nach derselben Bauweise wie `lib/widgets/circle_year.dart`.
+- Ansehen: Vorschau-Server `cat-preview` starten, dann `http://localhost:8765/habitkit/four.html`. Eine einzelne Datei zum Verschicken baut `node bundle.js four.html pixi_4_varianten.html`. Zum Prüfen zeigt `four.html?only=C&row=1` vier Bildschirme einer Variante allein.
+
+### 8.3 Offen
+1. Caspar wählt eine der vier Varianten.
+2. Danach: Funktionen in der App nachziehen (abhaken, Serien, Erinnerungen, Widget), Preismodell klären (HabitKit: vier Gewohnheiten gratis, 1,99 € im Monat; Pixi heute: harte Paywall, 5,99 €), erst dann Name, Untertitel und Keywords umstellen.
+3. Keyword-Zahlen aus Astro fehlen noch, der Server war nicht erreichbar. Die Liste der Begriffe steht am Ende von `research.md`.
