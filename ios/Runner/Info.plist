@@ -68,6 +68,8 @@
 	</array>
 	<key>com.posthog.posthog.AUTO_INIT</key>
 	<false/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pixi only opens a photo or file that you pick yourself, for example when you import your data.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Pixi saves the picture of your year to your photos when you tap Save image.</string>
 </dict>

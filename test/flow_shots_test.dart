@@ -49,14 +49,14 @@ List<Package> _plans(bool de) => [
       Package(
         r'$rc_monthly',
         PackageType.monthly,
-        StoreProduct('pixi_premium_monthly', '', 'Pixi Pro', 5.99, de ? '5,99 €' : r'$4.99', de ? 'EUR' : 'USD',
+        StoreProduct('pixi_premium_monthly', '', 'Pixi Pro', 1.89, de ? '1,89 €' : r'$1.89', de ? 'EUR' : 'USD',
             introductoryPrice: IntroductoryPrice(0, de ? '0,00 €' : r'$0.00', 'P1W', 1, PeriodUnit.week, 1)),
         const PresentedOfferingContext('default', null, null),
       ),
       Package(
         r'$rc_lifetime',
         PackageType.lifetime,
-        StoreProduct('pixi_premium_lifetime', '', 'Pixi Pro', 39.99, de ? '39,99 €' : r'$39.99', de ? 'EUR' : 'USD'),
+        StoreProduct('pixi_premium_lifetime', '', 'Pixi Pro', 34.90, de ? '34,90 €' : r'$29.90', de ? 'EUR' : 'USD'),
         const PresentedOfferingContext('default', null, null),
       ),
     ];

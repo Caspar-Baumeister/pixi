@@ -307,3 +307,27 @@ Version 1.1.1: PREPARE_FOR_SUBMISSION, Build 13 angehängt, Freigabe automatisch
 4. Store: Name, Untertitel, Keywords, Screenshots und Beschreibung für die neue Ausrichtung. Keyword-Zahlen aus Astro fehlen noch.
 5. Kein iCloud-Abgleich, kein Icon-Wechsel in der App. Beides stand im Entwurf nur als Zeile in den Einstellungen und ist weggelassen.
 6. Hochladen und Einreichen erst nach Caspars Ja. Die Commits seit `82382b1` sind nicht gepusht.
+
+## 10. Update: Neue Preise, App Group, 2.0.0 (15) in TestFlight (9. Dezember 2026)
+
+### 10.1 Entscheidung (Caspar)
+- Preise 10 Cent unter HabitKit. Vier Gratis-Gewohnheiten bleiben.
+- Monatsabo `pixi_premium_monthly`: 1,89 € (HabitKit 1,99 €), weiter mit 7 Tagen gratis. Gilt ab 10.12.2026, das ist das früheste Datum, das Apple bei einem freigegebenen Abo annimmt. Bis dahin zeigt die Paywall noch 5,99 €.
+- USA von Hand auf 1,89 $ gesetzt, weil Apples Umrechnung dort 1,99 $ ergeben hätte, also genau HabitKits Preis. Alle anderen 173 Länder nach Apples Umrechnung (GB 1,99 £, CH 2,00 CHF, JP 300 ¥).
+- Einmalkauf `pixi_premium_lifetime`: 34,90 € (HabitKit 34,99 €), gilt sofort. 34,89 € gibt es bei Apple nicht, die Stufen heißen 34,49 / 34,90 / 34,95 / 34,99. Basisland Deutschland, USA automatisch 29,90 $ (HabitKit 29,99 $).
+- Gesetzt per App Store Connect API. In der App steht kein Preis fest, die Paywall liest ihn aus StoreKit. Nur die Beispielpreise im Bildtest sind angepasst.
+
+### 10.2 Developer-Portal
+- `fastlane widget_ids`: Widget-ID `com.casparbaumeister.pixi.widgets` war schon registriert, App Groups auf beiden IDs schon eingeschaltet.
+- Im Browser: App Group `group.com.casparbaumeister.pixi` (Name "Pixi") angelegt und beiden App-IDs zugewiesen. Das Formular setzt `group.` selbst davor.
+
+### 10.3 Build
+- `fastlane beta`, erster Versuch 2.0.0 (14): gebaut, signiert und hochgeladen, von Apple aber bei der Prüfung abgelehnt (Fehler 90683, `NSPhotoLibraryUsageDescription` fehlt). Pixi liest keine Fotos, aber das Plugin `file_picker` (Daten importieren) enthält Code für die Fotoauswahl, und Apple verlangt dann den Text. Nachgetragen in `ios/Runner/Info.plist`. Der Nutzer sieht dadurch keine neue Abfrage.
+- Zweiter Versuch 2.0.0 (15): hochgeladen, von Apple ohne Fehler angenommen. In der IPA geprüft: App und Widget tragen beide die App Group.
+- Stolperstein: fastlane endet in beiden Läufen mit einem Fehler ("Failed to create URL for CDUploaderStateInfoResumeFilePath"), obwohl altool direkt darunter "UPLOAD SUCCEEDED with no errors" schreibt. Das ist eine harmlose Zeile von altool, die fastlane als Fehler liest. Ob ein Build wirklich angenommen ist, zeigt nur App Store Connect (API `/v1/apps/<id>/buildUploads`, Feld `state`).
+
+### 10.4 Offen
+1. Auf dem iPhone in TestFlight testen: Widgets, Kauf in der Sandbox, Wiederherstellen, Erinnerungen.
+2. Vor dem Einreichen: Namen und Prüfhinweise der beiden Käufe in App Store Connect stammen noch von 1.x ("Pixi Premium", "3-day free trial", "unlimited maps") und müssen auf Pixi Pro und Gewohnheiten umgestellt werden. Dazu neue Review-Screenshots der Paywall.
+3. HabitKit hat zusätzlich ein Jahresabo (12,99 €). Pixi hat keines. Wenn gewünscht: neues Produkt, RevenueCat-Paket, dritte Karte auf der Paywall.
+4. Store-Texte, Keywords und Screenshots für die neue Ausrichtung. Punkt 3 bis 5 aus 9.6 gelten weiter.
