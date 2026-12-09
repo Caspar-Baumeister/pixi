@@ -214,6 +214,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> with WidgetsBindi
   }
 
   String _tagline(S s, int habits) {
+    if (widget.source == 'reminder_limit') return s.t('pw_tag_reminders');
     if (widget.source.contains('limit')) return s.t('pw_tag_limit');
     if (widget.source == 'onboarding' && habits > 0 && habits <= kFreeHabitLimit) return s.n('pw_tag_yours', habits);
     return s.t('pw_tag_default');

@@ -1,0 +1,460 @@
+# The habit icons of the picker, by group. Read by tool/icons/gen_icons.py,
+# which writes lib/core/icons_more.dart.
+#
+#   @group <id>          starts a group (label: icon_group_<id> in lib/core/strings_icons.dart)
+#   @hidden              starts icons the app draws itself, not shown in the picker
+#   <lucide-name> | <English words> | <German words>
+#   <key>=<lucide-name> | ...      same, under another key
+#   =<key> | ...                   a hand drawn icon that is already in lib/core/icons.dart
+#
+# The key of a Lucide icon is its file name with "_" for "-". Words are search
+# terms, lower case, separated by spaces. Lucide's own tags are added to the
+# English words by the script.
+
+@group sport
+=run | run running jog jogging cardio | laufen joggen rennen lauf cardio
+person-walking | walk walking steps stroll | gehen spazieren spaziergang schritte walken
+footprints | steps footsteps walk barefoot | schritte fußspuren gehen barfuß
+sport-shoe | shoe sneaker trainers running | schuh turnschuh laufschuh sneaker
+=bike | bike cycling bicycle ride | fahrrad rad radfahren radeln
+person-swimming | swim swimming laps | schwimmen bahnen kraulen
+waves-ladder | pool swim swimming | schwimmbad pool schwimmen becken
+=dumbbell | gym weights workout strength lift | fitness gym hanteln krafttraining training workout
+weight | kettlebell weight strength | kettlebell gewicht kugelhantel kraft
+biceps-flexed | muscle strength arm biceps strong | muskel kraft bizeps arm stark muskeln
+person-arms-spread | stretch stretching mobility warm up pilates posture | dehnen stretching mobilität aufwärmen pilates haltung
+hiking-stick | hike hiking trekking nordic walking | wandern wanderung trekking nordic walking
+stairs-arrow-up-right | stairs climb steps | treppe treppensteigen stufen
+football | football soccer ball | fußball kicken ball
+basketball | basketball ball hoops | basketball ball korb
+volleyball | volleyball ball beach | volleyball ball
+tennis-ball | tennis ball padel squash | tennis ball padel squash
+shuttlecock | badminton | badminton federball
+golf-ball | golf | golf
+bowling | bowling | bowling kegeln
+boxing-glove | boxing box martial arts kickboxing | boxen kampfsport kickboxen
+swords | fencing martial arts | fechten kampfsport
+bow-arrow | archery bow | bogenschießen bogen
+ice-skate | ice skating skate | eislaufen schlittschuh
+kayak | kayak canoe paddle rowing | kajak kanu paddeln rudern
+timer | timer stopwatch interval hiit plank | stoppuhr timer intervall hiit plank
+watch | watch smartwatch tracker | uhr smartwatch tracker
+activity | pulse activity cardio heart rate | puls aktivität cardio herzfrequenz
+=flame | flame burn calories streak energy | flamme kalorien verbrennen serie energie
+trophy | trophy win competition challenge | pokal sieg wettkampf challenge
+medal | medal achievement race | medaille erfolg wettkampf
+goal | goal finish flag | ziel zielflagge
+whistle | coach training team | trainer pfeife training mannschaft
+
+@group health
+heart-pulse | heart health pulse blood pressure checkup | herz gesundheit puls blutdruck vorsorge
+=pill | pill medication medicine vitamins tablet | tablette medikament medizin vitamine pille
+pill-bottle | medication supplements vitamins | medikamente nahrungsergänzung vitamine dose
+tablets | tablets pills supplements | tabletten pillen nahrungsergänzung
+syringe | injection vaccine insulin shot | spritze impfung insulin
+stethoscope | doctor checkup appointment | arzt ärztin vorsorge termin untersuchung
+thermometer | temperature fever | temperatur fieber thermometer
+bandage | plaster wound care | pflaster wunde verband
+briefcase-medical | first aid kit medicine | erste hilfe arzttasche medizin
+hospital | hospital clinic | krankenhaus klinik
+=tooth | teeth tooth floss dentist | zähne zahn zahnseide zahnarzt
+eye | eyes vision eye drops screen break | augen sehen augentropfen bildschirmpause
+ear | ear hearing listen | ohr hören gehör
+bone | bones joints calcium | knochen gelenke kalzium
+gauge | weigh in scale weight | wiegen waage gewicht
+ruler | measure waist measurements | messen maßband umfang
+test-tube | blood test lab | bluttest labor blutwerte
+dna | genes dna | gene dna
+glasses | glasses contact lenses | brille kontaktlinsen
+accessibility | mobility physio rehab | physio mobilität reha
+venus | women health cycle | frauengesundheit zyklus frau
+calendar-heart | cycle period tracking ovulation | zyklus periode eisprung kalender
+shield-plus | immune system protection | immunsystem abwehr schutz
+ribbon | awareness screening checkup | vorsorge schleife früherkennung
+virus | illness cold flu sick | krankheit erkältung grippe krank
+clipboard-plus | health record symptoms log | gesundheitsakte symptome protokoll
+iv-bag | infusion therapy | infusion therapie
+
+@group food
+=drop | water drink hydrate hydration drop | wasser trinken flüssigkeit tropfen
+glass-water | water glass drink hydrate | wasser glas trinken wasserglas
+=cup | tea cup hot drink herbal | tee tasse heißgetränk kräutertee
+milk | milk bottle protein shake | milch flasche proteinshake
+blender | smoothie shake juice | smoothie shake saft mixer
+=apple | apple fruit healthy snack | apfel obst gesund snack
+banana | banana fruit | banane obst
+cherry | cherry fruit berries | kirsche obst beeren
+grape | grapes fruit | trauben weintrauben obst
+citrus | lemon orange citrus vitamin c | zitrone orange zitrusfrucht vitamin c
+avocado | avocado healthy fats | avocado gesunde fette
+mango | mango fruit | mango obst
+broccoli | broccoli vegetables greens veggies | brokkoli gemüse
+carrot | carrot vegetables veggies | karotte möhre gemüse
+leafy-green | greens salad vegetables spinach | grünzeug salat gemüse spinat
+salad | salad bowl healthy lunch | salat schüssel gesund mittagessen
+soup | soup bowl warm meal | suppe schüssel warme mahlzeit
+bowl-chopsticks | asian rice bowl sushi | asiatisch reis bowl sushi
+utensils | eat meal cutlery lunch dinner | essen mahlzeit besteck mittagessen abendessen
+cooking-pot | cook cooking meal prep | kochen topf vorkochen meal prep
+chef-hat | cook chef recipe | kochen koch rezept
+egg | egg protein breakfast | ei protein frühstück
+egg-fried | breakfast fried egg | frühstück spiegelei
+croissant | breakfast bakery pastry | frühstück gebäck bäckerei croissant
+sandwich | sandwich lunch bread | sandwich brot pausenbrot
+wheat | grain fibre bread whole grain | getreide ballaststoffe brot vollkorn
+bean | beans legumes protein | bohnen hülsenfrüchte protein
+nut | nuts snack | nüsse snack
+cheese | cheese dairy | käse milchprodukte
+fish | fish omega 3 | fisch omega 3
+drumstick | chicken meat protein | hähnchen fleisch protein
+vegan | vegan plant based vegetarian | vegan pflanzlich vegetarisch
+refrigerator | fridge leftovers | kühlschrank vorräte reste
+shopping-basket | groceries market | lebensmittel einkaufen markt
+paper-bag | lunch bag packed lunch | lunchpaket brotzeit tüte
+clock-fading | fasting intermittent fasting eating window | fasten intervallfasten essensfenster
+
+@group mind
+=lotus | meditate meditation yoga mindfulness calm | meditieren meditation yoga achtsamkeit ruhe
+brain | mind mental think | geist kopf mental denken gehirn
+wind | breathe breathing breath air | atmen atmung atemübung luft
+=smile | mood happy smile joy | stimmung glücklich lächeln freude
+laugh | laugh fun joy | lachen spaß freude
+meh | mood neutral check in | stimmung neutral befinden
+frown | mood sad feelings | stimmung traurig gefühle
+=spark | spark inspiration intention | funke inspiration vorsatz
+sparkles | magic joy affirmations manifest glow | magie freude affirmationen manifestieren glow strahlen
+hand-heart | gratitude kindness self love | dankbarkeit freundlichkeit selbstliebe
+hands-folded | pray prayer gratitude | beten gebet dankbarkeit
+book-heart | gratitude journal diary | dankbarkeitstagebuch tagebuch journal
+feather | lightness ease let go | leichtigkeit loslassen feder
+scale | balance | balance gleichgewicht ausgeglichen
+anchor | grounding stability | erdung stabilität anker
+infinity | flow endless | flow unendlich
+rainbow | hope positivity | hoffnung positiv regenbogen
+audio-lines | sounds soundscape white noise | klänge geräusche weißes rauschen
+hourglass | patience time pause | geduld zeit pause
+battery-charging | recharge energy rest | aufladen energie erholung
+church | church faith service | kirche glaube gottesdienst
+=moon | sleep night bedtime | schlafen schlaf nacht schlafenszeit
+moon-star | sleep night early to bed evening | schlaf nacht früh ins bett abend
+=bed | bed sleep make bed rest | bett schlafen bett machen ausruhen
+bed-double | sleep bed nap rest | schlaf bett nickerchen mittagsschlaf
+alarm-clock | wake up alarm early get up | aufstehen wecker früh
+alarm-clock-off | no snooze sleep in | nicht snoozen ausschlafen schlummern
+sunrise | morning sunrise early routine | morgen sonnenaufgang früh morgenroutine
+sunset | evening sunset wind down routine | abend sonnenuntergang abendroutine runterkommen
+cloud-moon | night dream sleep | nacht traum schlaf
+stars | night sky dream wish | sternenhimmel nacht traum wunsch
+sun-moon | day night rhythm | tag nacht rhythmus
+eye-closed | rest eyes nap | augen schließen ruhen nickerchen
+
+@group learn
+=book | read reading book pages | lesen buch lektüre seiten
+book-open-text | read study chapter | lesen lernen kapitel
+book-marked | bookmark reading list | lesezeichen leseliste
+library | library books | bibliothek bücher bücherei
+book-headphones | audiobook listen | hörbuch hören
+podcast | podcast listen | podcast hören
+newspaper | news newspaper article | nachrichten zeitung artikel
+graduation-cap | study university degree exam | studieren studium uni abschluss prüfung
+school | school class course | schule unterricht kurs
+backpack | school bag | schulranzen rucksack schule
+notebook-pen | notes homework write | notizen hausaufgaben schreiben
+notebook | notebook notes | notizbuch heft notizen
+=pen | journal write diary writing pencil homework | tagebuch schreiben journal notieren stift bleistift hausaufgaben
+highlighter | highlight revise study | markieren textmarker wiederholen
+languages | language vocabulary translate | sprache vokabeln übersetzen sprachen lernen
+book-a | dictionary vocabulary words | wörterbuch vokabeln wörter
+spell-check | spelling grammar | rechtschreibung grammatik
+speech | speaking pronunciation | sprechen aussprache
+globe | world geography culture | welt geografie kultur
+lightbulb | idea learn insight | idee lernen einfall erkenntnis
+pi | math maths formula | mathe mathematik formel
+pencil-ruler | geometry technical drawing | geometrie zeichnen lineal
+microscope | science biology | wissenschaft biologie
+flask-conical | chemistry science experiment | chemie experiment
+atom | physics science | physik wissenschaft
+telescope | astronomy stars | astronomie sterne
+puzzle | puzzle brain training | puzzle rätsel gehirnjogging
+chess-knight | chess strategy | schach strategie
+code | coding programming | programmieren coden code
+keyboard | typing | tippen tastatur
+presentation | course lecture presentation | kurs vortrag präsentation
+layers | flashcards revise | karteikarten wiederholen
+scroll-text | history | geschichte
+quote | quotes | zitate
+
+@group work
+briefcase | work job office | arbeit job büro
+laptop | laptop computer work remote | laptop computer arbeiten homeoffice
+monitor | screen desktop | bildschirm computer
+mail | email inbox | e-mail post postfach
+inbox | inbox zero | posteingang inbox
+send | send message | senden nachricht abschicken
+=cal | calendar plan schedule date | kalender planen termin datum
+calendar-check | plan day planning appointment | tag planen planung termin
+calendar-days | week plan weekly review | wochenplan wochenrückblick
+=clock | time clock on time punctual | zeit uhr pünktlich
+timer-reset | pomodoro break | pomodoro pause
+focus | focus concentrate deep work | fokus konzentration deep work
+target | goal target aim | ziel zielscheibe
+list-checks | to do list tasks checklist | to do liste aufgaben checkliste
+list-todo | tasks to do | aufgaben to do
+clipboard-list | checklist plan review | checkliste plan rückblick
+check-check | done complete tasks | erledigt fertig aufgaben
+chart-no-axes-column | progress stats | fortschritt statistik
+rocket | launch project start | projekt start loslegen
+zap | energy power quick | energie power schnell
+flag | goal priority | ziel priorität fahne
+milestone | milestone step | meilenstein etappe
+=star | star favourite priority important | stern favorit priorität wichtig
+award | achievement award | auszeichnung erfolg
+=bell | reminder notification | erinnerung benachrichtigung
+bell-off | do not disturb silent | nicht stören stumm ruhe
+phone-call | call phone | anruf telefonieren telefonat
+video | video call meeting | videocall besprechung meeting
+headset | support calls | support telefonate
+building-2 | office company | büro firma
+file-text | document report | dokument bericht
+folder | files organize | ordner dateien ordnen
+sticky-note | note reminder | notiz zettel
+signature | sign contract | unterschreiben vertrag
+brain-cog | deep thinking strategy | nachdenken strategie
+power | switch off end of work | feierabend abschalten ausschalten
+train-front | commute train | pendeln bahn zug
+
+@group create
+=brush | paint painting art | malen kunst pinsel
+=palette | colours art painting | farben kunst malen
+pen-tool | design illustrate draw | design illustrieren gestalten zeichnen
+paint-bucket | colour fill | farbe farbeimer
+camera | photo photography | foto fotografieren fotografie
+images | photo album sort photos | fotoalbum fotos sortieren
+frame | picture frame | bilderrahmen bild
+film | film movie video editing | film video schneiden
+clapperboard | film movie shoot video | film dreh video
+=music | music instrument practice dance sing | musik instrument üben tanzen singen
+mic-vocal | sing singing voice karaoke | singen gesang stimme
+mic | podcast record speak | aufnehmen podcast sprechen
+guitar | guitar practice | gitarre üben
+piano | piano keys practice | klavier üben
+keyboard-music | keyboard synth | keyboard synthesizer
+drum | drums rhythm | schlagzeug trommel rhythmus
+headphones | listen music | musik hören kopfhörer
+disc-3 | vinyl records dj | schallplatte vinyl dj
+radio | radio | radio
+cassette-tape | mixtape | kassette mixtape
+pen-line | write writing blog novel | schreiben blog roman texten
+scissors | crafts cut sew haircut | basteln schneiden nähen friseur
+spool | sewing knitting thread yarn crochet | nähen stricken garn faden häkeln
+origami | origami paper crafts | origami papier basteln
+amphora | pottery ceramics | töpfern keramik
+drama | theatre acting | theater schauspiel
+wand-sparkles | magic creative | zaubern kreativ
+shapes | design shapes | formen gestalten
+sticker | stickers scrapbook | sticker scrapbook
+dices | board games | brettspiele würfel spieleabend
+playing-cards | card games | kartenspiele karten
+toy-brick | lego build play | lego bauen spielen
+ticket | concert cinema events | konzert kino veranstaltung
+
+@group home
+=home | home house | zuhause haus
+=broom | sweep clean tidy | fegen putzen aufräumen kehren
+mop | mop floor clean | wischen boden putzen
+robot-vacuum | vacuum hoover | staubsaugen saugen saugroboter
+brush-cleaning | scrub clean | schrubben putzen bürste
+bubbles | wash dishes soap bubble bath | abwaschen spülen seife schaumbad
+washing-machine | laundry washing | wäsche waschen waschmaschine
+shirt | laundry ironing clothes fold | wäsche bügeln kleidung falten
+trash-2 | trash bins garbage take out | müll mülleimer rausbringen
+recycle | recycle recycling sort waste | recycling mülltrennung
+=plant | water plants plant | pflanzen gießen pflanze blumen
+shovel | garden gardening dig | garten gartenarbeit graben
+fence | garden yard | garten hof zaun
+sofa | living room couch | wohnzimmer sofa couch
+lamp | lights off lamp | licht aus lampe
+toilet | clean bathroom toilet | bad putzen toilette klo
+faucet | tap sink water | wasserhahn spüle waschbecken
+hammer | diy repair build | heimwerken reparieren bauen
+wrench | repair fix maintenance | reparieren werkzeug wartung
+drill | diy drill | bohren heimwerken
+paint-roller | paint walls renovate | streichen renovieren wände
+key | keys lock up | schlüssel abschließen
+door-open | air out ventilate leave house | lüften tür rausgehen
+blinds | blinds windows | rollo fenster jalousie
+mailbox | mail post letters | post briefkasten briefe
+package | parcel declutter box donate | paket ausmisten karton spenden
+shelving-unit | organize shelves declutter | regal ordnen ausmisten
+shopping-cart | shopping errands | einkaufen besorgungen einkaufswagen
+car | car wash drive | auto waschen fahren
+fuel | fuel refuel | tanken benzin
+plug | energy save unplug | strom sparen stecker
+heater | heating | heizung heizen
+
+@group money
+=coin | money coin save finance | geld münze sparen finanzen
+coins | coins savings change | münzen ersparnisse kleingeld
+piggy-bank | save savings piggy bank | sparen sparschwein ersparnisse
+wallet | wallet budget spending cash | geldbeutel portemonnaie budget ausgaben
+banknote | cash money bills | bargeld geldschein scheine
+banknote-arrow-up | income salary | einkommen gehalt einnahmen
+banknote-arrow-down | expenses spending | ausgaben
+banknote-x | no spend day | kein geld ausgeben no spend
+hand-coins | donate give tip | spenden geben trinkgeld
+credit-card | card pay payment | karte kreditkarte bezahlen zahlung
+receipt | receipt expenses track | kassenbon beleg ausgaben
+receipt-text | invoice bill | rechnung
+calculator | budget calculate accounting taxes | budget rechnen buchhaltung steuern haushaltsbuch
+calendar-clock | bills due rent | rechnungen fällig miete
+shopping-bag | shopping purchases | shopping einkäufe einkaufen
+tag | price deal | preis angebot
+percent | interest discount savings rate | zinsen rabatt sparquote prozent
+trending-up | invest growth stocks | investieren wachstum aktien
+trending-down | spend less reduce debt | weniger ausgeben schulden abbauen
+chart-pie | budget portfolio | budget portfolio verteilung
+chart-candlestick | stocks trading | aktien börse
+landmark | bank | bank
+vault | safe emergency fund | tresor notgroschen rücklage
+euro | euro | euro
+dollar-sign | dollar | dollar
+bitcoin | crypto bitcoin | krypto bitcoin
+store | shop business | laden geschäft
+barcode | scan price | scannen preis
+briefcase-business | side hustle business | nebenjob selbstständig
+
+@group social
+=heart | love heart care | liebe herz zuneigung
+=user | me person self | ich person selbst
+users | friends people group meet | freunde menschen gruppe treffen
+users-round | family team | familie team
+baby | baby child kids | baby kind kinder
+persons-holding-hands | couple partner kids together | paar partner kinder zusammen
+heart-handshake | relationship partner support | beziehung partnerschaft unterstützung
+handshake | networking meet agreement | netzwerken kennenlernen treffen
+hand-helping | help volunteer | helfen ehrenamt
+hand-fist | solidarity stand up | solidarität einstehen
+message-circle | message text chat reply | nachricht schreiben chat antworten
+messages-square | conversation talk | gespräch unterhalten reden
+message-circle-heart | kind words compliment | nette worte kompliment
+call=phone | call phone parents | anrufen telefonieren eltern
+mail-open | letter write a letter | brief schreiben post
+gift | gift present give | geschenk schenken
+cake | birthday cake celebrate | geburtstag kuchen feiern
+party-popper | party celebrate fun | party feiern spaß
+house-heart | family time home | familienzeit zuhause
+rose | romance date flowers | romantik date blumen
+thumbs-up | praise like encourage | loben daumen hoch ermutigen
+smile-plus | make someone smile | jemandem eine freude machen lächeln
+contact-round | contacts keep in touch | kontakte in kontakt bleiben
+user-plus | meet new people friend | neue leute kennenlernen
+megaphone | speak up | meinung sagen laut
+blocks | play with kids | mit kindern spielen bauklötze
+dog | dog walk pet | hund gassi haustier
+cat | cat pet | katze haustier
+rabbit | rabbit pet | kaninchen hase haustier
+paw-print | pet animal care | haustier tier pflege pfote
+
+@group nature
+=sun | sun morning sunlight daylight outside vitamin d | sonne morgen sonnenlicht tageslicht draußen vitamin d
+=leaf | leaf nature green | blatt natur grün
+tree-pine | forest tree woods | wald baum waldspaziergang tanne
+tree-deciduous | tree park | baum park
+trees | forest park nature | wald park natur waldbaden
+tree-palm | beach holiday vacation | strand urlaub ferien palme
+flower | flower garden bloom | blume garten blüte
+flower-2 | flower tulip garden | blume tulpe garten
+sprout | grow seedling garden | wachsen keimling garten
+clover | luck clover | glück klee kleeblatt
+mountain | mountain hike climb | berg wandern klettern
+mountain-snow | ski snow mountain winter | ski schnee berg winter
+tent | camping tent outdoors | camping zelt draußen
+flame-kindling | campfire fire | lagerfeuer feuer
+waves | sea ocean swim surf water | meer ozean schwimmen surfen wasser
+cloud-sun | weather outside fresh air | wetter draußen frische luft
+cloud-rain | rain weather | regen wetter
+snowflake | cold winter snow | kälte winter schnee
+umbrella | rain umbrella | regen regenschirm
+earth | planet environment climate | planet umwelt klima erde
+map | map explore trip | karte entdecken ausflug
+map-pin | place location visit | ort standort besuchen
+compass | explore direction adventure | entdecken richtung abenteuer kompass
+signpost | trail path | wanderweg wegweiser
+route | route tour | route tour strecke
+binoculars | bird watching observe | vögel beobachten fernglas
+bird | bird birds | vogel vögel
+squirrel | animals wildlife | tiere eichhörnchen
+turtle | turtle slow | schildkröte langsam
+bug | insects garden | insekten käfer garten
+shell | beach sea shell | strand muschel
+sailboat | sail boat | segeln boot
+fishing-rod | fishing | angeln
+plane | travel flight trip | reisen flug reise
+luggage | travel pack suitcase | reisen packen koffer
+
+@group care
+bath | bath relax bathtub | baden badewanne entspannen
+shower-head | shower | duschen dusche
+toothbrush | brush teeth toothbrush | zähne putzen zahnbürste
+soap-dispenser-droplet | soap wash hands cleanser face wash | seife hände waschen gesicht reinigen
+tube-lotion | lotion cream moisturiser skincare | creme lotion eincremen hautpflege
+droplets | moisturise serum skincare | feuchtigkeit serum hautpflege
+pipette | serum oil | serum öl
+sun-medium | sunscreen spf sun protection | sonnencreme lsf sonnenschutz
+mirror-round | mirror makeup face | spiegel make up gesicht
+paintbrush-vertical | makeup brush | make up pinsel schminken
+venetian-mask | face mask | gesichtsmaske maske
+mouth | lips lip balm | lippen lippenpflege
+hand | hands nails hand cream manicure nail biting | hände nägel handcreme maniküre nägelkauen
+spray-can | hair spray deodorant hair | haarspray deo haare
+perfume-bottle | perfume fragrance | parfüm duft
+gem | jewellery treat yourself | schmuck sich etwas gönnen
+crown | queen self worth confidence | königin selbstwert selbstbewusstsein
+handbag | bag outfit | handtasche outfit
+jacket | outfit clothes get dressed | outfit kleidung anziehen
+towel-rack | towel spa | handtuch spa
+thermometer-sun | sauna heat | sauna wärme
+thermometer-snowflake | cold shower ice bath | kalt duschen eisbad
+armchair | rest relax me time | ausruhen entspannen zeit für mich
+heart-plus | self care me time | selbstfürsorge zeit für mich
+
+@group quit
+=phone | less phone screen time offline digital detox | weniger handy bildschirmzeit offline digital detox
+smartphone | phone screen time social media scrolling | handy smartphone bildschirmzeit social media scrollen
+at-sign | social media instagram tiktok | social media instagram tiktok
+tv | tv television series netflix binge | fernsehen tv serien netflix
+gamepad-2 | gaming video games | zocken gaming videospiele
+monitor-off | screen off | bildschirm aus
+wifi-off | offline no internet | offline kein internet
+cigarette | smoking cigarette vaping | rauchen zigarette dampfen
+cigarette-off | quit smoking no smoking smoke free | nicht rauchen rauchfrei aufhören
+cannabis | weed cannabis | cannabis kiffen gras
+wine | wine alcohol drink | wein alkohol trinken
+wine-off | no alcohol sober dry | kein alkohol nüchtern alkoholfrei
+beer | beer alcohol | bier alkohol
+beer-off | no beer no alcohol | kein bier kein alkohol
+martini | cocktail drinks alcohol | cocktail drinks alkohol
+coffee | coffee caffeine | kaffee koffein
+cup-soda | soda soft drink cola sugar | limo softdrink cola zucker
+zap-off | energy drinks | energydrinks
+candy | sweets candy sugar | süßigkeiten bonbon zucker naschen
+candy-off | no sugar no sweets sugar free | kein zucker zuckerfrei keine süßigkeiten
+lollipop | sweets sugar | süßes lutscher zucker
+chocolate-bar | chocolate | schokolade
+cookie | cookies biscuits snack | kekse snacken naschen
+donut | donut sweets pastry | donut süßes gebäck
+cake-slice | cake dessert | kuchen nachtisch dessert torte
+ice-cream-cone | ice cream dessert | eis nachtisch
+popcorn | snacks chips snacking | snacks chips knabbern
+hamburger | fast food burger junk food | fast food burger
+pizza | pizza takeaway delivery | pizza lieferdienst bestellen
+beef | meat less meat | fleisch weniger fleisch
+milk-off | dairy free lactose | milchfrei laktosefrei
+wheat-off | gluten free | glutenfrei
+spade | gambling cards betting | glücksspiel karten wetten
+angry | anger temper complaining swearing | ärger wut meckern fluchen
+clock-alert | being late procrastination | zu spät kommen aufschieben prokrastinieren
+ban | stop quit no | stopp aufhören verzicht nein
+
+@hidden
+search | search find | suchen finden

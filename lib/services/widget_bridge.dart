@@ -10,7 +10,8 @@ import '../core/theme.dart';
 import '../models/habit.dart';
 
 /// A check mark set or removed on a home screen widget while the app was not
-/// in front.
+/// in front. For a quit habit the check mark is the clean day: `done` false
+/// is a slip entered on the widget, `done` true takes it back.
 class WidgetToggle {
   const WidgetToggle({required this.habitId, required this.day, required this.done});
   final String habitId;
@@ -107,10 +108,16 @@ List<WidgetToggle> parsePending(String? raw) {
 ///     habits   the habits that are not archived, in display order:
 ///       id, name, icon, color (ARGB), period ("day", "week", "month"),
 ///       days (weekdays, Monday = 1), times
+///       quit         true for a habit to quit: every day up to today is
+///                    done ('1') unless a slip was entered, and a tap on
+///                    the widget's button enters or takes back today's slip.
+///                    The widgets fill the days since `written` themselves.
+///                    Snapshots from before the quit habits have no such
+///                    field, which reads as false.
 ///       short        short form of the name for the row of four
 ///       created      yyyy-MM-dd, the first day that counts
 ///       carry        the streak that was running on 31 December before
-///       streakLabel  "23 days", "6 in a row", "5 weeks"
+///       streakLabel  "23 days", "6 in a row", "5 weeks", "12 days clean"
 ///       states       one character per day of the year:
 ///                    '1' done, '0' planned but open, '.' neutral
 ///       levels       one character per day of the year, how strongly a
@@ -145,6 +152,7 @@ Map<String, Object?> widgetSnapshot(AppData data, {DateTime? today, String? lang
             'period': h.period.name,
             'days': h.days,
             'times': h.times,
+            'quit': h.quit,
             'created': Dates.key(firstDay(h, done)),
             'carry': habitStats(h, done, today: lastYear).current,
             'streakLabel': _streakLabel(h, habitStats(h, done, today: now).current, language == 'de'),
@@ -173,6 +181,10 @@ String _short(String name) {
 
 /// Streak in the habit's own unit, like Strings.streak in core/strings.dart.
 String _streakLabel(Habit h, int n, bool de) {
+  if (h.quit) {
+    if (n == 0) return de ? 'Neuer Anlauf' : 'Fresh start';
+    return de ? 'Seit $n ${n == 1 ? 'Tag' : 'Tagen'}' : '$n ${n == 1 ? 'day' : 'days'} clean';
+  }
   switch (h.period) {
     case GoalPeriod.week:
       return de ? '$n ${n == 1 ? 'Woche' : 'Wochen'}' : '$n ${n == 1 ? 'week' : 'weeks'}';

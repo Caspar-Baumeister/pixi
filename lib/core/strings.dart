@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../models/habit.dart';
 import 'strings_flow.dart';
+import 'strings_icons.dart';
+import 'strings_stats.dart';
 
 /// Tiny localisation layer (DE/EN) without code generation.
 ///
@@ -17,11 +19,11 @@ class S {
   bool get isDe => locale.languageCode == 'de';
 
   /// Keys of the core tables (for the test that keeps both languages complete).
-  static Set<String> get keysEn => {..._en.keys, ...flowEn.keys};
-  static Set<String> get keysDe => {..._de.keys, ...flowDe.keys};
+  static Set<String> get keysEn => {..._en.keys, ...flowEn.keys, ...iconsEn.keys, ...statsEn.keys};
+  static Set<String> get keysDe => {..._de.keys, ...flowDe.keys, ...iconsDe.keys, ...statsDe.keys};
 
   String t(String key, [Map<String, String>? args]) {
-    var v = (isDe ? _de[key] ?? flowDe[key] : null) ?? _en[key] ?? flowEn[key] ?? key;
+    var v = (isDe ? _de[key] ?? flowDe[key] ?? iconsDe[key] ?? statsDe[key] : null) ?? _en[key] ?? flowEn[key] ?? iconsEn[key] ?? statsEn[key] ?? key;
     args?.forEach((k, a) => v = v.replaceAll('{$k}', a));
     return v;
   }
@@ -65,8 +67,16 @@ class S {
   /// "7:30" / "21:30"
   String time(int hour, int minute) => '$hour:${minute.toString().padLeft(2, '0')}';
 
+  /// The weekdays of a reminder: "Every day", "Mo, We, Fr".
+  String weekdayList(List<int> days) {
+    final sorted = days.toSet().toList()..sort();
+    return sorted.length == 7 ? t('every_day') : sorted.map((d) => weekdays2[d - 1]).join(', ');
+  }
+
   /// Streak in the habit's own unit: "23 days", "6 in a row", "5 weeks".
   String streak(Habit h, int count) {
+    // a quit habit: the days since the last slip
+    if (h.quit) return count == 0 ? t('quit_days_zero') : n('quit_days', count);
     if (h.period == GoalPeriod.week) return n('weeks', count);
     if (h.period == GoalPeriod.month) return n('months', count);
     return h.everyDay ? n('days', count) : t('in_a_row', {'n': '$count'});
@@ -197,7 +207,7 @@ const Map<String, String> _en = {
   'no_habits': 'No habits yet.',
   'export_data': 'Export data',
   'export_csv': 'CSV table',
-  'export_csv_sub': 'One row per done day. Opens in Numbers or Excel.',
+  'export_csv_sub': 'One row per done day or slip. Opens in Numbers or Excel.',
   'export_json': 'Full backup (JSON)',
   'export_json_sub': 'Everything, ready to import again.',
   'export_failed': 'The export did not work.',
@@ -214,6 +224,41 @@ const Map<String, String> _en = {
   'restore_none': 'No purchase found for this Apple ID.',
   'privacy': 'Privacy policy',
   'terms': 'Terms of use',
+
+  // ---------- quit habits ----------
+  'kind_build': 'Build a habit',
+  'kind_quit': 'Quit a habit',
+  'kind_quit_hint': 'Every day counts as clean. You only note the slips.',
+  'quit_name_hint': 'No sugar',
+  'quit_clean': 'Clean',
+  'quit_slip': 'Slip',
+  'quit_day_clean_today': 'Clean so far today',
+  'quit_day_before': 'Before you started',
+  'quit_slip_hint': 'Slip noted. Tap again to take it back.',
+  'quit_days_zero': 'Fresh start',
+  'quit_days_one': '{n} day clean',
+  'quit_days_many': '{n} days clean',
+  'quit_unit_one': 'day clean',
+  'quit_unit_many': 'days clean',
+  'quit_days_total': 'Clean days',
+  'quit_tap_day_hint': 'Tap a day to note a slip or add a note',
+  'quit_edit_days_hint': 'Tap a day, then say how it went',
+
+  // ---------- reminders ----------
+  'rem_add': 'Add reminder',
+  'rem_new': 'New reminder',
+  'rem_days': 'On these days',
+  'rem_pro': 'Up to three with Pixi Pro',
+  'rem_quiet': 'A reminder stays quiet once the day is done.',
+  'rem_per_habit': 'Per habit',
+  'rem_body': 'Ready when you are.',
+  'rem_body_quit': 'You are doing well. Stay with it.',
+  'checkin': 'Daily check-in',
+  'checkin_sub': 'One reminder for all your habits. It stays quiet when everything is done.',
+  'checkin_time': 'Time',
+  'checkin_text_hint': 'Your own words',
+  'checkin_default': 'How did today go? Take a moment for your habits.',
+  'pw_tag_reminders': 'One reminder per habit is free. With Pro you can set up to three.',
 };
 
 const Map<String, String> _de = {
@@ -331,7 +376,7 @@ const Map<String, String> _de = {
   'no_habits': 'Noch keine Gewohnheiten.',
   'export_data': 'Daten exportieren',
   'export_csv': 'CSV Tabelle',
-  'export_csv_sub': 'Eine Zeile pro erledigtem Tag. Für Numbers oder Excel.',
+  'export_csv_sub': 'Eine Zeile pro erledigtem Tag oder Ausrutscher. Für Numbers oder Excel.',
   'export_json': 'Vollständige Sicherung (JSON)',
   'export_json_sub': 'Alles, bereit zum Wiedereinspielen.',
   'export_failed': 'Der Export hat nicht geklappt.',
@@ -348,4 +393,39 @@ const Map<String, String> _de = {
   'restore_none': 'Kein Kauf für diese Apple-ID gefunden.',
   'privacy': 'Datenschutz',
   'terms': 'Nutzungsbedingungen',
+
+  // ---------- quit habits ----------
+  'kind_build': 'Aufbauen',
+  'kind_quit': 'Aufhören',
+  'kind_quit_hint': 'Jeder Tag zählt als durchgehalten. Du trägst nur die Ausrutscher ein.',
+  'quit_name_hint': 'Kein Zucker',
+  'quit_clean': 'Durchgehalten',
+  'quit_slip': 'Ausrutscher',
+  'quit_day_clean_today': 'Heute bisher durchgehalten',
+  'quit_day_before': 'Vor deinem Start',
+  'quit_slip_hint': 'Ausrutscher notiert. Tippen nimmt ihn zurück.',
+  'quit_days_zero': 'Neuer Anlauf',
+  'quit_days_one': 'Seit {n} Tag',
+  'quit_days_many': 'Seit {n} Tagen',
+  'quit_unit_one': 'Tag in Folge',
+  'quit_unit_many': 'Tage in Folge',
+  'quit_days_total': 'Gute Tage',
+  'quit_tap_day_hint': 'Tippe einen Tag an, um einen Ausrutscher oder eine Notiz einzutragen',
+  'quit_edit_days_hint': 'Tippe einen Tag an und trage ein, wie er war',
+
+  // ---------- reminders ----------
+  'rem_add': 'Erinnerung hinzufügen',
+  'rem_new': 'Neue Erinnerung',
+  'rem_days': 'An diesen Tagen',
+  'rem_pro': 'Bis zu drei mit Pixi Pro',
+  'rem_quiet': 'Eine Erinnerung bleibt still, sobald der Tag erledigt ist.',
+  'rem_per_habit': 'Pro Gewohnheit',
+  'rem_body': 'Bereit, wenn du es bist.',
+  'rem_body_quit': 'Du machst das gut. Bleib dran.',
+  'checkin': 'Täglicher Check-in',
+  'checkin_sub': 'Eine Erinnerung für alle Gewohnheiten. Sie bleibt still, wenn alles erledigt ist.',
+  'checkin_time': 'Uhrzeit',
+  'checkin_text_hint': 'Deine eigenen Worte',
+  'checkin_default': 'Wie lief dein Tag? Nimm dir kurz Zeit für deine Gewohnheiten.',
+  'pw_tag_reminders': 'Eine Erinnerung pro Gewohnheit ist gratis. Mit Pro sind es bis zu drei.',
 };

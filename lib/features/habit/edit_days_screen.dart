@@ -55,6 +55,12 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
     });
   }
 
+  /// A quit habit: the day was a slip, or a clean one.
+  void _setSlip(bool slip) {
+    slip ? HapticFeedback.lightImpact() : HapticFeedback.selectionClick();
+    ref.read(appProvider.notifier).setSlip(widget.habitId, _day, slip);
+  }
+
   /// 0 not done, 1 light, 2 medium, 3 full.
   void _setLevel(int level) {
     final before = ref.read(appProvider).levelOf(widget.habitId, _day);
@@ -68,11 +74,12 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
     final s = S.of(context), data = ref.watch(appProvider), today = ref.watch(todayProvider);
     final Habit? h = data.habits.where((x) => x.id == widget.habitId).firstOrNull;
     if (h == null) return const Scaffold(body: SizedBox.shrink());
-    final c = Color(h.color), done = data.doneOf(h.id), levels = data.levelsOf(h.id), level = data.levelOf(h.id, _day), isDone = level > 0;
+    final c = Color(h.color), done = data.doneOf(h.id), levels = data.levelsOf(h.id), level = data.levelOf(h.id, _day), isDone = level > 0, isSlip = h.quit && data.isSlip(h.id, _day);
     final mq = MediaQuery.of(context), keyboard = mq.viewInsets.bottom > 0;
     // The circle takes the room that the calendar (six rows, with the hint
     // above it) and the panel (234 without the inset at the bottom) leave.
-    final room = mq.size.height - mq.padding.top - mq.padding.bottom - 56 - 250 - 310;
+    // A quit habit has no strength row (46) in its panel.
+    final room = mq.size.height - mq.padding.top - mq.padding.bottom - 56 - (h.quit ? 204 : 250) - 310;
     final circle = room.clamp(0.0, 184.0);
 
     return Scaffold(
@@ -106,7 +113,7 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
                       center: PixiIcon(h.icon, size: 26, stroke: 1.7, color: c),
                     ),
                   ),
-                  Padding(padding: const EdgeInsets.only(top: 6), child: Text(s.t('edit_days_hint'), textAlign: TextAlign.center, style: PixiText.label())),
+                  Padding(padding: const EdgeInsets.only(top: 6), child: Text(s.t(h.quit ? 'quit_edit_days_hint' : 'edit_days_hint'), textAlign: TextAlign.center, style: PixiText.label())),
                 ],
                 PCard(
                   margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
@@ -140,23 +147,37 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(s.date(_day), style: PixiText.w(18, 700, spacing: -.2)),
-                    Text(s.t(isDone ? 'day_done' : (Dates.sameDay(_day, today) ? 'day_open_today' : 'day_open')), style: PixiText.label(size: 13.5)),
+                    Text(
+                      h.quit
+                          ? s.t(isSlip ? 'quit_slip' : (!isDone ? 'quit_day_before' : (Dates.sameDay(_day, today) ? 'quit_day_clean_today' : 'quit_clean')))
+                          : s.t(isDone ? 'day_done' : (Dates.sameDay(_day, today) ? 'day_open_today' : 'day_open')),
+                      style: PixiText.label(size: 13.5),
+                    ),
                   ]),
                 ),
                 PixiIcon(h.icon, size: 22, color: c),
               ]),
               const SizedBox(height: 12),
-              Row(children: [
-                // a new check mark is a full one; on a done day the level stays
-                Expanded(child: _State(label: s.t('done'), icon: 'check', selected: isDone, color: c, filled: true, onTap: () => isDone ? null : _setLevel(3))),
-                const SizedBox(width: 8),
-                Expanded(child: _State(label: s.t('not_done'), selected: !isDone, color: c, filled: false, onTap: () => _setLevel(0))),
-              ]),
-              const SizedBox(height: 8),
-              Row(children: [
-                Padding(padding: const EdgeInsets.only(left: 2, right: 12), child: Text(s.t('level_q'), style: PixiText.label(size: 13.5))),
-                Expanded(child: LevelSteps(level: level, color: c, onChanged: _setLevel)),
-              ]),
+              if (h.quit)
+                // every day is clean until a slip is entered; no strength levels
+                Row(children: [
+                  Expanded(child: _State(label: s.t('quit_clean'), icon: 'check', selected: isDone, color: c, filled: true, onTap: () => _setSlip(false))),
+                  const SizedBox(width: 8),
+                  Expanded(child: _State(label: s.t('quit_slip'), selected: isSlip, color: c, filled: false, onTap: () => _setSlip(true))),
+                ])
+              else ...[
+                Row(children: [
+                  // a new check mark is a full one; on a done day the level stays
+                  Expanded(child: _State(label: s.t('done'), icon: 'check', selected: isDone, color: c, filled: true, onTap: () => isDone ? null : _setLevel(3))),
+                  const SizedBox(width: 8),
+                  Expanded(child: _State(label: s.t('not_done'), selected: !isDone, color: c, filled: false, onTap: () => _setLevel(0))),
+                ]),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Padding(padding: const EdgeInsets.only(left: 2, right: 12), child: Text(s.t('level_q'), style: PixiText.label(size: 13.5))),
+                  Expanded(child: LevelSteps(level: level, color: c, onChanged: _setLevel)),
+                ]),
+              ],
               const SizedBox(height: 8),
               Container(
                 height: 44,

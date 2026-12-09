@@ -12,6 +12,11 @@ import WidgetKit
 ///    day's character in `levels`: a tick made on a widget is a full one).
 ///  - `pending`: JSON array `[{"id","day","done"}]`. The widget appends what
 ///    was ticked, the app reads and clears it when it comes to the front.
+///
+/// A habit to quit (`quit` true) turns the default around: every day up to
+/// today is done unless a slip was entered, so the days the widget brings
+/// forward itself are done, and a tap on its button enters today's slip
+/// (`done` false in `pending`) or takes it back.
 enum PixiShared {
   static let group = "group.com.casparbaumeister.pixi"
   static let snapshotKey = "snapshot"
@@ -150,6 +155,9 @@ struct PixiHabit: Equatable {
   /// One character per day, see `PixiLevel`. Empty in snapshots written
   /// before the levels existed: every done day is full then.
   var levels: [UInt8]
+  /// A habit to quit: a day is clean (done) until a slip is entered for it.
+  /// False in snapshots written before the quit habits existed.
+  var quit: Bool
 
   init(json j: [String: Any]) {
     id = j["id"] as? String ?? ""
@@ -165,6 +173,7 @@ struct PixiHabit: Equatable {
     streakLabel = j["streakLabel"] as? String ?? ""
     states = Array((j["states"] as? String ?? "").utf8)
     levels = Array((j["levels"] as? String ?? "").utf8)
+    quit = j["quit"] as? Bool ?? false
   }
 
   /// How strongly the day with index `i` was done: 0 not done, 1 light,
@@ -180,7 +189,7 @@ struct PixiHabit: Equatable {
   /// True when `day` is a day this habit asks for. Week and month goals have
   /// no fixed days.
   func planned(_ day: PixiDay) -> Bool {
-    guard period == "day", days.contains(day.weekday) else { return false }
+    guard quit || (period == "day" && days.contains(day.weekday)) else { return false }
     if let first = PixiDay(key: created), day < first { return false }
     return true
   }
@@ -192,8 +201,13 @@ struct PixiHabit: Equatable {
 
   /// The number next to the flame. Daily habits are counted here, so a check
   /// mark set on the widget shows at once; week and month goals take the
-  /// number the app worked out.
+  /// number the app worked out. For a quit habit it is the days since the
+  /// last slip: a slip today has happened and ends it, where an open today
+  /// of another habit can still be done.
   func streak(_ today: PixiDay) -> Int {
+    if quit {
+      return PixiRules.streak(states, upTo: today.dayOfYear, lastCounts: true, carry: carry)
+    }
     guard period == "day" else {
       return Int(streakLabel.prefix { $0.isASCII && $0.isNumber }) ?? 0
     }
@@ -280,7 +294,8 @@ enum PixiRules {
   /// Same year: days after `written` up to today that are still neutral
   /// become open when the habit is planned on them. A later year: the circle
   /// starts empty, the planned days since 1 January are open, and the streak
-  /// that was running on 31 December becomes `carry`.
+  /// that was running on 31 December becomes `carry`. For a quit habit those
+  /// days are done instead of open: nothing was entered, so they are clean.
   static func rolled(_ root: [String: Any], to today: PixiDay) -> [String: Any] {
     var out = root
     let year = (root["year"] as? NSNumber)?.intValue ?? today.year
@@ -339,12 +354,13 @@ enum PixiRules {
     let lo = max(0, from), hi = min(through, cells.count - 1)
     guard lo <= hi else { return }
     for i in lo...hi where cells[i] == PixiCell.neutral && habit.planned(PixiDay(serial: jan1 + i)) {
-      cells[i] = PixiCell.open
+      cells[i] = habit.quit ? PixiCell.done : PixiCell.open
     }
   }
 
   /// Sets or removes the check mark of `day` for one habit. `root` must
   /// already be rolled to the year of `day`. Returns false when nothing fits.
+  /// For a quit habit removing it enters a slip: the day shows as open.
   static func setDone(_ done: Bool, habitId: String, day: PixiDay, in root: inout [String: Any]) -> Bool {
     guard (root["year"] as? NSNumber)?.intValue == day.year else { return false }
     var list = habits(root)
@@ -371,7 +387,8 @@ enum PixiRules {
 /// the checks in ios/PixiWidgets/dev).
 enum PixiStore {
   /// Widget side: flips today's check mark of one habit in the stored
-  /// snapshot and notes it in `pending` for the app.
+  /// snapshot and notes it in `pending` for the app. On a quit habit, whose
+  /// today is done by default, the first tap enters a slip.
   @discardableResult
   static func toggleToday(habitId: String, now: Date = Date(),
                           defaults: UserDefaults? = PixiShared.defaults) -> Bool {

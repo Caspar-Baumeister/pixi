@@ -5,6 +5,12 @@ import 'dates.dart';
 
 /// Numbers of one habit. Streaks count in the habit's own unit: days for
 /// daily habits, weeks for "per week", months for "per month".
+///
+/// [done] is always what AppData.doneOf gives: the days that count. For a
+/// quit habit these are the clean days, so its streak is the number of days
+/// since the last slip and its rate the share of clean days. The one thing
+/// that differs: a day without a check mark may still get one today, a slip
+/// today has happened, so it ends the streak and counts in the rate.
 class HabitStats {
   const HabitStats({
     this.total = 0,
@@ -51,10 +57,11 @@ HabitStats habitStats(Habit h, Set<String> done, {DateTime? today, int? year}) {
         run++;
         best = max(best, run);
         if (inYear(d)) total++;
-      } else if (sched && !isToday) {
+      } else if (sched && (!isToday || h.quit)) {
+        // an open today can still be done; a slip today has happened
         run = 0;
       }
-      if (inYear(d) && (sched || isDone) && (!isToday || isDone)) {
+      if (inYear(d) && (sched || isDone) && (!isToday || isDone || h.quit)) {
         poss++;
         wdPoss[d.weekday - 1]++;
         if (isDone) {
@@ -191,7 +198,7 @@ Overview overview(AppData data, int year, {DateTime? today}) {
       final isDone = data.doneOf(h.id).contains(key);
       if (h.period == GoalPeriod.day && h.scheduledOn(d)) {
         planned++;
-        if (!isToday || isDone) p++;
+        if (!isToday || isDone || h.quit) p++;
       } else if (isDone) {
         p++;
       }

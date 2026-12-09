@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/icons.dart';
@@ -7,6 +8,7 @@ import '../../core/theme.dart';
 import '../../data/providers.dart';
 import '../../models/habit.dart';
 import '../../services/notification_service.dart';
+import '../../widgets/reminder_editor.dart';
 import '../../widgets/ui.dart';
 
 class _Page extends StatelessWidget {
@@ -59,39 +61,140 @@ class _HabitRow extends StatelessWidget {
   }
 }
 
-/// Every habit with its reminder time and a switch.
-class RemindersPage extends ConsumerWidget {
+/// The daily check-in, and every habit with its reminders.
+class RemindersPage extends ConsumerStatefulWidget {
   const RemindersPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = S.of(context), habits = ref.watch(habitsProvider), notifier = ref.read(appProvider.notifier);
-    return _Page(title: s.t('reminders'), empty: s.t('no_habits'), children: [
-      for (final h in habits)
-        _HabitRow(h, sub: s.rhythm(h), trailing: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () async {
-              final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: h.remHour, minute: h.remMinute));
-              if (t != null) notifier.updateHabit(h.copyWith(remHour: t.hour, remMinute: t.minute));
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Text(s.time(h.remHour, h.remMinute), style: PixiText.w(15.5, 700, color: h.reminder ? PixiColors.ink : PixiColors.muted)),
+  ConsumerState<RemindersPage> createState() => _RemindersPageState();
+}
+
+class _RemindersPageState extends ConsumerState<RemindersPage> {
+  final _text = TextEditingController();
+  bool _filled = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggleCheckIn(bool on) async {
+    final s = S.of(context);
+    if (on && !await NotificationService.instance.requestPermission()) {
+      if (mounted) showPixiSnack(context, s.t('notif_denied'));
+      return;
+    }
+    ref.read(appProvider.notifier).updateSettings((x) => x.copyWith(checkIn: on));
+  }
+
+  Future<void> _pickCheckInTime(Settings set, Color accent) async {
+    final edit = await ReminderSheet.show(context, reminder: Reminder(hour: set.checkInHour, minute: set.checkInMinute), color: accent, title: S.of(context).t('checkin'), showDays: false);
+    final r = edit?.reminder;
+    if (r != null) ref.read(appProvider.notifier).updateSettings((x) => x.copyWith(checkInHour: r.hour, checkInMinute: r.minute));
+  }
+
+  void _openHabit(Habit habit) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      barrierColor: PixiColors.ink.withValues(alpha: .18),
+      builder: (ctx) => Consumer(builder: (ctx, ref, _) {
+        final h = ref.watch(appProvider).habits.where((x) => x.id == habit.id).firstOrNull ?? habit;
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(ctx).padding.bottom),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const SheetGrab(),
+            Text(h.name, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.title()),
+            const SizedBox(height: 14),
+            RemindersEditor(
+              reminders: h.reminders,
+              color: Color(h.color),
+              defaultDays: h.reminderDays,
+              quietHint: !h.quit,
+              onChanged: (list) => ref.read(appProvider.notifier).updateHabit(h.copyWith(reminders: list)),
             ),
-          ),
-          PToggle(
-            value: h.reminder,
-            color: Color(h.color),
-            onChanged: (v) async {
-              if (v && !await NotificationService.instance.requestPermission()) {
-                if (context.mounted) showPixiSnack(context, s.t('notif_denied'));
-                return;
-              }
-              notifier.updateHabit(h.copyWith(reminder: v));
-            },
-          ),
+          ]),
+        );
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context), habits = ref.watch(habitsProvider), set = ref.watch(settingsProvider), accent = ref.watch(accentProvider);
+    if (!_filled) {
+      // the default text can be edited like one's own
+      _text.text = set.checkInText.isEmpty ? s.t('checkin_default') : set.checkInText;
+      _filled = true;
+    }
+    return _Page(title: s.t('reminders'), children: [
+      PCard(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            IconTile('clock', color: accent, ground: accent.tint(.15), iconSize: 19),
+            const SizedBox(width: 12),
+            Expanded(child: Text(s.t('checkin'), maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(15.5, 600))),
+            PToggle(value: set.checkIn, color: accent, onChanged: _toggleCheckIn),
+          ]),
+          Padding(padding: const EdgeInsets.fromLTRB(2, 9, 2, 0), child: Text(s.t('checkin_sub'), style: PixiText.label())),
+          if (set.checkIn) ...[
+            const Padding(padding: EdgeInsets.only(top: 12), child: Divider(height: 1, thickness: 1, color: PixiColors.line)),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _pickCheckInTime(set, accent),
+              child: SizedBox(
+                height: 48,
+                child: Row(children: [
+                  const SizedBox(width: 2),
+                  Expanded(child: Text(s.t('checkin_time'), style: PixiText.w(15.5, 600))),
+                  Text(s.time(set.checkInHour, set.checkInMinute), style: PixiText.w(15.5, 700)),
+                  const SizedBox(width: 6),
+                  const PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
+                ]),
+              ),
+            ),
+            Container(
+              decoration: BoxDecoration(color: PixiColors.soft, borderRadius: BorderRadius.circular(16)),
+              padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Padding(padding: EdgeInsets.only(top: 1), child: PixiIcon('pen', size: 17, stroke: 1.7, color: PixiColors.muted)),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: TextField(
+                    controller: _text,
+                    minLines: 1,
+                    maxLines: 3,
+                    textCapitalization: TextCapitalization.sentences,
+                    inputFormatters: [LengthLimitingTextInputFormatter(110)],
+                    // the default text is not stored, so it follows the language
+                    onChanged: (v) => ref.read(appProvider.notifier).updateSettings((x) => x.copyWith(checkInText: v.trim() == s.t('checkin_default') ? '' : v.trim())),
+                    style: PixiText.w(14.5, 500, height: 1.3),
+                    decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: s.t('checkin_text_hint'), hintStyle: PixiText.w(14.5, 500, color: PixiColors.muted, height: 1.3)),
+                  ),
+                ),
+              ]),
+            ),
+          ],
         ]),
+      ),
+      if (habits.isNotEmpty) CapsLabel(s.t('rem_per_habit')),
+      for (final h in habits)
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _openHabit(h),
+          child: _HabitRow(h, sub: s.rhythm(h), trailing: [
+            const SizedBox(width: 8),
+            Text(
+              h.reminders.isEmpty ? s.t('off') : h.reminders.map((r) => s.time(r.hour, r.minute)).join(', '),
+              style: PixiText.w(15, 700, color: h.reminders.isEmpty ? PixiColors.muted : PixiColors.ink),
+            ),
+            const SizedBox(width: 6),
+            const PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
+          ]),
+        ),
     ]);
   }
 }

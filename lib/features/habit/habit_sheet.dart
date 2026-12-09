@@ -9,12 +9,14 @@ import '../../core/theme.dart';
 import '../../data/providers.dart';
 import '../../models/habit.dart';
 import '../../services/analytics.dart';
-import '../../services/notification_service.dart';
+import '../../widgets/reminder_editor.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/year_mosaic.dart';
 import '../premium/paywall_screen.dart';
+import 'icon_picker.dart';
 
-/// New habit / edit habit: name, icon, colour, rhythm, reminder, category.
+/// New habit / edit habit: build or quit, name, icon, colour, rhythm,
+/// reminders, category.
 class HabitSheet extends ConsumerStatefulWidget {
   const HabitSheet({super.key, this.habit});
   final Habit? habit;
@@ -46,14 +48,14 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
   late GoalPeriod _period = widget.habit?.period ?? GoalPeriod.day;
   late Set<int> _days = {...?widget.habit?.days};
   late int _times = widget.habit?.times ?? 3;
-  late bool _reminder = widget.habit?.reminder ?? false;
-  late TimeOfDay _time = TimeOfDay(hour: widget.habit?.remHour ?? 8, minute: widget.habit?.remMinute ?? 0);
+  late List<Reminder> _reminders = [...?widget.habit?.reminders];
+
+  /// A habit to quit: every day, no strength levels, only slips are entered.
+  /// Chosen when the habit is created; afterwards its year means that.
+  late bool _quit = widget.habit?.quit ?? false;
   late String _category = widget.habit?.category ?? '';
 
   bool get _isNew => widget.habit == null;
-
-  /// The habit's own icon leads the row, so the selection is in view.
-  late final List<String> _icons = [_icon, ...kHabitIcons.where((i) => i != _icon)];
 
   @override
   void initState() {
@@ -73,23 +75,6 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
     _name.dispose();
     _note.dispose();
     super.dispose();
-  }
-
-  Future<void> _toggleReminder(bool on) async {
-    if (on) {
-      final ok = await NotificationService.instance.requestPermission();
-      if (!mounted) return;
-      if (!ok) {
-        showPixiSnack(context, S.of(context).t('notif_denied'));
-        return;
-      }
-    }
-    setState(() => _reminder = on);
-  }
-
-  Future<void> _pickTime() async {
-    final t = await showTimePicker(context: context, initialTime: _time);
-    if (t != null && mounted) setState(() => _time = t);
   }
 
   Future<void> _pickCategory() async {
@@ -152,19 +137,18 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
       note: _note.text.trim(),
       icon: _icon,
       color: _color.toARGB32(),
-      period: _period,
-      days: _days.toList()..sort(),
+      period: _quit ? GoalPeriod.day : _period,
+      days: _quit ? const [1, 2, 3, 4, 5, 6, 7] : (_days.toList()..sort()),
       times: _times,
-      reminder: _reminder,
-      remHour: _time.hour,
-      remMinute: _time.minute,
+      reminders: _reminders,
       category: _category,
       createdOn: old?.createdOn ?? Dates.key(Dates.today()),
       archived: old?.archived ?? false,
+      quit: _quit,
     );
     if (old == null) {
       notifier.addHabit(h);
-      Analytics.instance.track('habit_created', {'period': _period.name, 'reminder': _reminder, 'count': ref.read(appProvider).active.length});
+      Analytics.instance.track('habit_created', {'period': h.period.name, 'reminder': _reminders.isNotEmpty, 'quit': _quit, 'count': ref.read(appProvider).active.length});
     } else {
       notifier.updateHabit(h);
     }
@@ -218,6 +202,11 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
           child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(20, 10, 20, 16 + MediaQuery.of(context).padding.bottom),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (_isNew) ...[
+                Seg(options: [s.t('kind_build'), s.t('kind_quit')], index: _quit ? 1 : 0, onChanged: (i) => setState(() => _quit = i == 1)),
+                if (_quit) Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text(s.t('kind_quit_hint'), style: PixiText.label())),
+                const SizedBox(height: 12),
+              ],
               PCard(
                 padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                 child: Row(children: [
@@ -240,7 +229,7 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
                         decoration: InputDecoration(
                           isDense: true,
                           contentPadding: const EdgeInsets.only(top: 6, bottom: 8),
-                          hintText: s.t('habit_name_hint'),
+                          hintText: s.t(_quit ? 'quit_name_hint' : 'habit_name_hint'),
                           hintStyle: PixiText.w(19, 700, color: PixiColors.faint),
                           enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: PixiColors.line, width: 1.5)),
                           focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: c, width: 1.5)),
@@ -264,28 +253,7 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
                 ]),
               ),
               CapsLabel(s.t('icon')),
-              SizedBox(
-                height: 43,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  clipBehavior: Clip.none,
-                  itemCount: _icons.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (_, i) {
-                    final name = _icons[i], sel = name == _icon;
-                    return GestureDetector(
-                      onTap: () => setState(() => _icon = name),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 140),
-                        width: 43,
-                        decoration: BoxDecoration(color: sel ? c : Colors.white, borderRadius: BorderRadius.circular(14)),
-                        alignment: Alignment.center,
-                        child: PixiIcon(name, size: 21, color: sel ? Colors.white : PixiColors.inkSoft),
-                      ),
-                    );
-                  },
-                ),
-              ),
+              IconRow(icon: _icon, color: c, onChanged: (v) => setState(() => _icon = v)),
               CapsLabel(s.t('color')),
               SizedBox(
                 height: 48,
@@ -315,69 +283,62 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
                   },
                 ),
               ),
-              CapsLabel(s.t('repeat')),
-              Seg(
-                options: [s.t('rep_day'), s.t('rep_week'), s.t('rep_month')],
-                index: _period.index,
-                onChanged: (i) => setState(() {
-                  _period = GoalPeriod.values[i];
-                  _times = _period == GoalPeriod.month ? _times.clamp(1, 28) : _times.clamp(1, 7);
-                }),
-              ),
-              const SizedBox(height: 12),
-              if (_period == GoalPeriod.day)
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  for (var d = 1; d <= 7; d++)
-                    _Round(
-                      label: s.weekdays1[d - 1],
-                      on: _days.contains(d),
-                      color: c,
-                      onTap: () => setState(() {
-                        if (_days.contains(d)) {
-                          if (_days.length > 1) _days.remove(d);
-                        } else {
-                          _days.add(d);
-                        }
-                      }),
-                    ),
-                ])
-              else if (_period == GoalPeriod.week)
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  for (var n = 1; n <= 7; n++) _Round(label: '$n', on: _times == n, color: c, onTap: () => setState(() => _times = n)),
-                ])
-              else
-                PCard(
-                  radius: 18,
-                  padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
-                  child: Row(children: [
-                    Expanded(child: Text(s.t('times_month', {'n': '$_times'}), style: PixiText.w(15.5, 600))),
-                    _Step('−', onTap: _times > 1 ? () => setState(() => _times--) : null),
-                    const SizedBox(width: 6),
-                    _Step('+', onTap: _times < 28 ? () => setState(() => _times++) : null),
-                  ]),
+              // a quit habit is always an every day habit
+              if (!_quit) ...[
+                CapsLabel(s.t('repeat')),
+                Seg(
+                  options: [s.t('rep_day'), s.t('rep_week'), s.t('rep_month')],
+                  index: _period.index,
+                  onChanged: (i) => setState(() {
+                    _period = GoalPeriod.values[i];
+                    _times = _period == GoalPeriod.month ? _times.clamp(1, 28) : _times.clamp(1, 7);
+                  }),
                 ),
-              if (_period == GoalPeriod.week)
-                Padding(padding: const EdgeInsets.only(top: 8, left: 4), child: Text(s.t('times_week', {'n': '$_times'}), style: PixiText.label())),
-              const SizedBox(height: 14),
-              PCard(
-                radius: 18,
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                child: Row(children: [
-                  const IconTile('bell', iconSize: 19),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(s.t('reminder'), style: PixiText.w(15.5, 600))),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _pickTime,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      child: Text(s.time(_time.hour, _time.minute), style: PixiText.w(15.5, 700, color: _reminder ? PixiColors.ink : PixiColors.muted)),
-                    ),
+                const SizedBox(height: 12),
+                if (_period == GoalPeriod.day)
+                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    for (var d = 1; d <= 7; d++)
+                      _Round(
+                        label: s.weekdays1[d - 1],
+                        on: _days.contains(d),
+                        color: c,
+                        onTap: () => setState(() {
+                          if (_days.contains(d)) {
+                            if (_days.length > 1) _days.remove(d);
+                          } else {
+                            _days.add(d);
+                          }
+                        }),
+                      ),
+                  ])
+                else if (_period == GoalPeriod.week)
+                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    for (var n = 1; n <= 7; n++) _Round(label: '$n', on: _times == n, color: c, onTap: () => setState(() => _times = n)),
+                  ])
+                else
+                  PCard(
+                    radius: 18,
+                    padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+                    child: Row(children: [
+                      Expanded(child: Text(s.t('times_month', {'n': '$_times'}), style: PixiText.w(15.5, 600))),
+                      _Step('−', onTap: _times > 1 ? () => setState(() => _times--) : null),
+                      const SizedBox(width: 6),
+                      _Step('+', onTap: _times < 28 ? () => setState(() => _times++) : null),
+                    ]),
                   ),
-                  PToggle(value: _reminder, color: c, onChanged: _toggleReminder),
-                ]),
+                if (_period == GoalPeriod.week)
+                  Padding(padding: const EdgeInsets.only(top: 8, left: 4), child: Text(s.t('times_week', {'n': '$_times'}), style: PixiText.label())),
+              ],
+              CapsLabel(s.t('reminders')),
+              RemindersEditor(
+                reminders: _reminders,
+                color: c,
+                defaultDays: _quit || _period != GoalPeriod.day ? const [1, 2, 3, 4, 5, 6, 7] : (_days.toList()..sort()),
+                quietHint: !_quit,
+                onChanged: (list) => setState(() => _reminders = list),
               ),
-              const SizedBox(height: 8),
+              // the line under the reminders needs air before the next card
+              SizedBox(height: _quit || _reminders.isEmpty ? 8 : 16),
               PCard(
                 radius: 18,
                 onTap: _pickCategory,

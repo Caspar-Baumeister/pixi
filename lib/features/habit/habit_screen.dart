@@ -82,13 +82,14 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
                     onTapDay: (d) => d.isAfter(today) ? null : _edit(d),
                     center: Column(mainAxisSize: MainAxisSize.min, children: [
                       Text('${all.current}', style: PixiText.heavy(36)),
-                      Text(s.n(h.period == GoalPeriod.day ? 'unit_days' : (h.period == GoalPeriod.week ? 'unit_weeks' : 'unit_months'), all.current), style: PixiText.label(size: 12.5)),
+                      Text(s.n(h.quit ? 'quit_unit' : (h.period == GoalPeriod.day ? 'unit_days' : (h.period == GoalPeriod.week ? 'unit_weeks' : 'unit_months')), all.current), textAlign: TextAlign.center, style: PixiText.label(size: 12.5)),
                     ]),
                   ),
                 ),
-                Padding(padding: const EdgeInsets.only(top: 4), child: Center(child: LevelLegend(color: c))),
+                // a quit habit has no strength levels to explain
+                if (!h.quit) Padding(padding: const EdgeInsets.only(top: 4), child: Center(child: LevelLegend(color: c))),
                 StatTiles([
-                  ('${yearly.total}', s.t('days_done')),
+                  ('${yearly.total}', s.t(h.quit ? 'quit_days_total' : 'days_done')),
                   ('${all.best}', s.t('best_streak')),
                   ('${(yearly.rate * 100).round()}%', s.t('completed')),
                 ]),
@@ -108,7 +109,7 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-                  child: Text(s.t('tap_day_hint'), textAlign: TextAlign.center, style: PixiText.label()),
+                  child: Text(s.t(h.quit ? 'quit_tap_day_hint' : 'tap_day_hint'), textAlign: TextAlign.center, style: PixiText.label()),
                 ),
               ],
             ),

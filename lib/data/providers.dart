@@ -24,6 +24,9 @@ final initialDataProvider = Provider<AppData>((ref) {
 /// Free tier: number of habits without Pixi Pro.
 const int kFreeHabitLimit = 4;
 
+/// Free tier: reminders per habit without Pixi Pro (with it: kMaxReminders).
+const int kFreeReminderLimit = 1;
+
 class AppNotifier extends Notifier<AppData> {
   Timer? _saveTimer;
 
@@ -31,34 +34,39 @@ class AppNotifier extends Notifier<AppData> {
   AppData build() => ref.read(initialDataProvider);
 
   // ---------- persistence ----------
-  void _set(AppData next, {bool reminders = false}) {
+  void _set(AppData next) {
     state = next;
     if (kScreenshotMode) return; // never overwrite real data with demo data
     _saveTimer?.cancel();
     _saveTimer = Timer(const Duration(milliseconds: 300), () {
       ref.read(repositoryProvider).save(state);
       WidgetBridge.instance.push(state);
+      // a tick silences today's reminder, taking it back brings it back
+      NotificationService.instance.sync(state);
     });
-    if (reminders) NotificationService.instance.syncHabits(next.active);
   }
 
   Future<void> flush() async {
     _saveTimer?.cancel();
     await ref.read(repositoryProvider).save(state);
     await WidgetBridge.instance.push(state);
+    if (!kScreenshotMode) unawaited(NotificationService.instance.sync(state));
   }
 
-  /// Takes over what was ticked on a home screen widget.
+  /// Takes over what was ticked on a home screen widget. Called on every
+  /// start and return of the app, so it also brings the widgets and the
+  /// reminders up to the day.
   Future<void> collectWidgetToggles() async {
     final list = await WidgetBridge.instance.takePending();
     if (list.isEmpty) {
       // also on a quiet start, so the widgets get the day's state (cheap, skips equal data)
       WidgetBridge.instance.push(state);
+      if (!kScreenshotMode) unawaited(NotificationService.instance.sync(state));
       return;
     }
     var next = state;
     for (final t in list) {
-      // a tick made on a widget is a full one
+      // a tick made on a widget is a full one; for a quit habit "not done" is a slip
       if (next.habits.any((h) => h.id == t.habitId)) next = next.withLevel(t.habitId, t.day, t.done ? 3 : 0);
     }
     _set(next);
@@ -69,9 +77,9 @@ class AppNotifier extends Notifier<AppData> {
 
   bool get canAddHabit => state.settings.premium || state.active.length < kFreeHabitLimit;
 
-  void addHabit(Habit h) => _set(state.copyWith(habits: [...state.habits, h]), reminders: true);
+  void addHabit(Habit h) => _set(state.copyWith(habits: [...state.habits, h]));
 
-  void updateHabit(Habit h) => _set(state.copyWith(habits: [for (final x in state.habits) x.id == h.id ? h : x]), reminders: true);
+  void updateHabit(Habit h) => _set(state.copyWith(habits: [for (final x in state.habits) x.id == h.id ? h : x]));
 
   void deleteHabit(String id) {
     _set(
@@ -80,8 +88,8 @@ class AppNotifier extends Notifier<AppData> {
         done: Map.of(state.done)..remove(id),
         notes: Map.of(state.notes)..remove(id),
         levels: Map.of(state.levels)..remove(id),
+        slips: Map.of(state.slips)..remove(id),
       ),
-      reminders: true,
     );
   }
 
@@ -105,15 +113,28 @@ class AppNotifier extends Notifier<AppData> {
   // ---------- days ----------
   /// Sets or removes the check mark of a day. Without [value] it flips.
   /// A new check mark is a full one; taking it away takes its level along.
+  /// For a quit habit the check mark is the clean day: false enters a slip.
   void toggle(String id, DateTime day, [bool? value]) {
-    final key = Dates.key(day), v = value ?? !state.doneOf(id).contains(key);
-    if (v == state.doneOf(id).contains(key)) return;
+    final was = state.isDone(id, day), v = value ?? !was;
+    if (v == was) return;
     setLevel(id, day, v ? 3 : 0);
   }
 
+  /// Enters a slip of a quit habit on [day], or takes it back ([slip] false:
+  /// the day is clean). A day before the habit began moves its beginning
+  /// there.
+  void setSlip(String id, DateTime day, bool slip) {
+    final h = state.habits.where((x) => x.id == id && x.quit).firstOrNull, key = Dates.key(day);
+    if (h == null) return;
+    if (slip == state.isSlip(id, day) && key.compareTo(h.createdOn) >= 0) return;
+    _set(state.withSlip(id, key, slip));
+  }
+
   /// How strongly a day was done: 0 not done, 1 light, 2 medium, 3 full.
-  /// Any level above 0 marks the day done.
+  /// Any level above 0 marks the day done. A quit habit has no levels:
+  /// 0 enters a slip, anything else takes it back.
   void setLevel(String id, DateTime day, int level) {
+    if (state.isQuit(id)) return setSlip(id, day, level <= 0);
     final key = Dates.key(day), before = state.levelOfKey(id, key), l = level.clamp(0, 3);
     if (l == before) return;
     var next = state.withLevel(id, key, l);
@@ -133,10 +154,7 @@ class AppNotifier extends Notifier<AppData> {
 
   /// Replaces everything with an imported backup, keeping what belongs to this install.
   void importData(AppData data) {
-    _set(
-      data.copyWith(settings: data.settings.copyWith(onboardingDone: true, premium: state.settings.premium)),
-      reminders: true,
-    );
+    _set(data.copyWith(settings: data.settings.copyWith(onboardingDone: true, premium: state.settings.premium)));
   }
 }
 

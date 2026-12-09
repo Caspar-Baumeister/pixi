@@ -10,6 +10,7 @@ import '../../data/providers.dart';
 import '../../models/habit.dart';
 import '../../services/analytics.dart';
 import '../../widgets/level_picker.dart';
+import '../../widgets/quit_tick.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/year_mosaic.dart';
 import '../feedback/feedback_sheet.dart';
@@ -60,7 +61,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   }
 
   /// A tap on the check button: done in full, or not done again.
-  void _toggle(Habit h) => _mark(h, ref.read(appProvider).isDone(h.id, ref.read(todayProvider)) ? 0 : 3);
+  void _toggle(Habit h) => h.quit ? _slip(h) : _mark(h, ref.read(appProvider).isDone(h.id, ref.read(todayProvider)) ? 0 : 3);
+
+  /// A tap on the button of a quit habit: today was a slip, or it was not
+  /// after all. Nothing is asked; the first time one line says what happened.
+  void _slip(Habit h) {
+    final today = ref.read(todayProvider), notifier = ref.read(appProvider.notifier), data = ref.read(appProvider);
+    final slip = !data.isSlip(h.id, today);
+    notifier.setSlip(h.id, today, slip);
+    if (!slip) return;
+    Analytics.instance.track('habit_slip', {'source': 'home'});
+    if (!data.settings.slipHintShown) {
+      notifier.updateSettings((s) => s.copyWith(slipHintShown: true));
+      showPixiSnack(context, S.of(context).t('quit_slip_hint'));
+    }
+  }
 
   /// A long press on the check button: how much was it today?
   Future<void> _choose(Habit h) async {
@@ -247,7 +262,8 @@ class HabitCard extends StatelessWidget {
             strength: strength,
             color: c,
             size: 100,
-            center: Tick(done: done, level: level, color: c, onTap: onToggle, onLongPress: onLevel),
+            // a quit habit has no levels, so no long press either
+            center: habit.quit ? QuitTick(clean: done, color: c, onTap: onToggle) : Tick(done: done, level: level, color: c, onTap: onToggle, onLongPress: onLevel),
           ),
         ]),
       ),

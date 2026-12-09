@@ -104,7 +104,7 @@ func rules() {
   // the day the snapshot was written for
   let raw = demo()
   var s = PixiSnapshot.parse(raw, today: d)!
-  equal(s.habits.count, 5, "habits")
+  equal(s.habits.count, 6, "habits")
   equal(s.lang, "en", "lang")
   let walk = s.habits[0], yoga = s.habits[2]
   equal(walk.name, "Morning walk", "name")
@@ -114,7 +114,7 @@ func rules() {
   equal(walk.streak(d), 23, "walk streak")
   equal(yoga.isDone(d), false, "yoga open today")
   equal(yoga.streak(d), 6, "yoga streak: today open does not break it")
-  equal(s.doneCount(d), 3, "done today")
+  equal(s.doneCount(d), 4, "done today, the quit habit is clean")
   equal(String(decoding: walk.states, as: UTF8.self), (PixiRules.habits(PixiRules.object(raw)!)[0]["states"] as! String),
         "same day: states untouched")
 
@@ -126,7 +126,7 @@ func rules() {
   equal(s.habits[0].streak(day("2026-12-09")), 23, "streak holds while today is open")
   equal(cell(s.habits[2], "2026-12-09"), ".", "yoga is not planned on a Wednesday")
   equal(s.habits[2].streak(day("2026-12-09")), 0, "yoga missed its Tuesday")
-  equal(s.doneCount(day("2026-12-09")), 0, "nothing done yet")
+  equal(s.doneCount(day("2026-12-09")), 1, "nothing done yet, only the quit habit is clean by itself")
 
   // three days later
   s = PixiSnapshot.parse(raw, today: day("2026-12-11"))!
@@ -214,7 +214,7 @@ func rules() {
   s = PixiSnapshot.load(today: d, defaults: defaults)
   equal(s.habits[2].isDone(d), true, "yoga done")
   equal(s.habits[2].streak(d), 7, "yoga streak grows at once")
-  equal(s.doneCount(d), 4, "four done")
+  equal(s.doneCount(d), 5, "five done")
   equal(s.habits[0].name, "Morning walk", "the rest is kept")
   var pending = PixiRules.object("{\"p\":\(defaults.string(forKey: "pending")!)}")!["p"] as! [[String: Any]]
   equal(pending.count, 1, "one pending")
@@ -291,6 +291,57 @@ func rules() {
   equal(PixiStore.write(snapshot: levelled, defaults: defaults), false, "pending full tick survives a push")
   equal(PixiSnapshot.load(today: d, defaults: defaults).habits[0].level(d), 3, "still full")
   _ = PixiStore.takePending(defaults: defaults)
+
+  // a habit to quit: clean by default, a tap enters a slip
+  s = PixiSnapshot.parse(raw, today: d)!
+  let sugar = s.habits[5]
+  equal(sugar.id, "demo-sugar", "the quit habit of the demo")
+  equal(sugar.quit, true, "quit flag")
+  equal(s.habits[0].quit, false, "the others are not")
+  equal(sugar.isDone(d), true, "clean today")
+  equal(cell(sugar, "2026-11-26"), "0", "the last slip shows as an open day")
+  equal(sugar.streak(d), 12, "days since the last slip")
+  equal(sugar.level(d), 3, "no levels: a clean day is full")
+  s = PixiSnapshot.parse(raw, today: day("2026-12-11"))!
+  equal(cell(s.habits[5], "2026-12-10"), "1", "days nobody entered are clean")
+  equal(s.habits[5].isDone(day("2026-12-11")), true, "today is clean by default")
+  equal(s.habits[5].streak(day("2026-12-11")), 15, "the streak runs on by itself")
+  equal(cell(s.habits[5], "2026-12-12"), ".", "tomorrow stays neutral")
+  s = PixiSnapshot.parse(raw, today: jan1)!
+  equal(s.habits[5].carry, 35, "clean through December")
+  equal(s.habits[5].isDone(jan1), true, "1 January is clean")
+  equal(s.habits[5].streak(jan1), 36, "and the streak crosses the year")
+  equal(PixiStore.write(snapshot: raw, defaults: defaults), true, "demo snapshot again")
+  equal(PixiStore.toggleToday(habitId: "demo-sugar", now: noon("2026-12-08"), defaults: defaults), true, "a tap enters a slip")
+  s = PixiSnapshot.load(today: d, defaults: defaults)
+  equal(s.habits[5].isDone(d), false, "slip today")
+  equal(cell(s.habits[5], "2026-12-08"), "0", "the slip is an open day")
+  equal(s.habits[5].streak(d), 0, "a slip today ends the streak")
+  equal(s.doneCount(d), 3, "one less done")
+  pending = PixiRules.object("{\"p\":\(defaults.string(forKey: "pending")!)}")!["p"] as! [[String: Any]]
+  equal(pending.count, 1, "the slip is pending")
+  equal(pending[0]["done"] as? Bool, false, "as not done")
+  // the app pushes its older state before it collected: the slip stays
+  equal(PixiStore.write(snapshot: raw, defaults: defaults), false, "pending slip survives a push")
+  equal(PixiSnapshot.load(today: d, defaults: defaults).habits[5].isDone(d), false, "still a slip")
+  // the next day begins clean, the slip stays where it was
+  s = PixiSnapshot.load(today: day("2026-12-09"), defaults: defaults)
+  equal(String(decoding: s.habits[5].states[341...342], as: UTF8.self), "01", "slip, then a clean day")
+  equal(s.habits[5].streak(day("2026-12-09")), 1, "one day since the slip")
+  equal(PixiStore.toggleToday(habitId: "demo-sugar", now: noon("2026-12-08"), defaults: defaults), true, "another tap takes it back")
+  s = PixiSnapshot.load(today: d, defaults: defaults)
+  equal(s.habits[5].isDone(d), true, "clean again")
+  equal(s.habits[5].streak(d), 12, "and the streak is back")
+  _ = PixiStore.takePending(defaults: defaults)
+  // a snapshot from before the quit habits: no field, an ordinary habit
+  h = ["id": "o", "name": "O", "period": "day", "days": [1, 2, 3, 4, 5, 6, 7], "created": "2026-01-01", "carry": 0,
+       "states": String(repeating: "1", count: 341) + String(repeating: ".", count: 24)]
+  s = PixiSnapshot.parse(own(h, written: "2026-12-07"), today: d)!
+  equal(s.habits[0].quit, false, "no quit field")
+  equal(cell(s.habits[0], "2026-12-08"), "0", "its today is open, not done")
+  h["quit"] = true
+  s = PixiSnapshot.parse(own(h, written: "2026-12-07"), today: d)!
+  equal(cell(s.habits[0], "2026-12-08"), "1", "with the field its today is clean")
 }
 
 // MARK: - render
@@ -373,6 +424,21 @@ func render() {
   shades.habits[1].levels[d.dayOfYear] = PixiLevel.medium
   save(HabitWidgetView(snapshot: shades, today: d, habitId: nil), small, "small_light_today.png", to: out, wall: wall)
   save(TodayWidgetView(snapshot: shades, today: d), medium, "medium_levels_today.png", to: out, wall: wall)
+
+  // a habit to quit: clean today, and after a slip
+  save(HabitWidgetView(snapshot: en, today: d, habitId: "demo-sugar"), small, "small_quit_clean.png", to: out, wall: wall)
+  var slip = en
+  slip.habits[5].states[d.dayOfYear] = PixiCell.open
+  save(HabitWidgetView(snapshot: slip, today: d, habitId: "demo-sugar"), small, "small_quit_slip.png", to: out, wall: wall)
+  var clean = en.habits[5]
+  clean.id = "demo-sugar-clean"  // the row tells its habits apart by id
+  clean.short = "Sugar"
+  var mixed = slip
+  mixed.habits = [slip.habits[5], clean] + en.habits.prefix(2)
+  mixed.habits[0].short = "Screens"
+  save(TodayWidgetView(snapshot: mixed, today: d), medium, "medium_quit.png", to: out, wall: wall)
+  save(HabitWidgetView(snapshot: slip, today: d, habitId: "demo-sugar").environment(\.widgetRenderingMode, .accented), small,
+       "small_quit_slip_tinted.png", to: out, wall: .black)
 
   // tinted home screen and StandBy: no colours
   save(HabitWidgetView(snapshot: en, today: d, habitId: nil).environment(\.widgetRenderingMode, .accented), small,

@@ -2,10 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixi/core/dates.dart';
 import 'package:pixi/core/demo_data.dart';
 import 'package:pixi/core/stats.dart';
+import 'package:pixi/data/providers.dart';
+import 'package:pixi/data/repository.dart';
 import 'package:pixi/models/habit.dart';
 import 'package:pixi/services/widget_bridge.dart';
 import 'package:pixi/widgets/year_mosaic.dart';
@@ -100,11 +103,11 @@ void main() {
       expect(snap['written'], '2026-12-08');
       expect(snap['lang'], 'en');
       expect(snap['accent'], 0xFFD7739A);
-      expect(habits.length, 5);
+      expect(habits.length, 6);
       for (final h in habits) {
         expect(
             h.keys.toSet(),
-            {'id', 'name', 'short', 'icon', 'color', 'period', 'days', 'times', 'created', 'carry', 'streakLabel', 'states', 'levels'});
+            {'id', 'name', 'short', 'icon', 'color', 'period', 'days', 'times', 'quit', 'created', 'carry', 'streakLabel', 'states', 'levels'});
       }
       // must survive the trip through JSON unchanged
       expect(jsonDecode(jsonEncode(snap)), snap);
@@ -138,7 +141,8 @@ void main() {
           // a level only ever sits on a done day
           if (levels[i] != '.') expect(states[i], '1');
         }
-        expect(levels.contains('1') && levels.contains('2'), isTrue, reason: 'the demo year has both');
+        // a quit habit has no levels at all
+        expect(levels.contains('1') && levels.contains('2'), !src.quit, reason: 'the demo year has both');
       }
     });
 
@@ -205,6 +209,41 @@ void main() {
       expect((hs[1]['states'] as String).substring(0, 3), '100');
     });
 
+    test('a quit habit: marked, clean days done, slips open, today done by default', () {
+      final sugar = habits[5], src = data.habits[5];
+      expect(sugar['id'], 'demo-sugar');
+      expect(sugar['quit'], isTrue);
+      expect(habits.take(5).every((h) => h['quit'] == false), isTrue);
+      expect(sugar['period'], 'day');
+      expect(sugar['days'], [1, 2, 3, 4, 5, 6, 7]);
+      expect(sugar['created'], src.createdOn);
+      expect(sugar['streakLabel'], '12 days clean');
+      expect(sugar['levels'], '.' * 365);
+      final states = sugar['states'] as String, first = Dates.dayOfYear(Dates.parse(src.createdOn)), last = Dates.dayOfYear(today);
+      expect(states.substring(0, first), '.' * first);
+      expect(states.substring(last + 1), '.' * (364 - last));
+      for (var i = first; i <= last; i++) {
+        expect(states[i], data.isSlip(src.id, Dates.fromDayOfYear(2026, i)) ? '0' : '1', reason: 'day $i');
+      }
+      expect(states[last], '1');
+      expect('0'.allMatches(states).length, data.slipsOf(src.id).length);
+
+      // a slip today: open, and the streak starts again
+      Map<String, Object?> sugarOf(AppData d, String lang) => (widgetSnapshot(d, today: today, lang: lang)['habits'] as List).cast<Map<String, Object?>>()[5];
+      final slipped = data.withSlip(src.id, '2026-12-08', true);
+      expect((sugarOf(slipped, 'en')['states'] as String)[last], '0');
+      expect(sugarOf(slipped, 'en')['streakLabel'], 'Fresh start');
+      expect(sugarOf(slipped, 'de')['streakLabel'], 'Neuer Anlauf');
+      expect(sugarOf(Demo.data(de: true, today: today), 'de')['streakLabel'], 'Seit 12 Tagen');
+      // the streak that runs over the year's end
+      const q = Habit(id: 'q', name: 'No sugar', color: 0xFF6C8FC7, createdOn: '2025-12-20', quit: true);
+      final own = AppData(habits: const [q], done: const {}, notes: const {}, settings: const Settings(), slips: const {'q': {'2025-12-28', '2026-03-01'}}, asOf: today);
+      final one = (widgetSnapshot(own, today: today, lang: 'en')['habits'] as List).single as Map;
+      expect(one['carry'], 3);
+      expect(one['created'], '2025-12-20');
+      expect((one['states'] as String).substring(58, 61), '101');
+    });
+
     test('dump for the Swift check', () {
       if (dump == null) return;
       File('$dump/snapshot_demo.json').writeAsStringSync(jsonEncode(snap));
@@ -254,7 +293,7 @@ void main() {
       expect(calls.map((c) => c.method), ['push']);
       final sent = jsonDecode(calls.single.arguments as String) as Map<String, dynamic>;
       expect(sent['v'], 1);
-      expect((sent['habits'] as List).length, 5);
+      expect((sent['habits'] as List).length, 6);
 
       await bridge.push(data.copyWith(habits: data.habits.sublist(0, 2)));
       expect(calls.length, 2);
@@ -285,6 +324,44 @@ void main() {
       expect(await bridge.takePending(), isEmpty);
     });
 
+    test('a pending tick becomes a check mark, on a quit habit a slip or its taking back', () async {
+      WidgetBridge.instance.debugForceIos = true;
+      final today = DateTime(2026, 12, 8), repo = _FakeRepository();
+      final container = ProviderContainer(overrides: [
+        initialDataProvider.overrideWithValue(Demo.data(today: today)),
+        repositoryProvider.overrideWithValue(repo),
+      ]);
+      addTearDown(container.dispose);
+      final notifier = container.read(appProvider.notifier);
+      expect(container.read(appProvider).isDone('demo-sugar', today), isTrue);
+      expect(container.read(appProvider).isDone('demo-yoga', today), isFalse);
+
+      // the widget's button on the quit habit and on yoga, and a habit that is gone
+      pending = '[{"id":"demo-sugar","day":"2026-12-08","done":false},{"id":"demo-yoga","day":"2026-12-08","done":true},{"id":"gone","day":"2026-12-08","done":true}]';
+      await notifier.collectWidgetToggles();
+      var data = container.read(appProvider);
+      expect(data.isSlip('demo-sugar', today), isTrue);
+      expect(data.isDone('demo-sugar', today), isFalse);
+      expect(data.done.containsKey('demo-sugar'), isFalse, reason: 'a quit habit stores slips, not done days');
+      expect(data.isDone('demo-yoga', today), isTrue);
+      expect(data.levelOf('demo-yoga', today), 3);
+      expect(data.done.containsKey('gone'), isFalse);
+
+      // tapped again on the widget: the slip is taken back
+      pending = '[{"id":"demo-sugar","day":"2026-12-08","done":true}]';
+      await notifier.collectWidgetToggles();
+      data = container.read(appProvider);
+      expect(data.isSlip('demo-sugar', today), isFalse);
+      expect(data.isDone('demo-sugar', today), isTrue);
+      expect(data.slipsOf('demo-sugar'), Demo.data(today: today).slipsOf('demo-sugar'));
+
+      // saved and pushed back to the widgets with the new state
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(repo.saved?.isDone('demo-yoga', today), isTrue);
+      final pushed = jsonDecode(calls.lastWhere((c) => c.method == 'push').arguments as String) as Map<String, dynamic>;
+      expect(((pushed['habits'] as List)[5] as Map)['quit'], isTrue);
+    });
+
     test('malformed pending lists are skipped', () {
       expect(parsePending(null), isEmpty);
       expect(parsePending(''), isEmpty);
@@ -293,6 +370,19 @@ void main() {
       expect(parsePending('[{"id":"a","day":"2026-01-01"},7,{"id":"b","day":"2026-01-02","done":true}]').single.habitId, 'b');
     });
   });
+}
+
+class _FakeRepository implements Repository {
+  AppData? saved;
+
+  @override
+  Future<AppData> load() async => saved ?? AppData.empty();
+
+  @override
+  Future<void> save(AppData data) async => saved = data;
+
+  @override
+  Future<String> exportJson(AppData data) async => '';
 }
 
 // corners, x and y of the first corner, x and y of the third

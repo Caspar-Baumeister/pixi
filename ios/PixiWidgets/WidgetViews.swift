@@ -9,6 +9,7 @@ import WidgetKit
 enum PixiPalette {
   static let ink = color(0xFF2A_2521)
   static let muted = color(0xFF91_877C)
+  static let faint = color(0xFFC2_B8AB)
   /// Days that do not count: future, not planned, before the habit existed.
   static let neutral = color(0xFFF2_EDE6)
 
@@ -102,6 +103,19 @@ struct CheckShape: Shape {
   }
 }
 
+/// The cross of a slip, in its 24 unit box (the app's icon "x").
+struct CrossShape: Shape {
+  func path(in rect: CGRect) -> Path {
+    let k = min(rect.width, rect.height) / 24
+    var p = Path()
+    p.move(to: CGPoint(x: 6, y: 6))
+    p.addLine(to: CGPoint(x: 18, y: 18))
+    p.move(to: CGPoint(x: 18, y: 6))
+    p.addLine(to: CGPoint(x: 6, y: 18))
+    return p.applying(CGAffineTransform(scaleX: k, y: k))
+  }
+}
+
 /// The flame of the mock, in its 24 unit box.
 struct FlameShape: Shape {
   func path(in rect: CGRect) -> Path {
@@ -122,7 +136,8 @@ struct FlameShape: Shape {
 // MARK: - Parts
 
 /// The round check button: filled with the habit colour when today is done,
-/// white with a coloured border and a faint check when not.
+/// white with a coloured border and a faint check when not. A quit habit is
+/// done by default; after a slip it shows a grey ring with a small cross.
 struct CheckFace: View {
   let argb: UInt32
   let done: Bool
@@ -132,6 +147,9 @@ struct CheckFace: View {
   /// How strongly today was done: 1 light, 2 medium, anything else full.
   /// The button is filled in that shade, like the app's.
   var level = 3
+  /// A quit habit that is not done today had a slip: a quiet grey ring with
+  /// a small cross instead of the open check, like the app's.
+  var quit = false
 
   var body: some View {
     let small = size < 38
@@ -157,6 +175,14 @@ struct CheckFace: View {
           Circle().fill(color)
           check.foregroundStyle(.white)
         }
+      } else if quit {
+        let cross = size * 0.36
+        Circle().fill(plain ? Color.clear : Color.white)
+        Circle().strokeBorder(plain ? Color.white.opacity(0.5) : PixiPalette.faint, lineWidth: border)
+        CrossShape()
+          .stroke(style: StrokeStyle(lineWidth: cross / 24 * (small ? 3.0 : 2.6), lineCap: .round, lineJoin: .round))
+          .frame(width: cross, height: cross)
+          .foregroundStyle(plain ? Color.white.opacity(0.7) : PixiPalette.muted)
       } else {
         Circle().fill(plain ? Color.clear : Color.white)
         Circle().strokeBorder(color, lineWidth: border)
@@ -186,7 +212,7 @@ struct HabitRing: View {
                  plain: plain)
       Button(intent: ToggleHabitIntent(habitId: habit.id)) {
         CheckFace(argb: habit.color, done: habit.isDone(today), size: button, plain: plain,
-                  level: habit.level(today))
+                  level: habit.level(today), quit: habit.quit)
       }
       .buttonStyle(.plain)
     }

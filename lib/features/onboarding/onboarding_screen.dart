@@ -228,7 +228,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
     String? firstId;
     for (var i = 0; i < chosen.length; i++) {
       var h = habitFromTemplate(chosen[i], id: '${notifier.newId()}$i', s: s, today: today);
-      if (_reminderOn) h = h.copyWith(reminder: true, remHour: _hour, remMinute: _minute);
+      if (_reminderOn) h = h.copyWith(reminders: [Reminder(hour: _hour, minute: _minute, days: h.reminderDays)]);
       // The dev flow runs the onboarding on top of existing data: no doubles.
       final twin = existing.where((e) => e.name == h.name && e.icon == h.icon).firstOrNull;
       if (twin == null && notifier.canAddHabit) notifier.addHabit(h);

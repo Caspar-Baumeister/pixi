@@ -11,6 +11,7 @@ import '../../services/analytics.dart';
 import '../../services/share_service.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/year_mosaic.dart';
+import 'review_entry.dart';
 
 /// The year of a habit as a picture: story, square or poster.
 class ShareScreen extends ConsumerStatefulWidget {
@@ -92,6 +93,8 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
               PToggle(value: numbers, color: c, onChanged: (v) => ref.read(appProvider.notifier).updateSettings((x) => x.copyWith(shareNumbers: v))),
             ]),
           ),
+          // the whole year of all habits as a story
+          ReviewEntry(year: today.year, compact: true, margin: const EdgeInsets.fromLTRB(22, 10, 22, 0)),
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 12),
             child: Row(children: [

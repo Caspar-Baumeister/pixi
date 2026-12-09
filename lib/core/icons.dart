@@ -1,8 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Line icons, 24 x 24, drawn with the current stroke colour.
-const Map<String, String> kIconPaths = {
+import 'icons_more.dart';
+
+export 'icons_more.dart' show kIconGroups, kIconWords, kLucideLicense, kMoreIconPaths;
+
+/// The hand drawn line icons, 24 x 24, drawn with the current stroke colour.
+const Map<String, String> kHandIconPaths = {
   'sun': '<circle cx="12" cy="12" r="3.6"/><path d="M12 3.2v2.3M12 18.500v2.300M3.2 12h2.300M18.5 12h2.300M5.8 5.800l1.6 1.600M16.6 16.600l1.6 1.600M5.8 18.200l1.6-1.600M16.6 7.400l1.6-1.6"/>',
   'book': '<path d="M3.5 5.500c2.8-1 5.7-.8 8.5.9 2.8-1.7 5.7-1.9 8.5-.9v12.600c-2.8-1-5.7-.8-8.5.9-2.8-1.7-5.7-1.9-8.5-.9zM12 6.400V19"/>',
   'drop': '<path d="M12 3.500c3.3 4 5.6 6.9 5.6 9.900a5.6 5.6 0 0 1-11.2 0c0-3 2.3-5.9 5.6-9.900z"/>',
@@ -59,12 +64,122 @@ const Map<String, String> kIconPaths = {
   'bed': '<path d="M3.5 18.500V6M3.5 15.500h17v3M20.5 15.500v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="1.8"/>',
 };
 
-/// Icons a habit can have, in the order of the picker.
+/// Every icon by key: the hand drawn ones and the Lucide set of
+/// icons_more.dart (written by tool/icons/gen_icons.py).
+const Map<String, String> kIconPaths = {...kHandIconPaths, ...kMoreIconPaths};
+
+/// Adds the licence of the Lucide icons to the licences of the app. Called once at the start.
+void registerIconLicences() {
+  LicenseRegistry.addLicense(() => Stream<LicenseEntry>.value(const LicenseEntryWithLineBreaks(['Lucide icons'], kLucideLicense)));
+}
+
+/// The icons a new habit is offered first (the row in the habit sheet).
+/// The picker shows all of [kIconGroups].
 const List<String> kHabitIcons = [
   'sun', 'moon', 'book', 'drop', 'leaf', 'heart', 'dumbbell', 'lotus', 'run', 'pen', 'apple', 'bed',
   'spark', 'smile', 'cup', 'music', 'brush', 'bike', 'phone', 'tooth', 'pill', 'coin', 'broom', 'plant',
 ];
 
+/// Every icon of the picker, group after group.
+final List<String> kPickerIcons = [for (final g in kIconGroups) ...g.$2];
+
+/// A habit can carry an emoji instead of an icon: `Habit.icon` is then
+/// `emoji:` followed by the one emoji.
+const String kEmojiPrefix = 'emoji:';
+
+bool isEmojiIcon(String icon) => icon.startsWith(kEmojiPrefix) && icon.length > kEmojiPrefix.length;
+
+/// The emoji of an icon value such as `emoji:🧘`, or null for a line icon.
+String? emojiOfIcon(String icon) => isEmojiIcon(icon) ? icon.substring(kEmojiPrefix.length) : null;
+
+String emojiIcon(String emoji) => '$kEmojiPrefix$emoji';
+
+/// The one emoji in what someone typed, or null. Letters, digits and other
+/// text are ignored; of several emoji the last one counts, so typing a new
+/// one replaces the old.
+String? parseEmoji(String input) {
+  String? found;
+  for (final c in input.characters) {
+    if (_isEmoji(c)) found = c;
+  }
+  return found;
+}
+
+/// Symbols below U+1F000 that are emoji without a variation selector.
+const Set<int> _bmpEmoji = {
+  0x231A, 0x231B, 0x23E9, 0x23EA, 0x23EB, 0x23EC, 0x23F0, 0x23F3, 0x25FD, 0x25FE, 0x2614, 0x2615, //
+  0x2648, 0x2649, 0x264A, 0x264B, 0x264C, 0x264D, 0x264E, 0x264F, 0x2650, 0x2651, 0x2652, 0x2653, //
+  0x267F, 0x2693, 0x26A1, 0x26AA, 0x26AB, 0x26BD, 0x26BE, 0x26C4, 0x26C5, 0x26CE, 0x26D4, 0x26EA, //
+  0x26F2, 0x26F3, 0x26F5, 0x26FA, 0x26FD, 0x2705, 0x270A, 0x270B, 0x2728, 0x274C, 0x274E, 0x2753, //
+  0x2754, 0x2755, 0x2757, 0x2795, 0x2796, 0x2797, 0x27B0, 0x27BF, 0x2B1B, 0x2B1C, 0x2B50, 0x2B55,
+};
+
+/// Whether one grapheme cluster is an emoji.
+bool _isEmoji(String cluster) {
+  final runes = cluster.runes.toList();
+  if (runes.isEmpty) return false;
+  final first = runes.first;
+  // pictographs, emoticons, transport, flags
+  if (first >= 0x1F000 && first <= 0x1FAFF) return true;
+  if (_bmpEmoji.contains(first)) return true;
+  // a symbol shown as an emoji (heart, sun), or a keycap
+  final symbol = (first >= 0x2190 && first <= 0x2BFF) || first == 0x00A9 || first == 0x00AE || first == 0x203C || first == 0x2049 || first == 0x2122 || first == 0x2139 || (first >= 0x3030 && first <= 0x3299);
+  if (symbol && runes.contains(0xFE0F)) return true;
+  return runes.length > 1 && runes.last == 0x20E3;
+}
+
+/// Lower case, umlauts and accents folded, so "zähne" finds "Zähne" and "zahne".
+String foldForSearch(String text) {
+  const from = 'äöüàáâèéêìíîòóôùúûçñ', to = 'aouaaaeeeiiiooouuucn';
+  final b = StringBuffer();
+  for (final ch in text.toLowerCase().characters) {
+    final i = ch.length == 1 ? from.indexOf(ch) : -1;
+    b.write(ch == 'ß' ? 'ss' : (i >= 0 ? to[i] : ch));
+  }
+  return b.toString();
+}
+
+final Map<String, List<String>> _searchWords = {
+  for (final e in kIconWords.entries) e.key: foldForSearch('${e.value.$1} ${e.value.$2} ${e.key.replaceAll('_', ' ')}').split(' '),
+};
+
+/// The picker icons that match [query], best first. Looks through the English
+/// and the German words of every icon, whatever the language of the app.
+/// Every word of the query has to match; a whole word beats the beginning of
+/// a word, which beats a match inside a word.
+List<String> searchIcons(String query, {Iterable<String>? within}) {
+  final tokens = foldForSearch(query).split(RegExp(r'[^a-z0-9]+')).where((t) => t.isNotEmpty).toList();
+  final pool = (within ?? kPickerIcons).toList();
+  if (tokens.isEmpty) return pool;
+  final hits = <(int, int, String)>[];
+  for (var i = 0; i < pool.length; i++) {
+    final words = _searchWords[pool[i]];
+    if (words == null) continue;
+    var total = 0;
+    for (final t in tokens) {
+      var best = -1;
+      for (var w = 0; w < words.length; w++) {
+        final word = words[w];
+        final kind = word == t ? 0 : (word.startsWith(t) ? 1 : (t.length >= 3 && word.contains(t) ? 2 : -1));
+        if (kind < 0) continue;
+        // words are listed from the most to the least fitting
+        final score = kind * 100 + (w < 99 ? w : 99);
+        if (best < 0 || score < best) best = score;
+      }
+      if (best < 0) {
+        total = -1;
+        break;
+      }
+      total += best;
+    }
+    if (total >= 0) hits.add((total, i, pool[i]));
+  }
+  hits.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+  return [for (final h in hits) h.$3];
+}
+
+/// A habit icon or a UI icon by its key, or the emoji of `emoji:…`, in a
+/// square of [size].
 class PixiIcon extends StatelessWidget {
   const PixiIcon(this.name, {super.key, this.size = 22, this.color = const Color(0xFF2A2521), this.stroke = 1.8});
 
@@ -73,12 +188,35 @@ class PixiIcon extends StatelessWidget {
   final Color color;
   final double stroke;
 
+  /// The Lucide drawings fill their 24 px grid to the edge, the hand drawn
+  /// icons leave more air. Drawn a little smaller, with the stroke widened
+  /// by the same factor, both sets look alike.
+  static const double _moreScale = .9, _moreShift = 1.2;
+
   @override
   Widget build(BuildContext context) {
+    final emoji = emojiOfIcon(name);
+    if (emoji != null) {
+      return SizedBox(
+        width: size,
+        height: size,
+        child: FittedBox(
+          child: Text(
+            emoji,
+            textScaler: TextScaler.noScaling,
+            style: TextStyle(fontSize: size, height: 1.15, color: const Color(0xFF000000), fontFamilyFallback: const ['Apple Color Emoji', 'Noto Color Emoji']),
+          ),
+        ),
+      );
+    }
     final hex = '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+    final more = kMoreIconPaths[name];
+    final shapes = more == null
+        ? kHandIconPaths[name] ?? kHandIconPaths['spark']
+        : '<g transform="translate($_moreShift $_moreShift) scale($_moreScale)" stroke-width="${(stroke / _moreScale).toStringAsFixed(3)}">$more</g>';
     final svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="$hex" '
         'stroke-opacity="${color.a.toStringAsFixed(3)}" stroke-width="$stroke" stroke-linecap="round" stroke-linejoin="round">'
-        '${kIconPaths[name] ?? kIconPaths['spark']}</svg>';
+        '$shapes</svg>';
     return SvgPicture.string(svg, width: size, height: size);
   }
 }

@@ -177,7 +177,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context), data = ref.watch(appProvider), set = data.settings, accent = ref.watch(accentProvider);
-    final reminders = data.active.where((h) => h.reminder).length;
+    final reminders = data.active.where((h) => h.reminders.isNotEmpty).length + (set.checkIn ? 1 : 0);
 
     return Scaffold(
       body: SafeArea(

@@ -1,12 +1,15 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../core/reminders.dart';
 import '../models/habit.dart';
 
-/// One reminder per habit, on the days it is planned for.
+/// The reminders of the habits and the daily check-in.
 class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
@@ -70,12 +73,41 @@ class NotificationService {
     return true;
   }
 
-  /// Replaces all scheduled reminders with those of [habits]. A habit with
-  /// fixed weekdays reminds on those days, a weekly or monthly goal every day.
-  Future<void> syncHabits(List<Habit> habits) async {
+  /// What this run of the app has scheduled, by id. null until the first
+  /// sync, which starts from a clean slate.
+  Map<int, PlannedNotification>? _scheduled;
+  AppData? _next;
+  bool _running = false;
+
+  /// Tests and the desktop have no notifications.
+  bool get _available => !kIsWeb && (Platform.isIOS || Platform.isAndroid);
+
+  /// Brings the waiting notifications in line with [data]: the reminders of
+  /// the habits and the daily check-in, as single notifications for the next
+  /// days (core/reminders.dart, reminderPlan). Call it after every change,
+  /// on start and on every return: it only touches what differs.
+  ///
+  /// Calls that come in while one is running are folded into one run with
+  /// the newest data.
+  Future<void> sync(AppData data) async {
+    if (!_available) return;
+    _next = data;
+    if (_running) return;
+    _running = true;
+    try {
+      while (_next != null) {
+        final d = _next!;
+        _next = null;
+        await _apply(d);
+      }
+    } finally {
+      _running = false;
+    }
+  }
+
+  Future<void> _apply(AppData data) async {
     try {
       await init();
-      await _plugin.cancelAll();
       const details = NotificationDetails(
         android: AndroidNotificationDetails('pixi_habits', 'Habits',
             channelDescription: 'Reminders for your habits',
@@ -83,34 +115,38 @@ class NotificationService {
             priority: Priority.defaultPriority),
         iOS: DarwinNotificationDetails(),
       );
-      final now = tz.TZDateTime.now(tz.local);
-      var slot = 0, used = 0;
-      for (final h in habits) {
-        final base = slot++ * 10;
-        if (!h.reminder) continue;
-        final days = h.period == GoalPeriod.day ? h.days : const [1, 2, 3, 4, 5, 6, 7];
-        // every day needs one repeating notification, single weekdays one each
-        final daily = days.length == 7;
-        for (final wd in daily ? const [0] : days) {
-          if (++used > 60) return; // iOS keeps at most 64 pending notifications
-          var when = tz.TZDateTime(tz.local, now.year, now.month, now.day, h.remHour, h.remMinute);
-          while ((!daily && when.weekday != wd) || !when.isAfter(now)) {
-            when = when.add(const Duration(days: 1));
-          }
-          await _plugin.zonedSchedule(
-            base + wd,
-            h.name,
-            h.note.isEmpty ? null : h.note,
-            when,
-            details,
-            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-            uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-            matchDateTimeComponents: daily ? DateTimeComponents.time : DateTimeComponents.dayOfWeekAndTime,
-          );
-        }
+      final now = DateTime.now();
+      final lang = PlatformDispatcher.instance.locale.languageCode == 'de' ? 'de' : 'en';
+      final plan = reminderPlan(data, now: now, lang: lang);
+      final want = {for (final p in plan) p.id: p};
+      if (_scheduled == null) {
+        await _plugin.cancelAll();
+        _scheduled = {};
+      }
+      final have = _scheduled!;
+      for (final old in have.values.toList()) {
+        if (want[old.id]?.signature == old.signature) continue;
+        // one that has already been shown stays in the notification centre
+        if (old.when.isAfter(now)) await _plugin.cancel(old.id);
+        have.remove(old.id);
+      }
+      for (final p in plan) {
+        if (have.containsKey(p.id)) continue;
+        final w = p.when;
+        await _plugin.zonedSchedule(
+          p.id,
+          p.title,
+          p.body,
+          tz.TZDateTime(tz.local, w.year, w.month, w.day, w.hour, w.minute),
+          details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        );
+        have[p.id] = p;
       }
     } catch (e) {
       debugPrint('Scheduling reminders failed: $e');
+      _scheduled = null; // start from a clean slate next time
     }
   }
 }

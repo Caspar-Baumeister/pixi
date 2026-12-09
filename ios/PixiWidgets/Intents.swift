@@ -2,7 +2,9 @@ import AppIntents
 import WidgetKit
 
 /// The check button of the widgets: sets or removes today's check mark of one
-/// habit without opening the app. Runs in the widget extension.
+/// habit without opening the app. For a quit habit, whose today is clean by
+/// default, it enters today's slip or takes it back. Runs in the widget
+/// extension.
 struct ToggleHabitIntent: AppIntent {
   static var title: LocalizedStringResource = "Tick off habit"
   static var isDiscoverable = false
