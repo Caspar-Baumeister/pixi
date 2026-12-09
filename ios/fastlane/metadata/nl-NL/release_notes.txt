@@ -1,1 +1,1 @@
-Pixi heeft een nieuwe look: de kat is nu met inkt getekend en heeft nieuwe, met de hand getekende animaties. Er is ook een nieuw app-icoon, en de app is veel kleiner geworden.
+Pixi 2.0 is een nieuwe app. Het is nu een habit tracker: één jaarcirkel per gewoonte, afvinken direct vanuit de widget, gewoontes om af te leren, herinneringen, statistieken en je jaaroverzicht.

@@ -1,1 +1,1 @@
-O Pixi tem um novo visual: o gato é agora desenhado a tinta, com novas animações feitas à mão. Há também um novo ícone, e a app ficou muito mais leve.
+O Pixi 2.0 é uma app nova. Agora é um registo de hábitos: um círculo do ano por hábito, marcação diretamente no widget, hábitos para deixar, lembretes, estatísticas e a retrospetiva do teu ano.

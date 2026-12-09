@@ -1,28 +1,33 @@
-Hela ditt år i en enda bild. En fråga varje morgon, en färg varje dag. Efter några veckor ser du vad som verkligen präglar dina dagar.
+Dina vanor, ett helt år i en enda bild. Varje vana får sin egen cirkel, varje dag sin egen ruta. Bocka av dagen och se hur året fylls i.
 
-Pixi är en humörtracker i "Year in Pixels" stil med en liten tecknad katt som frågar hur gårdagen var. Tryck på en färg, klart. Varje dag blir en pixel, varje år en lysande bild som du gärna tittar på.
+Pixi är en habit tracker för dig som gillar att se dina framsteg. Skaffa goda vanor, bryt dåliga och håll dina nyårslöften längre än till januari. Inget konto, ingen reklam, inget krångel.
 
-EN FRÅGA, 15 SEKUNDER
-• En mjuk påminnelse varje morgon
-• Tryck på en färg. Inget skrivande, ingen press
-• Missat en dag? Fyll i den senare
+ETT TRYCK OM DAGEN
+• Bocka av en vana i appen eller direkt i en widget
+• Tryck och håll för att ange hur mycket: lite, en del eller allt
+• Missat en dag? Fyll i den i efterhand och lägg till en anteckning
 
-MER ÄN BARA HUMÖR
-• Mallar för humör, sömn, drömmar, energi, mens, smärta, träning, alkohol, meditation, läsning, vatten, skärmtid, tacksamhet och mer
-• Eller skapa din egen karta med egen fråga, egna färger och nivåer
+SKAFFA GODA VANOR, BRYT DÅLIGA
+• Varje dag, några gånger i veckan eller några gånger i månaden
+• För vanor du vill sluta med räknar Pixi dina rena dagar. Ett återfall är ett tryck
+• 419 ikoner, alla emojier och en färg per vana
 
-SE VAD SOM HÖR IHOP
-• Pixi visar vilka färger som dyker upp tillsammans, som vilsamma nätter och strålande dagar
-• Din månad jämförd med den förra, och vad som sticker ut på vilken veckodag
+WIDGETAR OCH PÅMINNELSER
+• Widgetar på hemskärmen för en vana eller för hela din dag
+• Påminnelser på dina tider, på dina veckodagar. Tysta så fort vanan är avklarad
+• En daglig avstämning som bara hör av sig när något återstår
 
-DITT ÅR SOM AFFISCH
-• Varje karta som ett runt årshjul, att dela eller hänga på väggen
+SE DITT ÅR
+• Sviter, genomförandegrad, bästa månad och bästa veckodag
+• Din årssammanfattning som en story att dela
+• Varje cirkel som affisch, att dela eller hänga på väggen
 
 PRIVAT FRÅN BÖRJAN
-• Inget konto, ingen reklam. Dina uppgifter stannar på din enhet
+• Inget konto, ingen reklam. Dina vanor stannar på din enhet
+• Export och import som CSV eller JSON
 
-PIXI PREMIUM
-Pixi Premium låser upp hela appen: obegränsat antal kartor, alla mallar, statistik och samband, årshjulet och affischen. Prova månadsplanen gratis i 7 dagar eller betala en gång för livstidsåtkomst.
+PIXI PRO
+Pixi är gratis med upp till 4 vanor, för alltid. Pixi Pro låser upp obegränsat antal vanor, fler påminnelser per vana och alla färgteman: prova månadsplanen gratis i 7 dagar eller betala en gång för livstidsåtkomst.
 Månadsprenumerationen förnyas automatiskt om den inte sägs upp minst 24 timmar innan den aktuella perioden tar slut. Betalningen dras från ditt Apple-konto. Du kan hantera eller säga upp den i inställningarna för ditt App Store-konto.
 
 Användarvillkor: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

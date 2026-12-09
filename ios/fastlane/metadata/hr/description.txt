@@ -1,28 +1,33 @@
-Cijela tvoja godina na jednoj slici. Jedno pitanje svako jutro, jedna boja svaki dan. Nakon nekoliko tjedana vidiš što zaista oblikuje tvoje dane.
+Tvoje navike, cijela godina na prvi pogled. Svaka navika dobiva svoj krug, svaki dan svoje polje. Označi današnji dan i gledaj kako se godina popunjava.
 
-Pixi je praćenje raspoloženja u stilu "Year in Pixels" s malom nacrtanom mačkom koja pita kakav je bio jučerašnji dan. Dodirni boju i gotovo. Svaki dan postaje piksel, svaka godina blistava slika koju rado gledaš.
+Pixi je habit tracker za sve koji vole vidjeti svoj napredak. Stvaraj dobre navike, riješi se loših i drži se novogodišnjih odluka dulje od siječnja. Bez računa, bez oglasa, bez suvišnih stvari.
 
-JEDNO PITANJE, 15 SEKUNDI
-• Nježan podsjetnik svako jutro
-• Dodirni boju. Bez pisanja, bez pritiska
-• Propustio si dan? Popuni ga kasnije
+JEDAN DODIR DNEVNO
+• Označi naviku u aplikaciji ili izravno iz widgeta
+• Pritisni i drži pa odaberi koliko je bilo: malo, nešto ili sve
+• Propušten dan? Upiši ga naknadno i dodaj bilješku
 
-VIŠE OD RASPOLOŽENJA
-• Predlošci za raspoloženje, san, snove, energiju, menstruaciju, bol, trening, alkohol, meditaciju, čitanje, vodu, vrijeme pred ekranom, zahvalnost i još mnogo toga
-• Ili izradi vlastitu kartu s vlastitim pitanjem, bojama i razinama
+STVARAJ DOBRE NAVIKE, RIJEŠI SE LOŠIH
+• Svaki dan, nekoliko puta tjedno ili nekoliko puta mjesečno
+• Kod navika kojih se rješavaš Pixi broji tvoje čiste dane. Kiks bilježiš jednim dodirom
+• 419 ikona, svi emojiji i jedna boja po navici
 
-POGLEDAJ ŠTO IDE ZAJEDNO
-• Pixi pokazuje koje se boje pojavljuju zajedno, poput odmornih noći i blistavih dana
-• Tvoj mjesec u usporedbi s prethodnim i što se ističe kojeg dana u tjednu
+WIDGETI I PODSJETNICI
+• Widgeti za početni zaslon, za jednu naviku ili za cijeli tvoj dan
+• Podsjetnici u tvoje vrijeme, tvojim danima u tjednu. Utihnu čim je navika obavljena
+• Dnevna provjera koja se javlja samo kad je nešto još ostalo
 
-TVOJA GODINA KAO POSTER
-• Svaka karta kao okrugli kotač godine, za dijeljenje ili za zid
+POGLEDAJ SVOJU GODINU
+• Nizovi, postotak uspješnosti, najbolji mjesec i najbolji dan u tjednu
+• Pregled tvoje godine kao priča koju možeš podijeliti
+• Svaki krug kao poster, za dijeljenje ili za zid
 
 PRIVATNO OD POČETKA
-• Bez računa, bez oglasa. Tvoji podaci ostaju na tvom uređaju
+• Bez računa, bez oglasa. Tvoje navike ostaju na tvom uređaju
+• Izvoz i uvoz u CSV ili JSON formatu
 
-PIXI PREMIUM
-Pixi Premium otključava cijelu aplikaciju: neograničen broj karata, sve predloške, statistiku i povezanosti, kotač godine i poster. Isprobaj mjesečni plan besplatno 7 dana ili plati jednom za doživotni pristup.
+PIXI PRO
+Pixi je zauvijek besplatan za do 4 navike. Pixi Pro otključava neograničen broj navika, više podsjetnika po navici i sve teme boja: isprobaj mjesečni plan besplatno 7 dana ili plati jednom za doživotni pristup.
 Mjesečna pretplata automatski se obnavlja ako se ne otkaže najmanje 24 sata prije kraja trenutnog razdoblja. Plaćanje se naplaćuje s tvog Apple računa. Pretplatom možeš upravljati ili je otkazati u postavkama svog App Store računa.
 
 Uvjeti korištenja: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

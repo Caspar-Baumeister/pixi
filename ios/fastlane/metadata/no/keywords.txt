@@ -1,1 +1,1 @@
-år,habit,dagbok,vaner,energi,katt,søt,farger,trivsel,egenomsorg,stress,psykisk,helse
+vane,rutine,streak,sjekkliste,dagsplan,disiplin,egenomsorg,motivasjon,kalender,slutte,widget,daglig

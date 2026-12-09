@@ -1,1 +1,1 @@
-Pixi change de look : le chat est maintenant dessiné à l'encre, avec de nouvelles animations faites à la main. Nouvelle icône aussi, et l'app est beaucoup plus légère.
+Pixi 2.0 est une nouvelle appli. C'est maintenant un suivi d'habitudes : un cercle de l'année par habitude, un geste sur le widget pour cocher ta journée, des habitudes à arrêter, des rappels, des statistiques et la rétrospective de ton année.

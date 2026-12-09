@@ -1,1 +1,1 @@
-rok,habit,pocity,návyky,energia,mačka,roztomilé,farby,pohoda,stres,duševné,zdravie
+návyk,zvyk,zvyky,cieľ,novoročné,séria,zoznam,úloh,plánovač,disciplína,motivácia,kalendár,widget,rok

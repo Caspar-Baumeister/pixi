@@ -1,28 +1,33 @@
-Tot anul tău într-o singură imagine. O întrebare în fiecare dimineață, o culoare pe zi. După câteva săptămâni vezi ce îți marchează cu adevărat zilele.
+Obiceiurile tale, un an întreg dintr-o privire. Fiecare obicei are cercul lui, fiecare zi are căsuța ei. Bifează ziua de azi și privește cum se umple anul.
 
-Pixi este un tracker de dispoziție în stilul "Year in Pixels", cu o pisicuță desenată care te întreabă cum a fost ieri. Atinge o culoare și gata. Fiecare zi devine un pixel, fiecare an o imagine luminoasă pe care îți place să o privești.
+Pixi este un habit tracker pentru cei cărora le place să își vadă progresul. Formează-ți obiceiuri bune, scapă de cele rele și ține-te de rezoluțiile de Anul Nou și după ianuarie. Fără cont, fără reclame, fără lucruri inutile.
 
-O ÎNTREBARE, 15 SECUNDE
-• Un memento blând în fiecare dimineață
-• Atinge o culoare. Fără scris, fără presiune
-• Ai ratat o zi? Complet-o mai târziu
+O ATINGERE PE ZI
+• Bifează un obicei în aplicație sau direct dintr-un widget
+• Ține apăsat ca să spui cât ai făcut: puțin, o parte sau tot
+• Ai ratat o zi? Completeaz-o mai târziu și adaugă o notiță
 
-MAI MULT DECÂT DISPOZIȚIA
-• Șabloane pentru dispoziție, somn, vise, energie, ciclu, durere, antrenament, alcool, meditație, lectură, apă, timp petrecut pe ecran, recunoștință și altele
-• Sau creează propria hartă, cu propria întrebare, culori și niveluri
+FORMEAZĂ OBICEIURI BUNE, RENUNȚĂ LA CELE RELE
+• În fiecare zi, de câteva ori pe săptămână sau de câteva ori pe lună
+• La obiceiurile la care renunți, Pixi îți numără zilele curate. O scăpare se notează cu o atingere
+• 419 pictograme, toate emoji-urile și o culoare pentru fiecare obicei
 
-VEZI CE MERGE ÎMPREUNĂ
-• Pixi îți arată ce culori apar împreună, precum nopțile odihnitoare și zilele radioase
-• Luna ta comparată cu cea anterioară și ce iese în evidență în fiecare zi a săptămânii
+WIDGETURI ȘI MEMENTOURI
+• Widgeturi pe ecranul principal pentru un obicei sau pentru toată ziua ta
+• Mementouri la orele tale, în zilele tale. Tac imediat ce obiceiul e bifat
+• O verificare zilnică, care te anunță doar când a mai rămas ceva de făcut
 
-ANUL TĂU CA POSTER
-• Fiecare hartă ca o roată a anului, de distribuit sau de pus pe perete
+VEZI-ȚI ANUL
+• Serii, rată de reușită, cea mai bună lună și cea mai bună zi a săptămânii
+• Retrospectiva anului tău, ca o poveste pe care o poți distribui
+• Fiecare cerc ca poster, de distribuit sau de pus pe perete
 
 PRIVAT DE LA ÎNCEPUT
-• Fără cont, fără reclame. Datele tale rămân pe dispozitivul tău
+• Fără cont, fără reclame. Obiceiurile tale rămân pe dispozitivul tău
+• Export și import în format CSV sau JSON
 
-PIXI PREMIUM
-Pixi Premium deblochează întreaga aplicație: hărți nelimitate, toate șabloanele, statisticile și conexiunile, roata anului și posterul. Încearcă abonamentul lunar gratuit timp de 7 zile sau plătește o singură dată pentru acces pe viață.
+PIXI PRO
+Pixi este gratuit cu până la 4 obiceiuri, pentru totdeauna. Pixi Pro deblochează obiceiuri nelimitate, mai multe mementouri pentru fiecare obicei și toate temele de culoare: încearcă abonamentul lunar gratuit timp de 7 zile sau plătește o singură dată pentru acces pe viață.
 Abonamentul lunar se reînnoiește automat, cu excepția cazului în care este anulat cu cel puțin 24 de ore înainte de sfârșitul perioadei curente. Plata se face din contul tău Apple. Îl poți gestiona sau anula din setările contului tău App Store.
 
 Termeni de utilizare: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

@@ -1,1 +1,1 @@
-år,habit,dagbog,vaner,energi,kat,sød,farver,trivsel,selvomsorg,stress,mental,sundhed
+vane,rutine,nytårsforsæt,streak,tjekliste,dagsplan,disciplin,selvomsorg,motivation,kalender,widget

@@ -1,1 +1,1 @@
-Pixi estrena imatge: el gat ara està dibuixat amb tinta i té noves animacions fetes a mà. També hi ha una icona nova, i l'app ocupa molt menys.
+Pixi 2.0 és una app nova. Ara és un registre d'hàbits: un cercle de l'any per hàbit, marcar el dia directament des del giny, hàbits per deixar, recordatoris, estadístiques i el resum del teu any.

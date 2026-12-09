@@ -1,28 +1,33 @@
-Koko vuotesi yhdessä kuvassa. Yksi kysymys joka aamu, yksi väri päivässä. Muutaman viikon päästä näet, mikä todella muovaa päiviäsi.
+Tapasi ja koko vuosi yhdellä silmäyksellä. Jokainen tapa saa oman ympyränsä ja jokainen päivä oman ruutunsa. Kuittaa tämä päivä ja katso, kuinka vuosi täyttyy.
 
-Pixi on "Year in Pixels" tyylinen mielialan seuranta, jossa pieni piirretty kissa kysyy, millainen eilinen oli. Napauta väriä, valmis. Jokaisesta päivästä tulee pikseli ja jokaisesta vuodesta hehkuva kuva, jota katsot mielelläsi.
+Pixi on tapojen seurantasovellus sinulle, joka haluat nähdä edistymisesi. Rakenna hyviä tapoja, pääse eroon huonoista ja pidä uudenvuodenlupauksesi tammikuuta pidempään. Ei tiliä, ei mainoksia, ei mitään turhaa.
 
-YKSI KYSYMYS, 15 SEKUNTIA
-• Lempeä muistutus joka aamu
-• Napauta väriä. Ei kirjoittamista, ei paineita
-• Jäikö päivä väliin? Täytä se myöhemmin
+YKSI NAPAUTUS PÄIVÄSSÄ
+• Kuittaa tapa sovelluksessa tai suoraan widgetistä
+• Paina pitkään ja kerro, kuinka paljon: vähän, jonkin verran tai kaikki
+• Jäikö päivä väliin? Täytä se myöhemmin ja lisää muistiinpano
 
-PALJON MUUTAKIN KUIN MIELIALA
-• Mallipohjat mielialalle, unelle, unille, energialle, kuukautisille, kivulle, treenille, alkoholille, meditaatiolle, lukemiselle, vedelle, ruutuajalle, kiitollisuudelle ja muulle
-• Tai luo oma karttasi omalla kysymyksellä, väreillä ja tasoilla
+RAKENNA HYVIÄ TAPOJA, KARSI HUONOT
+• Joka päivä, muutaman kerran viikossa tai muutaman kerran kuussa
+• Lopetettavissa tavoissa Pixi laskee puhtaat päiväsi. Lipsahdus on yksi napautus
+• 419 kuvaketta, kaikki emojit ja oma väri jokaiselle tavalle
 
-NÄE, MIKÄ KUULUU YHTEEN
-• Pixi näyttää, mitkä värit esiintyvät yhdessä, kuten levolliset yöt ja säteilevät päivät
-• Kuukautesi verrattuna edelliseen ja mikä erottuu minäkin viikonpäivänä
+WIDGETIT JA MUISTUTUKSET
+• Koti-valikon widgetit yhdelle tavalle tai koko päivällesi
+• Muistutukset omiin kellonaikoihisi ja omille viikonpäivillesi. Hiljaa heti, kun tapa on tehty
+• Päivittäinen tarkistus, joka muistuttaa vain, kun jotain on vielä tekemättä
 
-VUOTESI JULISTEENA
-• Jokainen kartta pyöreänä vuosikiekkona, jaettavaksi tai seinälle
+NÄE VUOTESI
+• Putket, onnistumisprosentti, paras kuukausi ja paras viikonpäivä
+• Vuosikatsaus tarinana, jonka voit jakaa
+• Jokainen ympyrä julisteena, jaettavaksi tai seinälle
 
 YKSITYINEN ALUSTA ALKAEN
-• Ei tiliä, ei mainoksia. Tietosi pysyvät laitteellasi
+• Ei tiliä, ei mainoksia. Tapasi pysyvät laitteellasi
+• Vienti ja tuonti CSV- tai JSON-muodossa
 
-PIXI PREMIUM
-Pixi Premium avaa koko sovelluksen: rajattomat kartat, kaikki mallipohjat, tilastot ja yhteydet, vuosikiekon ja julisteen. Kokeile kuukausitilausta 7 päivää ilmaiseksi tai maksa kerran ja saat käyttöoikeuden pysyvästi.
+PIXI PRO
+Pixi on ilmainen enintään 4 tavalla, pysyvästi. Pixi Pro avaa rajattoman määrän tapoja, enemmän muistutuksia tapaa kohden ja kaikki väriteemat: kokeile kuukausitilausta 7 päivää ilmaiseksi tai maksa kerran ja saat käyttöoikeuden pysyvästi.
 Kuukausitilaus uusiutuu automaattisesti, ellei sitä peruta vähintään 24 tuntia ennen nykyisen jakson päättymistä. Maksu veloitetaan Apple-tililtäsi. Voit hallita tai perua tilauksen App Store tilisi asetuksissa.
 
 Käyttöehdot: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

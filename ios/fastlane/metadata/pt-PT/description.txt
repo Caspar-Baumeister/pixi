@@ -1,28 +1,33 @@
-O teu ano inteiro numa só imagem. Uma pergunta todas as manhãs, uma cor por dia. Ao fim de algumas semanas, vês o que realmente marca os teus dias.
+Os teus hábitos, um ano inteiro num só olhar. Cada hábito tem o seu próprio círculo, cada dia a sua própria peça. Marca o dia de hoje e vê o ano a preencher-se.
 
-O Pixi é um registo de humor ao estilo "Year in Pixels" com um gatinho desenhado que te pergunta como correu ontem. Toca numa cor e está feito. Cada dia torna-se um píxel, cada ano uma imagem luminosa que vais adorar ver.
+O Pixi é uma app de hábitos para quem gosta de ver o seu progresso. Cria bons hábitos, deixa os maus e mantém as tuas resoluções de Ano Novo para lá de janeiro. Sem conta, sem anúncios, sem complicações.
 
-UMA PERGUNTA, 15 SEGUNDOS
-• Um lembrete suave todas as manhãs
-• Toca numa cor. Nada para escrever, sem pressão
-• Falhaste um dia? Preenche mais tarde
+UM TOQUE POR DIA
+• Marca um hábito na app ou diretamente no widget
+• Mantém premido para dizer quanto: um pouco, uma parte ou tudo
+• Falhaste um dia? Preenche mais tarde e adiciona uma nota
 
-MUITO MAIS DO QUE O HUMOR
-• Modelos para humor, sono, sonhos, energia, menstruação, dor, treino, álcool, meditação, leitura, água, tempo de ecrã, gratidão e muito mais
-• Ou cria o teu próprio mapa com a tua pergunta, as tuas cores e os teus níveis
+CRIA BONS HÁBITOS, DEIXA OS MAUS
+• Todos os dias, algumas vezes por semana ou algumas vezes por mês
+• Nos hábitos para deixar, o Pixi conta os teus dias limpos. Um deslize regista-se com um toque
+• 419 ícones, todos os emojis e uma cor por hábito
 
-VÊ O QUE ANDA JUNTO
-• O Pixi mostra que cores aparecem juntas, como noites repousantes e dias radiantes
-• O teu mês comparado com o anterior e o que se destaca em cada dia da semana
+WIDGETS E LEMBRETES
+• Widgets no ecrã principal, para um hábito ou para o teu dia inteiro
+• Lembretes às tuas horas, nos teus dias da semana. Em silêncio assim que o hábito está feito
+• Um check-in diário que só aparece quando ainda falta alguma coisa
 
-O TEU ANO COMO POSTER
-• Cada mapa como uma roda do ano, para partilhar ou pendurar na parede
+VÊ O TEU ANO
+• Sequências, taxa de conclusão, melhor mês e melhor dia da semana
+• A retrospetiva do teu ano como uma história para partilhar
+• Cada círculo como poster, para partilhar ou pendurar na parede
 
 PRIVADO DESDE O INÍCIO
-• Sem conta, sem anúncios. Os teus dados ficam no teu dispositivo
+• Sem conta, sem anúncios. Os teus hábitos ficam no teu dispositivo
+• Exporta e importa em CSV ou JSON
 
-PIXI PREMIUM
-O Pixi Premium desbloqueia a app inteira: mapas ilimitados, todos os modelos, estatísticas e ligações, a roda do ano e o poster. Experimenta o plano mensal grátis durante 7 dias ou paga uma única vez para acesso vitalício.
+PIXI PRO
+O Pixi é gratuito até 4 hábitos, para sempre. O Pixi Pro desbloqueia hábitos ilimitados, mais lembretes por hábito e todos os temas de cores: experimenta o plano mensal grátis durante 7 dias ou paga uma única vez para acesso vitalício.
 A subscrição mensal renova-se automaticamente, a menos que seja cancelada pelo menos 24 horas antes do fim do período atual. O pagamento é cobrado na tua conta Apple. Podes geri-la ou cancelá-la nas definições da tua conta da App Store.
 
 Termos de utilização: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

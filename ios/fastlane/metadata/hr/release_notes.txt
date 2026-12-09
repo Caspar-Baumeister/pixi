@@ -1,1 +1,1 @@
-Pixi ima novi izgled: mačka je sada nacrtana tušem i ima nove, ručno crtane animacije. Nova je i ikona, a aplikacija je puno manja.
+Pixi 2.0 je nova aplikacija. Sada je to habit tracker: godišnji krug za svaku naviku, označavanje izravno iz widgeta, navike kojih se želiš riješiti, podsjetnici, statistika i pregled tvoje godine.

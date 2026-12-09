@@ -1,1 +1,1 @@
-Pixi har fået et nyt udseende: katten er nu tegnet med tusch og har nye håndtegnede animationer. Der er også et nyt appikon, og appen fylder meget mindre.
+Pixi 2.0 er en ny app. Pixi er nu en habit tracker: ét årshjul per vane, kryds af direkte i widgetten, vaner du vil af med, påmindelser, statistik og dit tilbageblik på året.

@@ -1,28 +1,33 @@
-Setahun penuh dalam satu gambar. Satu pertanyaan setiap pagi, satu warna setiap hari. Setelah beberapa minggu, kamu akan melihat apa yang benar-benar membentuk hari-harimu.
+Kebiasaanmu, setahun penuh dalam sekali lihat. Setiap kebiasaan punya lingkarannya sendiri, setiap hari punya petaknya sendiri. Centang hari ini dan lihat tahunmu terisi.
 
-Pixi adalah pelacak mood bergaya "Year in Pixels" dengan kucing kecil bergambar tangan yang bertanya bagaimana harimu kemarin. Ketuk satu warna, selesai. Setiap hari menjadi satu piksel, setiap tahun menjadi gambar bercahaya yang senang kamu pandangi.
+Pixi adalah pelacak kebiasaan untuk kamu yang suka melihat kemajuanmu sendiri. Bangun kebiasaan baik, hentikan kebiasaan buruk, dan jaga resolusi Tahun Barumu tetap berjalan setelah Januari. Tanpa akun, tanpa iklan, tanpa hal yang tidak perlu.
 
-SATU PERTANYAAN, 15 DETIK
-• Pengingat lembut setiap pagi
-• Ketuk satu warna. Tanpa mengetik, tanpa tekanan
-• Terlewat sehari? Isi nanti saja
+SATU KETUKAN SEHARI
+• Centang kebiasaan di aplikasi atau langsung dari widget
+• Tekan dan tahan untuk mencatat seberapa banyak: sedikit, sebagian, atau semuanya
+• Terlewat sehari? Isi nanti dan tambahkan catatan
 
-LEBIH DARI SEKADAR MOOD
-• Template untuk mood, tidur, mimpi, energi, haid, nyeri, olahraga, alkohol, meditasi, membaca, minum air, waktu layar, rasa syukur, dan lainnya
-• Atau buat peta sendiri dengan pertanyaan, warna, dan tingkatanmu sendiri
+BANGUN KEBIASAAN BAIK, HENTIKAN YANG BURUK
+• Setiap hari, beberapa kali seminggu, atau beberapa kali sebulan
+• Kebiasaan yang ingin dihentikan menghitung hari bersihmu. Kalau tergelincir, cukup satu ketukan
+• 419 ikon, semua emoji, dan satu warna untuk tiap kebiasaan
 
-LIHAT APA YANG SALING BERKAITAN
-• Pixi menunjukkan warna mana yang sering muncul bersamaan, seperti malam yang nyenyak dan hari yang cerah
-• Bulan ini dibandingkan bulan lalu, dan apa yang menonjol di setiap hari dalam seminggu
+WIDGET DAN PENGINGAT
+• Widget Layar Utama untuk satu kebiasaan atau untuk seluruh harimu
+• Pengingat di jam pilihanmu, di hari pilihanmu. Diam begitu kebiasaan selesai
+• Check-in harian yang hanya muncul kalau masih ada yang belum selesai
 
-TAHUNMU SEBAGAI POSTER
-• Setiap peta sebagai roda tahunan yang bulat, untuk dibagikan atau dipajang di dinding
+LIHAT TAHUNMU
+• Streak, tingkat penyelesaian, bulan terbaik, dan hari terbaik dalam seminggu
+• Kilas balik tahunmu sebagai cerita yang bisa dibagikan
+• Setiap lingkaran sebagai poster, untuk dibagikan atau dipajang di dinding
 
 PRIVAT SEJAK AWAL
-• Tanpa akun, tanpa iklan. Catatanmu tetap di perangkatmu
+• Tanpa akun, tanpa iklan. Kebiasaanmu tetap di perangkatmu
+• Ekspor dan impor sebagai CSV atau JSON
 
-PIXI PREMIUM
-Pixi Premium membuka seluruh aplikasi: peta tanpa batas, semua templat, statistik dan keterkaitan, roda tahunan, dan poster. Coba paket bulanan gratis selama 7 hari, atau bayar sekali untuk akses seumur hidup.
+PIXI PRO
+Pixi gratis hingga 4 kebiasaan, selamanya. Pixi Pro membuka kebiasaan tanpa batas, lebih banyak pengingat untuk tiap kebiasaan, dan semua tema warna: coba paket bulanan gratis selama 7 hari, atau bayar sekali untuk akses seumur hidup.
 Langganan bulanan diperpanjang secara otomatis kecuali dibatalkan paling lambat 24 jam sebelum akhir periode saat ini. Pembayaran ditagihkan ke Akun Apple kamu. Kamu dapat mengelola atau membatalkannya di pengaturan akun App Store.
 
 Ketentuan Penggunaan: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

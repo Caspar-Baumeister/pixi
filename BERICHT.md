@@ -381,3 +381,56 @@ Die übrigen Sprachen tragen noch die Namen von 1.x.
 5. Im Emoji-Reiter öffnet sich die Buchstabentastatur, man muss selbst auf Emoji umschalten.
 6. Screenshots: Caspar schaut auf die Übersicht. Offen sind die Überschrift von Bild 3 (neu, "Build habits. Break bad ones." und "Angewöhnen. Oder abgewöhnen.") und die gelbe Karte in Bild 8.
 7. Store: Beschreibung, Neuigkeiten, Namen der übrigen Sprachen, Texte der beiden Käufe, Review-Screenshots, neue Screenshots hochladen. Einreichen nur mit Caspars Ja.
+
+## 12. Update: Widget-Haken ohne Erinnerung, Zitate im Onboarding, Bernstein statt Rosa, neue Screenshots, Store-Runde (9. Dezember 2026)
+
+### 12.1 Entscheidungen (Caspar)
+- Screenshots: Telefone nie angeschnitten, ein ganzes Telefon reicht. "Every habit gets its own color" ist Bild 4. Der große Kreis zeigt in der Mitte den Haken statt "23 days". Neujahrsvorsätze stehen auf dem ersten Bild, "Your day, your year" entfällt.
+- Icon: Bernstein ist richtig (keine Änderung).
+- Wer im Widget abhakt, bekommt am selben Tag keine Erinnerung mehr.
+- Aufhör-Gewohnheiten zählen wie bei HabitKit: jeder saubere Tag zählt, die Serie sind saubere Tage in Folge. Pixi macht das bereits so, keine Änderung.
+- Onboarding: zwei Zitate, Buttons nicht mehr rosa, passender Startbildschirm, größerer Haken auf der ersten Seite.
+- Store-Runde ja, Einreichen noch heute.
+
+### 12.2 Gebaut
+- **Widget und Erinnerung:** Ein Haken im Widget nimmt die heute noch wartenden Erinnerungen dieser Gewohnheit selbst aus der Warteschlange (`PixiStore.silencedReminders` in `ios/Shared/PixiWidgetShared.swift`, Aufruf in `ToggleHabitIntent`). Ist danach nichts mehr offen, fällt auch der tägliche Check-in weg. Die Widget-Erweiterung sieht dieselbe Mitteilungszentrale wie die App. Die Kennungen folgen `_id` in `lib/core/reminders.dart` (Tage seit 1.1.2020 mal 100000, plus Platz in der Liste mal vier plus Nummer der Erinnerung). Ein Dart-Test und ein Swift-Check halten beide Seiten zusammen.
+- **Zitate:** zwei neue Seiten im Onboarding (jetzt elf Schritte), groß in Fraunces gesetzt. Nach dem Willkommen "We are what we repeatedly do. Excellence, then, is not an act, but a habit." Nach dem ersten Haken "You fall to the level of your systems." mit Pixis eigenen Sätzen davor und danach.
+- **Farbe:** Hauptbuttons in Onboarding, Paywall und Feedback sind dunkel (Tinte). Standard-Akzent ist Bernstein statt Rosé (Reihenfolge der Themen: Aprikose, Koralle, Rosé, Pflaume, Petrol). Fortschrittsbalken, Auswahl und Häkchen folgen dem Akzent.
+- **Startbildschirm:** das Launch-Bild ist jetzt der Kreis des Icons (Bernstein mit Haken) auf dem Papierton.
+- **Willkommen:** der Haken in der Kreismitte ist knapp anderthalbmal so groß, der Strich wächst mit.
+
+### 12.3 Zitate und Quellen
+- "We are what we repeatedly do. Excellence, then, is not an act, but a habit." stammt von Will Durant, The Story of Philosophy (1926), aus seinem Kapitel über Aristoteles. Es wird meist Aristoteles zugeschrieben, ist aber Durants Zusammenfassung. In der App steht Durant, "on Aristotle".
+- "You do not rise to the level of your goals. You fall to the level of your systems." stammt von James Clear, Atomic Habits (2018), deutsch "Die 1%-Methode". Bei Clear heißt es Systeme, nicht Gewohnheiten. In der App steht nur der zweite Satz als Zitat, der erste Gedanke ist mit eigenen Worten davorgesetzt ("Big goals alone do not lift you up."). Grund: Das Buch ist geschützt, ein kurzer Satz mit Quelle ist als Zitat üblich, den ganzen Doppelsatz als Blickfang wollte ich nicht ohne Caspars Entscheidung setzen. Die deutsche Fassung ist meine Übersetzung, nicht der Wortlaut der deutschen Buchausgabe.
+
+### 12.4 Screenshots
+- Sieben Bilder je Sprache statt acht (`tool/shot_concepts/final2/`): 1 bis 3 der große Kreis als Panorama mit "Your New Year's resolutions.", "Habit tracker for your year.", "Build habits. Break bad ones.", 4 "Every habit gets its own color." mit einem ganzen Telefon, 5 Widgets, 6 Ein Tipp, 7 Jahresrückblick.
+- Für den Upload auf 1290 x 2796 gebracht (`ios/fastlane/screenshots/en-US` und `de-DE`), damit sie den vorhandenen 6,7-Zoll-Satz ersetzen.
+- Nach Januar das erste Bild zurücktauschen (Neujahr ist dann vorbei).
+
+### 12.5 Store (gesetzt und zurückgelesen, nicht eingereicht)
+- **Texte in allen 39 Sprachen neu** (Name, Untertitel, Keywords, Werbetext, Beschreibung, Neuigkeiten). Quelle ist `tool/store_texts/v2/` (`master.py` Englisch und Deutsch von Hand, `romance.py`, `europe.py`, `asia.py` aus drei parallelen Übersetzungsläufen, `generate.py` prüft Längen und Gedankenstriche und schreibt `ios/fastlane/metadata`). Hochgeladen mit `fastlane metadata`. Kein Text nennt mehr Katze, Stimmung oder Premium.
+- Keywords: de-DE `neujahr,setzen` statt `jahreskalender`, es-MX (zählt auch im US-Store) `new,resolution` statt `how,do,you,feel`. Astro war nicht erreichbar, die Auswahl stützt sich auf die Suchvorschläge des App Store (US: "new year's resolution tracker", "resolution tracker", "new year goals", DE: "vorsätze", "neujahrsvorsätze", "ziele setzen") und die Zahlen aus `tool/habitkit/research.md`. Die Begriffe der übrigen Sprachen stammen aus Sprachwissen, nicht aus Suchzahlen.
+- **Screenshots:** je sieben in en-US und de-DE im 6,7-Zoll-Satz, Reihenfolge 01 bis 07 zurückgelesen. Die anderen Sprachen haben keinen eigenen Satz und zeigen die englischen Bilder.
+- **Käufe:** Prüfhinweise und Review-Screenshots (neue Paywall) für `pixi_premium_monthly` und `pixi_premium_lifetime` gesetzt, interne Namen jetzt "Pixi Pro Monthly" und "Pixi Pro Lifetime". Probezeitraum ist in allen 175 Ländern eine Woche, passt zur App.
+- **Prüfhinweise der Version** neu geschrieben (Habit Tracker, Paywall mit X, Widgets, wie man kauft).
+
+### 12.6 Stolpersteine
+- Die sichtbaren Kaufnamen ("Pixi Premium Monthly", "Pixi Premium für immer") und der Name der Abo-Gruppe lassen sich über die API nicht ändern, solange sie freigegeben sind (409, "Cannot edit ... in ACTIVE state"). Das geht nur auf der Webseite von App Store Connect, und Chrome war dort nicht angemeldet.
+- Upload von Build 17 endete mit einem Serverfehler von Apple (500), der Build kam trotzdem an und wurde verarbeitet. Für Build 18 lief der Upload direkt über `altool`, weil die Lane `beta` die Buildnummer erst nach fertiger Verarbeitung des Vorgängers richtig hochzählt.
+- iOS merkt sich den Startbildschirm: Im Simulator blieb das alte Launch-Bild bis zum ersten Start sichtbar, danach kam das neue.
+- Die Abfrage aller Screenshot-Sätze einzeln pro Sprache lief in ein Limit der API. Ein einziger Aufruf mit `include=appScreenshotSets` reicht.
+
+### 12.7 Geprüft
+- `flutter analyze` (nur der bekannte Hinweis zu `purchasePackage`), 149 Tests grün, Swift-Checks der Widgets grün.
+- Simulator (iPhone 17 Pro): Onboarding komplett durchgeklickt, beide Zitatseiten, dunkle Buttons, Bernstein, Paywall, Home.
+- Widget-Erinnerung von Ende zu Ende: Gewohnheit in der App geöffnet, Erinnerung `253400000` steht in der Warteschlange von iOS. Haken im kleinen Widget gesetzt, die Erinnerung ist weg, die der Aufhör-Gewohnheit und alle von morgen bleiben.
+
+### 12.8 Offen
+1. Einreichen nur mit Caspars Ja.
+2. Kaufnamen auf der Webseite in "Pixi Pro" ändern (siehe 12.6).
+3. Kategorie ist noch Gesundheit und Fitness, dann Lifestyle. Für einen Habit Tracker liegt Produktivität näher. Entscheidung von Caspar.
+4. Ein im Widget zurückgenommener Haken bekommt seine Erinnerung erst wieder, wenn die App geöffnet wird.
+5. Zitat von James Clear: voller Wortlaut oder die jetzige Kurzform, Entscheidung von Caspar.
+6. Nach Januar das Neujahrsbild und die Neujahrs-Keywords zurücktauschen.
+7. Übersetzungen der Store-Texte sind nicht von Muttersprachlern gegengelesen.

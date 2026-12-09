@@ -1,28 +1,33 @@
-Tutto il tuo anno in un'unica immagine. Una domanda ogni mattina, un colore al giorno. Dopo qualche settimana capisci cosa segna davvero le tue giornate.
+Le tue abitudini, un anno intero a colpo d'occhio. Ogni abitudine ha il suo cerchio, ogni giorno il suo tassello. Spunta oggi e guarda l'anno riempirsi.
 
-Pixi è un tracker dell'umore in stile "Year in Pixels" con un gattino disegnato che ti chiede com'è andato ieri. Tocca un colore ed è fatta. Ogni giorno diventa un pixel, ogni anno un'immagine luminosa che ti piacerà guardare.
+Pixi è un tracker di abitudini per chi ama vedere i propri progressi. Costruisci buone abitudini, liberati di quelle cattive e mantieni i buoni propositi anche dopo gennaio. Nessun account, nessuna pubblicità, niente di superfluo.
 
-UNA DOMANDA, 15 SECONDI
-• Un promemoria gentile ogni mattina
-• Tocca un colore. Niente da scrivere, nessuna pressione
-• Hai saltato un giorno? Compilalo dopo
+UN TOCCO AL GIORNO
+• Spunta un'abitudine nell'app o direttamente da un widget
+• Tieni premuto per dire quanto: un po', una parte o tutto
+• Hai saltato un giorno? Compilalo dopo e aggiungi una nota
 
-MOLTO PIÙ DELL'UMORE
-• Modelli per umore, sonno, sogni, energia, ciclo, dolore, allenamento, alcol, meditazione, lettura, acqua, tempo davanti allo schermo, gratitudine e altro
-• Oppure crea la tua mappa con la tua domanda, i tuoi colori e i tuoi livelli
+CREA BUONE ABITUDINI, ABBANDONA LE CATTIVE
+• Ogni giorno, qualche volta a settimana o qualche volta al mese
+• Per le abitudini da abbandonare Pixi conta i tuoi giorni puliti. Uno sgarro si segna con un tocco
+• 419 icone, tutte le emoji e un colore per ogni abitudine
 
-SCOPRI COSA VA INSIEME
-• Pixi ti mostra quali colori compaiono insieme, come notti riposanti e giornate radiose
-• Il tuo mese a confronto con il precedente e cosa spicca in ogni giorno della settimana
+WIDGET E PROMEMORIA
+• Widget nella schermata Home, per una sola abitudine o per tutta la tua giornata
+• Promemoria ai tuoi orari, nei tuoi giorni della settimana. Silenziosi appena l'abitudine è fatta
+• Un check-in quotidiano che si fa sentire solo se c'è ancora qualcosa in sospeso
 
-IL TUO ANNO COME POSTER
-• Ogni mappa come una ruota dell'anno, da condividere o da appendere al muro
+GUARDA IL TUO ANNO
+• Serie, percentuale di completamento, mese migliore e giorno della settimana migliore
+• Il riepilogo del tuo anno come una storia da condividere
+• Ogni cerchio come poster, da condividere o da appendere al muro
 
 PRIVATO PER SCELTA
-• Nessun account, nessuna pubblicità. I tuoi dati restano sul tuo dispositivo
+• Nessun account, nessuna pubblicità. Le tue abitudini restano sul tuo dispositivo
+• Esporta e importa in CSV o JSON
 
-PIXI PREMIUM
-Pixi Premium sblocca tutta l'app: mappe illimitate, tutti i modelli, statistiche e correlazioni, la ruota dell'anno e il poster. Prova il piano mensile gratis per 7 giorni o paga una volta sola per l'accesso a vita.
+PIXI PRO
+Pixi è gratis fino a 4 abitudini, per sempre. Pixi Pro sblocca abitudini illimitate, più promemoria per abitudine e tutti i temi di colore: prova il piano mensile gratis per 7 giorni o paga una volta sola per l'accesso a vita.
 L'abbonamento mensile si rinnova automaticamente se non viene disdetto almeno 24 ore prima della fine del periodo in corso. Il pagamento viene addebitato sul tuo account Apple. Puoi gestirlo o disdirlo nelle impostazioni del tuo account App Store.
 
 Condizioni d'uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

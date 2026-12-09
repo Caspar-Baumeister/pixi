@@ -1,1 +1,1 @@
-Una pregunta cada matí, un color cada dia. Mira com el teu any es converteix en una imatge lluminosa amb Pixi, el gatet que et pregunta com va anar ahir.
+Any nou, hàbits nous. Un cercle per hàbit, una casella per dia. Marca el dia d'avui a l'app o en un giny i mira com s'omple el teu any.

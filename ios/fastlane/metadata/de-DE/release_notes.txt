@@ -1,1 +1,1 @@
-Pixi sieht neu aus: Die Katze ist jetzt mit Tusche gezeichnet und hat neue, handgezeichnete Animationen. Dazu gibt es ein neues App-Icon, und die App ist deutlich kleiner geworden.
+Pixi 2.0 ist eine neue App. Pixi ist jetzt ein Habit Tracker: ein Jahreskreis pro Gewohnheit, Abhaken direkt im Widget, Gewohnheiten zum Abgewöhnen, Erinnerungen, Statistik und dein Jahresrückblick.

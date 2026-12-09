@@ -1,1 +1,1 @@
-Pixi'nin görünümü yenilendi: kedi artık mürekkeple çizildi ve elle çizilmiş yeni animasyonları var. Uygulama simgesi de yeni, uygulama da çok daha küçük.
+Pixi 2.0 yepyeni bir uygulama. Artık bir alışkanlık takipçisi: her alışkanlık için bir yıl çemberi, doğrudan araç takımından işaretleme, bırakmak istediğin alışkanlıklar, hatırlatıcılar, istatistikler ve yıl özetin.

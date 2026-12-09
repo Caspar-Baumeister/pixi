@@ -1,28 +1,33 @@
-Cały Twój rok na jednym obrazie. Jedno pytanie każdego ranka, jeden kolor każdego dnia. Po kilku tygodniach widzisz, co naprawdę kształtuje Twoje dni.
+Twoje nawyki i cały rok na pierwszy rzut oka. Każdy nawyk dostaje własne koło, każdy dzień własne pole. Odhacz dzisiejszy dzień i patrz, jak wypełnia się rok.
 
-Pixi to tracker nastroju w stylu "Year in Pixels" z małym rysowanym kotem, który pyta, jak minął wczorajszy dzień. Dotknij koloru i gotowe. Każdy dzień staje się pikselem, każdy rok świecącym obrazem, na który lubisz patrzeć.
+Pixi to tracker nawyków dla osób, które lubią widzieć swoje postępy. Buduj dobre nawyki, zrywaj ze złymi i dotrzymuj postanowień noworocznych dłużej niż do końca stycznia. Bez konta, bez reklam, bez zbędnych dodatków.
 
-JEDNO PYTANIE, 15 SEKUND
-• Delikatne przypomnienie każdego ranka
-• Dotknij koloru. Bez pisania, bez presji
-• Pominięty dzień? Uzupełnij go później
+JEDNO DOTKNIĘCIE DZIENNIE
+• Odhacz nawyk w aplikacji albo prosto z widżetu
+• Przytrzymaj, żeby zaznaczyć, ile udało się zrobić: trochę, część czy wszystko
+• Pominięty dzień? Uzupełnij go później i dodaj notatkę
 
-WIĘCEJ NIŻ NASTRÓJ
-• Szablony dla nastroju, snu, marzeń sennych, energii, okresu, bólu, treningu, alkoholu, medytacji, czytania, wody, czasu przed ekranem, wdzięczności i nie tylko
-• Albo stwórz własną mapę z własnym pytaniem, kolorami i poziomami
+BUDUJ DOBRE NAWYKI, RZUCAJ ZŁE
+• Codziennie, kilka razy w tygodniu albo kilka razy w miesiącu
+• Przy rzucaniu nawyku Pixi liczy Twoje czyste dni. Potknięcie to jedno dotknięcie
+• 419 ikon, wszystkie emoji i jeden kolor na nawyk
 
-ZOBACZ, CO IDZIE W PARZE
-• Pixi pokazuje, które kolory pojawiają się razem, na przykład spokojne noce i promienne dni
-• Twój miesiąc w porównaniu z poprzednim i to, co wyróżnia się w danym dniu tygodnia
+WIDŻETY I PRZYPOMNIENIA
+• Widżety na ekranie początkowym: dla jednego nawyku albo dla całego dnia
+• Przypomnienia o Twoich porach, w Twoje dni tygodnia. Milkną, gdy nawyk jest zrobiony
+• Codzienny przegląd dnia, który odzywa się tylko wtedy, gdy coś jeszcze zostało
 
-TWÓJ ROK JAKO PLAKAT
-• Każda mapa jako okrągłe koło roku, do udostępnienia lub powieszenia na ścianie
+ZOBACZ SWÓJ ROK
+• Serie, skuteczność, najlepszy miesiąc i najlepszy dzień tygodnia
+• Podsumowanie roku jako relacja do udostępnienia
+• Każde koło jako plakat, do udostępnienia albo na ścianę
 
 PRYWATNOŚĆ OD POCZĄTKU
-• Bez konta i bez reklam. Twoje dane zostają na Twoim urządzeniu
+• Bez konta i bez reklam. Twoje nawyki zostają na Twoim urządzeniu
+• Eksport i import w formacie CSV lub JSON
 
-PIXI PREMIUM
-Pixi Premium odblokowuje całą aplikację: nieograniczoną liczbę map, wszystkie szablony, statystyki i powiązania, koło roku oraz plakat. Wypróbuj plan miesięczny przez 7 dni za darmo lub zapłać raz za dostęp na zawsze.
+PIXI PRO
+Pixi jest darmowe na zawsze, z maksymalnie 4 nawykami. Pixi Pro odblokowuje nieograniczoną liczbę nawyków, więcej przypomnień na nawyk i wszystkie motywy kolorystyczne: wypróbuj plan miesięczny przez 7 dni za darmo lub zapłać raz za dostęp na zawsze.
 Subskrypcja miesięczna odnawia się automatycznie, chyba że zostanie anulowana co najmniej 24 godziny przed końcem bieżącego okresu. Płatność jest pobierana z Twojego konta Apple. Możesz nią zarządzać lub ją anulować w ustawieniach konta App Store.
 
 Warunki korzystania: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

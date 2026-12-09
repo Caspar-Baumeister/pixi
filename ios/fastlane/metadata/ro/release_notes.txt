@@ -1,1 +1,1 @@
-Pixi are un aspect nou: pisica este acum desenată în tuș și are animații noi, desenate de mână. Există și o pictogramă nouă, iar aplicația este mult mai mică.
+Pixi 2.0 este o aplicație nouă. Acum este un habit tracker: un cerc al anului pentru fiecare obicei, bifare direct din widget, obiceiuri la care vrei să renunți, mementouri, statistici și retrospectiva anului tău.

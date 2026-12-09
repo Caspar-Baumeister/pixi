@@ -1,1 +1,1 @@
-Pixi: Mood Tracker pikseleinä
+Pixi: Tavat & Habit Tracker

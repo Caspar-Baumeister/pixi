@@ -1,28 +1,33 @@
-Je hele jaar in één beeld. Elke ochtend één vraag, elke dag één kleur. Na een paar weken zie je wat je dagen echt bepaalt.
+Je gewoontes, een heel jaar in één oogopslag. Elke gewoonte krijgt een eigen cirkel, elke dag een eigen vakje. Vink vandaag af en zie het jaar zich vullen.
 
-Pixi is een stemmingstracker in "Year in Pixels" stijl met een getekend katje dat vraagt hoe gisteren was. Tik op een kleur, klaar. Elke dag wordt een pixel, elk jaar een stralend beeld waar je graag naar kijkt.
+Pixi is een habit tracker voor wie zijn vooruitgang graag ziet. Leer goede gewoontes aan, leer slechte af en houd je goede voornemens langer vol dan januari. Geen account, geen advertenties, geen poespas.
 
-ÉÉN VRAAG, 15 SECONDEN
-• Elke ochtend een zachte herinnering
-• Tik op een kleur. Niets typen, geen druk
-• Een dag gemist? Vul hem later in
+ÉÉN TIK PER DAG
+• Vink een gewoonte af in de app of direct vanuit een widget
+• Houd ingedrukt om aan te geven hoeveel: een beetje, een deel of alles
+• Dag gemist? Vul hem later in en voeg een notitie toe
 
-MEER DAN ALLEEN STEMMING
-• Sjablonen voor stemming, slaap, dromen, energie, menstruatie, pijn, sport, alcohol, meditatie, lezen, water, schermtijd, dankbaarheid en meer
-• Of maak je eigen map met je eigen vraag, kleuren en niveaus
+GOEDE GEWOONTES AANLEREN, SLECHTE AFLEREN
+• Elke dag, een paar keer per week of een paar keer per maand
+• Bij afleren telt Pixi je dagen zonder misstap. Een misstap is één tik
+• 419 iconen, elke emoji en één kleur per gewoonte
 
-ZIE WAT BIJ ELKAAR HOORT
-• Pixi laat zien welke kleuren samen voorkomen, zoals uitgeruste nachten en stralende dagen
-• Je maand vergeleken met de vorige, en wat opvalt per dag van de week
+WIDGETS EN HERINNERINGEN
+• Widgets op je beginscherm, voor één gewoonte of voor je hele dag
+• Herinneringen op jouw tijden, op jouw weekdagen. Stil zodra de gewoonte is afgevinkt
+• Een dagelijkse check-in die zich alleen meldt als er nog iets openstaat
 
-JE JAAR ALS POSTER
-• Elke map als rond jaarwiel, om te delen of aan de muur te hangen
+ZIE JE JAAR
+• Reeksen, voltooiingspercentage, beste maand en beste weekdag
+• Je jaaroverzicht als story om te delen
+• Elke cirkel als poster, om te delen of aan de muur te hangen
 
 PRIVÉ VANAF HET BEGIN
-• Geen account, geen advertenties. Je gegevens blijven op je apparaat
+• Geen account, geen advertenties. Je gewoontes blijven op je apparaat
+• Exporteren en importeren als CSV of JSON
 
-PIXI PREMIUM
-Pixi Premium ontgrendelt de hele app: onbeperkt maps, alle sjablonen, statistieken en verbanden, het jaarwiel en de poster. Probeer het maandabonnement 7 dagen gratis of betaal één keer voor levenslange toegang.
+PIXI PRO
+Pixi is gratis met maximaal 4 gewoontes, voor altijd. Pixi Pro ontgrendelt onbeperkt gewoontes, meer herinneringen per gewoonte en alle kleurthema's: probeer het maandabonnement 7 dagen gratis of betaal één keer voor levenslange toegang.
 Het maandabonnement wordt automatisch verlengd, tenzij het minstens 24 uur voor het einde van de huidige periode wordt opgezegd. De betaling wordt afgeschreven van je Apple Account. Je kunt het beheren of opzeggen in de instellingen van je App Store account.
 
 Gebruiksvoorwaarden: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

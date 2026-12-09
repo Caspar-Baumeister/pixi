@@ -1,31 +1,36 @@
-Toute ton année en une seule image. Une question chaque matin, une couleur par jour. Après quelques semaines, tu vois ce qui façonne vraiment tes journées.
+Tes habitudes, toute une année en un coup d'œil. Chaque habitude a son cercle, chaque jour a sa case. Coche ta journée et regarde l'année se remplir.
 
-Pixi est un suivi d'humeur façon « Year in Pixels » avec un petit chat dessiné qui te demande comment s'est passé hier. Touche une couleur, c'est fait. Chaque jour devient un pixel, chaque année une image lumineuse que tu aimes regarder.
+Pixi est un suivi d'habitudes pour celles et ceux qui aiment voir leurs progrès. Prends de bonnes habitudes, défais-toi des mauvaises et tiens tes bonnes résolutions bien après janvier. Pas de compte, pas de pub, rien de superflu.
 
-UNE QUESTION, 15 SECONDES
-• Un doux rappel chaque matin
-• Touche une couleur. Rien à écrire, aucune pression
-• Un jour oublié ? Complète-le plus tard
+UN GESTE PAR JOUR
+• Coche une habitude dans l'app ou directement depuis un widget
+• Appuie longuement pour dire combien : un peu, une partie ou tout
+• Un jour oublié ? Complète-le plus tard et ajoute une note
 
-BIEN PLUS QUE L'HUMEUR
-• Des modèles pour l'humeur, le sommeil, les rêves, l'énergie, les règles, la douleur, le sport, l'alcool, la méditation, la lecture, l'eau, le temps d'écran, la gratitude et plus encore
-• Ou crée ta propre carte avec ta question, tes couleurs et tes niveaux
+PRENDS DE BONNES HABITUDES, ARRÊTE LES MAUVAISES
+• Tous les jours, quelques fois par semaine ou quelques fois par mois
+• Pour les habitudes à arrêter, Pixi compte tes jours sans écart. Un écart se note d'un geste
+• 419 icônes, tous les emojis et une couleur par habitude
 
-VOIS CE QUI VA ENSEMBLE
-• Pixi montre quelles couleurs apparaissent ensemble, comme des nuits reposantes et des journées radieuses
-• Ton mois comparé au précédent, et ce qui ressort selon le jour de la semaine
+WIDGETS ET RAPPELS
+• Des widgets sur l'écran d'accueil, pour une habitude ou pour toute ta journée
+• Des rappels à tes heures, les jours de la semaine que tu choisis. Silencieux dès que l'habitude est cochée
+• Un point quotidien qui ne se manifeste que s'il reste quelque chose à cocher
 
-TON ANNÉE EN POSTER
-• Chaque carte en roue de l'année, à partager ou à accrocher au mur
+REGARDE TON ANNÉE
+• Séries, taux de réussite, meilleur mois et meilleur jour de la semaine
+• La rétrospective de ton année, en story à partager
+• Chaque cercle en poster, à partager ou à accrocher au mur
 
 PRIVÉ PAR NATURE
-• Pas de compte, pas de pub. Tes données restent sur ton appareil
+• Pas de compte, pas de pub. Tes habitudes restent sur ton appareil
+• Export et import en CSV ou JSON
 
-PIXI PREMIUM
-Pixi Premium débloque toute l'app : cartes illimitées, tous les modèles, statistiques et corrélations, la roue de l'année et le poster. Essaie l'abonnement mensuel gratuitement pendant 7 jours ou paie une seule fois pour un accès à vie.
+PIXI PRO
+Pixi est gratuit jusqu'à 4 habitudes, pour toujours. Pixi Pro débloque les habitudes illimitées, plus de rappels par habitude et tous les thèmes de couleurs : essaie l'abonnement mensuel gratuitement pendant 7 jours ou paie une seule fois pour un accès à vie.
 L'abonnement mensuel se renouvelle automatiquement, sauf s'il est résilié au moins 24 heures avant la fin de la période en cours. Le paiement est débité sur ton compte Apple. Tu peux le gérer ou le résilier dans les réglages de ton compte App Store.
 
-Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
-Politique de confidentialité : https://caspar-baumeister.github.io/pixi/privacy.html
+Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Politique de confidentialité : https://caspar-baumeister.github.io/pixi/privacy.html
 
 Des questions ou des idées ? Caspar, le développeur, lit chaque message : caspar.baumeister.dev@gmail.com

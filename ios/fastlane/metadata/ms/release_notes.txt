@@ -1,1 +1,1 @@
-Wajah baharu untuk Pixi: kucing kini dilukis dengan dakwat, dengan animasi baharu lukisan tangan. Ikon apl juga baharu, dan apl jauh lebih kecil.
+Pixi 2.0 ialah apl baharu. Kini Pixi ialah penjejak tabiat: satu bulatan tahun untuk setiap tabiat, tanda terus dari widget, tabiat yang ingin dihentikan, peringatan, statistik dan imbas kembali tahun anda.

@@ -1,1 +1,1 @@
-Tampilan baru untuk Pixi: kucingnya kini digambar dengan tinta, dengan animasi baru buatan tangan. Ikon aplikasinya juga baru, dan aplikasinya jauh lebih kecil.
+Pixi 2.0 adalah aplikasi baru. Sekarang Pixi menjadi pelacak kebiasaan: satu lingkaran tahun untuk tiap kebiasaan, centang langsung dari widget, kebiasaan yang ingin dihentikan, pengingat, statistik, dan kilas balik tahunmu.

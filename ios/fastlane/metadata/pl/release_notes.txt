@@ -1,1 +1,1 @@
-Pixi ma nowy wygląd: kot jest teraz narysowany tuszem i ma nowe, ręcznie rysowane animacje. Jest też nowa ikona, a aplikacja zajmuje dużo mniej miejsca.
+Pixi 2.0 to nowa aplikacja. Teraz to tracker nawyków: koło roku dla każdego nawyku, odhaczanie prosto z widżetu, nawyki do rzucenia, przypomnienia, statystyki i podsumowanie roku.

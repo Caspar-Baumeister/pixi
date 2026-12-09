@@ -1,28 +1,33 @@
-Dein ganzes Jahr in einem Bild. Jeden Morgen eine Frage, jeden Tag eine Farbe. Nach ein paar Wochen siehst du, was deine Tage wirklich prägt.
+Deine Gewohnheiten, das ganze Jahr auf einen Blick. Jede Gewohnheit bekommt ihren eigenen Kreis, jeder Tag sein eigenes Feld. Hak heute ab und sieh zu, wie sich das Jahr füllt.
 
-Pixi ist ein Stimmungstracker im Stil „Year in Pixels“ mit einer kleinen gezeichneten Katze, die dich fragt, wie gestern war. Farbe antippen, fertig. Jeder Tag wird ein Pixel, jedes Jahr ein leuchtendes Bild, das du gerne anschaust.
+Pixi ist ein Habit Tracker für alle, die ihren Fortschritt gern sehen. Gewöhn dir Gutes an, gewöhn dir Schlechtes ab und halte deine Vorsätze fürs neue Jahr länger als bis Ende Januar. Kein Konto, keine Werbung, kein Schnickschnack.
 
-EINE FRAGE, 15 SEKUNDEN
-• Jeden Morgen eine sanfte Erinnerung
-• Farbe antippen. Kein Schreiben, kein Druck
-• Einen Tag verpasst? Einfach später nachtragen
+EIN TIPP AM TAG
+• Hak eine Gewohnheit in der App ab oder direkt im Widget
+• Lang drücken und sagen, wie viel es war: ein bisschen, einiges oder alles
+• Tag verpasst? Trag ihn später nach und schreib eine Notiz dazu
 
-MEHR ALS NUR STIMMUNG
-• Vorlagen für Stimmung, Schlaf, Träume, Energie, Periode, Schmerzen, Training, Alkohol, Meditation, Lesen, Wasser, Bildschirmzeit, Dankbarkeit und mehr
-• Oder deine eigene Map mit eigener Frage, eigenen Farben und Stufen
+ANGEWÖHNEN ODER ABGEWÖHNEN
+• Jeden Tag, ein paarmal pro Woche oder ein paarmal im Monat
+• Beim Abgewöhnen zählt Pixi deine sauberen Tage. Ein Ausrutscher ist ein Tipp
+• 419 Symbole, jedes Emoji und eine Farbe pro Gewohnheit
 
-SIEH, WAS ZUSAMMENGEHÖRT
-• Pixi zeigt, welche Farben zusammen auftauchen, zum Beispiel erholsame Nächte und strahlende Tage
-• Dein Monat im Vergleich zum letzten und was an welchem Wochentag auffällt
+WIDGETS UND ERINNERUNGEN
+• Widgets für den Homescreen: für eine Gewohnheit oder für deinen ganzen Tag
+• Erinnerungen zu deinen Uhrzeiten, an deinen Wochentagen. Still, sobald die Gewohnheit erledigt ist
+• Ein täglicher Check-in, der sich nur meldet, wenn noch etwas offen ist
 
-DEIN JAHR ALS POSTER
-• Jede Map als rundes Jahresrad, zum Teilen oder für die Wand
+SIEH DEIN JAHR
+• Serien, Erfolgsquote, bester Monat und bester Wochentag
+• Dein Jahresrückblick als Story zum Teilen
+• Jeder Kreis als Poster, zum Teilen oder für die Wand
 
-PRIVAT VON ANFANG AN
-• Kein Konto, keine Werbung. Deine Einträge bleiben auf deinem Gerät
+PRIVAT GEDACHT
+• Kein Konto, keine Werbung. Deine Gewohnheiten bleiben auf deinem Gerät
+• Export und Import als CSV oder JSON
 
-PIXI PREMIUM
-Pixi Premium schaltet die ganze App frei: unbegrenzt Maps, alle Vorlagen, Statistiken und Zusammenhänge, das Jahresrad und das Poster. Teste das Monatsabo 7 Tage kostenlos oder zahle einmal und behalte Pixi für immer.
+PIXI PRO
+Pixi ist mit bis zu 4 Gewohnheiten kostenlos, für immer. Pixi Pro schaltet unbegrenzt viele Gewohnheiten, mehr Erinnerungen pro Gewohnheit und alle Farbthemen frei: Teste das Monatsabo 7 Tage gratis oder kauf einmal für immer.
 Das Monatsabo verlängert sich automatisch, wenn es nicht mindestens 24 Stunden vor Ende des aktuellen Zeitraums gekündigt wird. Die Zahlung erfolgt über deinen Apple Account. Verwalten und kündigen kannst du es in den Einstellungen deines App Store Accounts.
 
 Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

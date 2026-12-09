@@ -1,1 +1,1 @@
-godina,habit,emocije,osjećaji,navike,energija,mačka,slatko,piksel,stres,mentalno,zdravlje
+navika,cilj,rutina,godina,niz,popis,zadataka,dnevni,planer,disciplina,motivacija,kalendar,widget

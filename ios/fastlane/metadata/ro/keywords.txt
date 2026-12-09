@@ -1,1 +1,1 @@
-an,habit,dispoziție,sentimente,obiceiuri,energie,pisică,drăguț,culori,bunăstare,stres
+obicei,obiectiv,rezoluție,țel,serie,listă,planificator,zilnic,disciplină,motivație,calendar,widget

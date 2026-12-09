@@ -1,1 +1,1 @@
-Pixi ha un nuovo aspetto: il gatto ora è disegnato a inchiostro, con nuove animazioni fatte a mano. C'è anche una nuova icona, e l'app è molto più leggera.
+Pixi 2.0 è un'app nuova. Ora è un tracker di abitudini: un cerchio dell'anno per ogni abitudine, spunte direttamente dal widget, abitudini da abbandonare, promemoria, statistiche e il riepilogo del tuo anno.

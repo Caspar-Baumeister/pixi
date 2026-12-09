@@ -1,28 +1,33 @@
-Az egész éved egyetlen képen. Minden reggel egy kérdés, minden nap egy szín. Néhány hét után látod, mi formálja igazán a napjaidat.
+A szokásaid, egy egész év egyetlen pillantással. Minden szokás saját kört kap, minden nap saját mezőt. Pipáld ki a mai napot, és nézd, ahogy megtelik az év.
 
-A Pixi egy "Year in Pixels" stílusú hangulatkövető, amelyben egy kis rajzolt cica megkérdezi, milyen volt a tegnap. Koppints egy színre, és kész. Minden napból egy pixel lesz, minden évből egy ragyogó kép, amit szívesen nézel.
+A Pixi szokáskövető azoknak, akik szeretik látni a fejlődésüket. Alakíts ki jó szokásokat, szokj le a rosszakról, és tartsd meg az újévi fogadalmaidat január után is. Nincs fiók, nincs reklám, nincs felesleges sallang.
 
-EGY KÉRDÉS, 15 MÁSODPERC
-• Kedves emlékeztető minden reggel
-• Koppints egy színre. Nincs gépelés, nincs nyomás
-• Kimaradt egy nap? Pótold később
+NAPI EGY KOPPINTÁS
+• Pipálj ki egy szokást az appban vagy közvetlenül egy widgetből
+• Tartsd lenyomva, és add meg, mennyi sikerült: egy kevés, valamennyi vagy az egész
+• Kimaradt egy nap? Pótold később, és írj hozzá jegyzetet
 
-TÖBB MINT HANGULAT
-• Sablonok hangulathoz, alváshoz, álmokhoz, energiához, menstruációhoz, fájdalomhoz, edzéshez, alkoholhoz, meditációhoz, olvasáshoz, vízhez, képernyőidőhöz, hálához és még sok máshoz
-• Vagy hozd létre a saját térképedet saját kérdéssel, színekkel és szintekkel
+ÉPÍTS JÓ SZOKÁSOKAT, SZOKJ LE A ROSSZAKRÓL
+• Minden nap, hetente néhányszor vagy havonta néhányszor
+• Leszokásnál a Pixi a tiszta napjaidat számolja. Egy botlás egyetlen koppintás
+• 419 ikon, az összes emoji és szokásonként egy szín
 
-LÁSD, MI TARTOZIK ÖSSZE
-• A Pixi megmutatja, mely színek jelennek meg együtt, például a pihentető éjszakák és a ragyogó napok
-• A hónapod az előzőhöz képest, és hogy melyik napon mi tűnik ki
+WIDGETEK ÉS EMLÉKEZTETŐK
+• Widgetek a Főképernyőre egy szokáshoz vagy az egész napodhoz
+• Emlékeztetők a te időpontjaidban, a te napjaidon. Elhallgatnak, amint a szokás megvan
+• Napi összesítő, amely csak akkor szól, ha még maradt valami
 
-AZ ÉVED POSZTERKÉNT
-• Minden térkép kerek évkerékként, megosztásra vagy a falra
+LÁSD AZ ÉVEDET
+• Sorozatok, teljesítési arány, legjobb hónap és a hét legjobb napja
+• Az éved összefoglalója megosztható történetként
+• Minden kör poszterként, megosztásra vagy a falra
 
 ADATVÉDELEM AZ ELEJÉTŐL
-• Nincs fiók, nincs reklám. Az adataid a készülékeden maradnak
+• Nincs fiók, nincs reklám. A szokásaid a készülékeden maradnak
+• Exportálás és importálás CSV vagy JSON formátumban
 
-PIXI PREMIUM
-A Pixi Premium a teljes alkalmazást feloldja: korlátlan térkép, minden sablon, statisztikák és összefüggések, az évkerék és a poszter. Próbáld ki a havi csomagot 7 napig ingyen, vagy fizess egyszer az örökös hozzáférésért.
+PIXI PRO
+A Pixi legfeljebb 4 szokásig ingyenes, örökre. A Pixi Pro korlátlan számú szokást, szokásonként több emlékeztetőt és minden színtémát felold: próbáld ki a havi csomagot 7 napig ingyen, vagy fizess egyszer az örökös hozzáférésért.
 A havi előfizetés automatikusan megújul, hacsak nem mondod le legalább 24 órával az aktuális időszak vége előtt. A díjat az Apple-fiókod terheli. Az előfizetést az App Store-fiókod beállításaiban kezelheted vagy mondhatod le.
 
 Felhasználási feltételek: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

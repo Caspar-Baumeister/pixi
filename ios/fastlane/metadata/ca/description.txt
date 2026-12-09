@@ -1,28 +1,33 @@
-Tot el teu any en una sola imatge. Una pregunta cada matí, un color cada dia. Al cap d'unes setmanes veus què marca de debò els teus dies.
+Els teus hàbits, tot un any d'un cop d'ull. Cada hàbit té el seu cercle i cada dia la seva casella. Marca el dia d'avui i mira com s'omple l'any.
 
-Pixi és un registre de l'estat d'ànim a l'estil "Year in Pixels" amb un gatet dibuixat que et pregunta com va anar ahir. Toca un color i ja està. Cada dia esdevé un píxel i cada any una imatge lluminosa que t'encantarà mirar.
+Pixi és una app d'hàbits per a qui gaudeix veient els seus progressos. Crea bons hàbits, deixa els dolents i mantén els teus propòsits d'Any Nou més enllà del gener. Sense compte, sense anuncis, sense res que sobri.
 
-UNA PREGUNTA, 15 SEGONS
-• Un recordatori suau cada matí
-• Toca un color. Res a escriure, cap pressió
-• T'has saltat un dia? Omple'l més tard
+UN TOC AL DIA
+• Marca un hàbit a l'app o directament des d'un giny
+• Mantén premut per dir quant: una mica, una part o tot
+• T'has saltat un dia? Omple'l més tard i afegeix-hi una nota
 
-MOLT MÉS QUE L'ESTAT D'ÀNIM
-• Plantilles per a l'estat d'ànim, el son, els somnis, l'energia, la regla, el dolor, l'entrenament, l'alcohol, la meditació, la lectura, l'aigua, el temps de pantalla, la gratitud i més
-• O crea el teu propi mapa amb la teva pregunta, els teus colors i els teus nivells
+CREA BONS HÀBITS, DEIXA ELS DOLENTS
+• Cada dia, unes quantes vegades a la setmana o unes quantes vegades al mes
+• En els hàbits per deixar, Pixi compta els teus dies nets. Una relliscada s'anota amb un toc
+• 419 icones, tots els emojis i un color per hàbit
 
-DESCOBREIX QUÈ VA JUNT
-• Pixi et mostra quins colors apareixen junts, com nits reparadores i dies radiants
-• El teu mes comparat amb l'anterior i què destaca cada dia de la setmana
+GINYS I RECORDATORIS
+• Ginys a la pantalla d'inici, per a un hàbit o per a tot el teu dia
+• Recordatoris a les teves hores i els teus dies de la setmana. En silenci tan bon punt l'hàbit està fet
+• Un repàs diari que només t'avisa si encara queda alguna cosa pendent
 
-EL TEU ANY COM A PÒSTER
-• Cada mapa com una roda de l'any, per compartir o penjar a la paret
+MIRA EL TEU ANY
+• Ratxes, percentatge de compliment, millor mes i millor dia de la setmana
+• El resum del teu any com una història per compartir
+• Cada cercle com a pòster, per compartir o penjar a la paret
 
 PRIVAT DES DEL PRINCIPI
-• Sense compte ni anuncis. Les teves dades es queden al teu dispositiu
+• Sense compte ni anuncis. Els teus hàbits es queden al teu dispositiu
+• Exporta i importa en CSV o JSON
 
-PIXI PREMIUM
-Pixi Premium desbloqueja tota l'app: mapes il·limitats, totes les plantilles, estadístiques i connexions, la roda de l'any i el pòster. Prova el pla mensual gratis durant 7 dies o paga una sola vegada per tenir-lo per sempre.
+PIXI PRO
+Pixi és gratuït amb fins a 4 hàbits, per sempre. Pixi Pro desbloqueja hàbits il·limitats, més recordatoris per hàbit i tots els temes de color: prova el pla mensual gratis durant 7 dies o paga una sola vegada per tenir-lo per sempre.
 La subscripció mensual es renova automàticament tret que es cancel·li com a mínim 24 hores abans del final del període actual. El pagament es carrega al teu compte d'Apple. Pots gestionar-la o cancel·lar-la a la configuració del teu compte de l'App Store.
 
 Condicions d'ús: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

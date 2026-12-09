@@ -1,1 +1,1 @@
-år,habit,dagbok,vanor,energi,katt,söt,färger,mående,egenvård,stress,psykisk,hälsa
+vana,rutin,nyårslöfte,streak,checklista,dagsplan,disciplin,egenvård,motivation,kalender,sluta,widget

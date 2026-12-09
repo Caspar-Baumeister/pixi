@@ -1,1 +1,1 @@
-ano,diario,sentimentos,hábitos,energia,gato,fofo,cores,bem,estar,autocuidado,ansiedade,pessoal
+novo,sequência,checklist,agenda,diário,disciplina,autocuidado,motivação,calendário,parar,widget,foco

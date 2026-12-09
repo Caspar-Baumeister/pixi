@@ -1,1 +1,1 @@
-piksel,yıl,habit,alışkanlık,duygular,hisler,enerji,kedi,sevimli,renkler,stres,kaygı,öz,bakım
+habit,tracker,alışkanlıklar,hedefler,takip,seri,günlük,planlayıcı,disiplin,motivasyon,takvim,widget

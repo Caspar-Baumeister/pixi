@@ -1,1 +1,1 @@
-année,émotions,sentiments,habitudes,sommeil,énergie,chat,mignon,couleurs,bien,etre,santé,mentale
+objectif,année,série,checklist,quotidien,discipline,motivation,calendrier,arrêter,widget,bien-être

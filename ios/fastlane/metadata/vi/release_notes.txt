@@ -1,1 +1,1 @@
-Diện mạo mới cho Pixi: chú mèo giờ được vẽ bằng mực, với các hoạt ảnh vẽ tay mới. Biểu tượng ứng dụng cũng mới, và ứng dụng nhẹ hơn nhiều.
+Pixi 2.0 là một ứng dụng mới. Giờ đây Pixi là ứng dụng theo dõi thói quen: mỗi thói quen một vòng tròn năm, đánh dấu ngay trên tiện ích, thói quen cần bỏ, lời nhắc, thống kê và nhìn lại một năm của bạn.

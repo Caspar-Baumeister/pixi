@@ -1,1 +1,1 @@
-Pixi megújult: a macska mostantól tusrajz, új, kézzel rajzolt animációkkal. Új az ikon is, és az app sokkal kisebb lett.
+A Pixi 2.0 egy új app. Mostantól szokáskövető: minden szokáshoz egy évkör, pipálás közvetlenül a widgetből, leszokás, emlékeztetők, statisztikák és az éved összefoglalója.

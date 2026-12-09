@@ -1,1 +1,1 @@
-év,habit,napló,érzések,szokások,energia,macska,cuki,színek,jóllét,stressz,mentális,egészség
+szokáskövető,szokás,cél,sorozat,teendőlista,napi,tervező,fegyelem,motiváció,naptár,leszokás,widget

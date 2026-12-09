@@ -1,1 +1,1 @@
-A new look for Pixi: the cat is now drawn in ink, with new hand-drawn animations. There is a new app icon too, and the app is much smaller.
+Pixi 2.0 is a new app. It is now a habit tracker: one year circle per habit, check marks straight from the widget, quit habits, reminders, statistics and your year in review.

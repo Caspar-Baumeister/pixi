@@ -1,1 +1,1 @@
-Pixi má nový vzhľad: mačka je teraz nakreslená tušom a má nové ručne kreslené animácie. Nová je aj ikona a aplikácia je oveľa menšia.
+Pixi 2.0 je nová aplikácia. Teraz je z nej tracker návykov: ročný kruh pre každý návyk, odškrtávanie priamo z widgetu, zlozvyky, ktorých sa chceš zbaviť, pripomienky, štatistiky a ohliadnutie za rokom.

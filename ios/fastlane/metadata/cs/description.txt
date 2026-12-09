@@ -1,28 +1,33 @@
-Celý tvůj rok v jednom obrázku. Jedna otázka každé ráno, jedna barva každý den. Po pár týdnech uvidíš, co tvé dny opravdu ovlivňuje.
+Tvoje návyky a celý rok na první pohled. Každý návyk má svůj kruh, každý den své políčko. Odškrtni si dnešek a sleduj, jak se rok zaplňuje.
 
-Pixi je sledování nálad ve stylu "Year in Pixels" s malou kreslenou kočkou, která se ptá, jaký byl včerejšek. Klepni na barvu a hotovo. Z každého dne je pixel, z každého roku zářivý obrázek, na který se rád díváš.
+Pixi je tracker návyků pro všechny, kdo rádi vidí svůj pokrok. Buduj dobré návyky, zbav se těch špatných a vydrž s novoročními předsevzetími déle než do konce ledna. Žádný účet, žádné reklamy, nic navíc.
 
-JEDNA OTÁZKA, 15 SEKUND
-• Jemná připomínka každé ráno
-• Klepni na barvu. Žádné psaní, žádný tlak
-• Vynechal jsi den? Doplň ho později
+JEDNO KLEPNUTÍ DENNĚ
+• Odškrtni si návyk v aplikaci nebo přímo z widgetu
+• Podrž prst a řekni, kolik toho bylo: trochu, něco nebo všechno
+• Vynechaný den? Doplň ho později a přidej poznámku
 
-VÍC NEŽ JEN NÁLADA
-• Šablony pro náladu, spánek, sny, energii, menstruaci, bolest, trénink, alkohol, meditaci, čtení, vodu, čas u obrazovky, vděčnost a další
-• Nebo si vytvoř vlastní mapu s vlastní otázkou, barvami a úrovněmi
+BUDUJ NÁVYKY, ZBAV SE ZLOZVYKŮ
+• Každý den, několikrát týdně nebo několikrát za měsíc
+• U zlozvyků počítá Pixi tvoje čisté dny. Uklouznutí zapíšeš jedním klepnutím
+• 419 ikon, všechny emoji a jedna barva pro každý návyk
 
-PODÍVEJ SE, CO K SOBĚ PATŘÍ
-• Pixi ukazuje, které barvy se objevují spolu, třeba klidné noci a zářivé dny
-• Tvůj měsíc ve srovnání s předchozím a co vyčnívá v jednotlivých dnech týdne
+WIDGETY A PŘIPOMÍNKY
+• Widgety na plochu pro jeden návyk nebo pro celý tvůj den
+• Připomínky ve tvých časech a ve tvých dnech v týdnu. Ztichnou, jakmile je návyk splněný
+• Denní přehled, který se ozve, jen když ještě něco zbývá
 
-TVŮJ ROK JAKO PLAKÁT
-• Každá mapa jako kulaté kolo roku, ke sdílení nebo na zeď
+PODÍVEJ SE NA SVŮJ ROK
+• Série, úspěšnost, nejlepší měsíc a nejlepší den v týdnu
+• Ohlédnutí za rokem jako příběh ke sdílení
+• Každý kruh jako plakát, ke sdílení nebo na zeď
 
 SOUKROMÍ OD ZAČÁTKU
-• Žádný účet, žádné reklamy. Tvá data zůstávají ve tvém zařízení
+• Žádný účet, žádné reklamy. Tvoje návyky zůstávají ve tvém zařízení
+• Export a import ve formátu CSV nebo JSON
 
-PIXI PREMIUM
-Pixi Premium odemyká celou aplikaci: neomezený počet map, všechny šablony, statistiky a souvislosti, kolo roku i plakát. Vyzkoušej měsíční předplatné 7 dní zdarma, nebo zaplať jednou a měj přístup navždy.
+PIXI PRO
+Pixi je zdarma až se 4 návyky, napořád. Pixi Pro odemyká neomezený počet návyků, více připomínek na návyk a všechny barevné motivy: vyzkoušej měsíční předplatné 7 dní zdarma, nebo zaplať jednou a měj přístup navždy.
 Měsíční předplatné se automaticky obnovuje, pokud není zrušeno alespoň 24 hodin před koncem aktuálního období. Platba se strhává z tvého účtu Apple. Spravovat nebo zrušit ho můžeš v nastavení svého účtu App Store.
 
 Podmínky použití: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

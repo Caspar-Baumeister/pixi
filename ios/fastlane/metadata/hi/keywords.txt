@@ -1,1 +1,1 @@
-साल,habit,diary,journal,आदतें,ऊर्जा,बिल्ली,रंग,तनाव,चिंता,मानसिक,स्वास्थ्य,pixel
+आदत,दिनचर्या,अनुशासन,प्रेरणा,कैलेंडर,विजेट,नया,साल,streak,checklist,motivation,resolution,quit,लत

@@ -1,1 +1,1 @@
-Pixi on saanut uuden ilmeen: kissa on nyt piirretty tussilla, ja sillä on uudet käsin piirretyt animaatiot. Myös kuvake on uusi, ja sovellus vie paljon vähemmän tilaa.
+Pixi 2.0 on uusi sovellus. Pixi on nyt tapojen seurantasovellus: jokaiselle tavalle oma vuosiympyrä, kuittaus suoraan widgetistä, lopetettavat tavat, muistutukset, tilastot ja vuosikatsaus.

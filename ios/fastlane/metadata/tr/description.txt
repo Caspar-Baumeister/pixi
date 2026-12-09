@@ -1,28 +1,33 @@
-Tüm yılın tek bir resimde. Her sabah bir soru, her gün bir renk. Birkaç hafta sonra günlerini gerçekten neyin şekillendirdiğini görürsün.
+Alışkanlıkların, koca bir yıl tek bakışta. Her alışkanlığın kendi çemberi, her günün kendi karesi var. Bugünü işaretle ve yılın dolmasını izle.
 
-Pixi, dünün nasıl geçtiğini soran küçük çizim bir kediyle "Year in Pixels" tarzında bir ruh hali takipçisidir. Bir renge dokun, bitti. Her gün bir piksel, her yıl bakmaktan keyif aldığın parlak bir resim olur.
+Pixi, ilerlemesini görmeyi sevenler için bir alışkanlık takipçisi. İyi alışkanlıklar edin, kötülerini bırak ve yeni yıl kararlarını ocak ayından sonra da sürdür. Hesap yok, reklam yok, karmaşa yok.
 
-TEK SORU, 15 SANİYE
-• Her sabah nazik bir hatırlatma
-• Bir renge dokun. Yazmak yok, baskı yok
-• Bir günü mü kaçırdın? Sonra doldur
+GÜNDE TEK DOKUNUŞ
+• Alışkanlığını uygulamada ya da doğrudan araç takımından işaretle
+• Basılı tut ve ne kadarını yaptığını söyle: biraz, bir kısmı ya da hepsi
+• Bir günü mü kaçırdın? Sonradan doldur ve not ekle
 
-RUH HALİNDEN FAZLASI
-• Ruh hali, uyku, rüyalar, enerji, regl, ağrı, antrenman, alkol, meditasyon, okuma, su, ekran süresi, şükran ve daha fazlası için şablonlar
-• Ya da kendi sorun, renklerin ve seviyelerinle kendi haritanı oluştur
+İYİ ALIŞKANLIK EDİN, KÖTÜSÜNÜ BIRAK
+• Her gün, haftada birkaç kez ya da ayda birkaç kez
+• Bıraktığın alışkanlıklarda Pixi temiz günlerini sayar. Kaçamak tek dokunuşla işlenir
+• 419 simge, tüm emojiler ve her alışkanlığa bir renk
 
-NEYİN BİRLİKTE GİTTİĞİNİ GÖR
-• Pixi hangi renklerin birlikte göründüğünü gösterir, örneğin dinlendirici geceler ve parlak günler
-• Ayının bir önceki ayla karşılaştırması ve haftanın hangi gününde neyin öne çıktığı
+ARAÇ TAKIMLARI VE HATIRLATICILAR
+• Tek bir alışkanlık ya da tüm günün için ana ekran araç takımları (widget)
+• Kendi saatlerinde, kendi günlerinde hatırlatıcılar. Alışkanlık tamamlanınca susar
+• Yalnızca yapılmamış bir şey kaldığında haber veren günlük kontrol
 
-POSTER OLARAK YILIN
-• Her harita yuvarlak bir yıl çarkı olarak, paylaşmak ya da duvara asmak için
+YILINI GÖR
+• Seriler, tamamlama oranı, en iyi ay ve haftanın en iyi günü
+• Paylaşabileceğin bir hikâye olarak yıl özetin
+• Her çember bir poster: paylaşmak ya da duvara asmak için
 
 BAŞTAN SONA GİZLİ
-• Hesap yok, reklam yok. Verilerin cihazında kalır
+• Hesap yok, reklam yok. Alışkanlıkların cihazında kalır
+• CSV ya da JSON olarak dışa ve içe aktarma
 
-PIXI PREMIUM
-Pixi Premium uygulamanın tamamını açar: sınırsız harita, tüm şablonlar, istatistikler ve bağlantılar, yıl çarkı ve poster. Aylık planı 7 gün ücretsiz dene ya da ömür boyu erişim için bir kez öde.
+PIXI PRO
+Pixi, 4 alışkanlığa kadar sonsuza dek ücretsiz. Pixi Pro sınırsız alışkanlık, alışkanlık başına daha fazla hatırlatıcı ve tüm renk temalarını açar: aylık planı 7 gün ücretsiz dene ya da ömür boyu erişim için bir kez öde.
 Aylık abonelik, mevcut dönemin bitiminden en az 24 saat önce iptal edilmediği sürece otomatik olarak yenilenir. Ödeme Apple hesabından alınır. Aboneliğini App Store hesap ayarlarından yönetebilir veya iptal edebilirsin.
 
 Kullanım Koşulları: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

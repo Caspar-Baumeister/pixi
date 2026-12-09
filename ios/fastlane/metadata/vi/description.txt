@@ -1,28 +1,33 @@
-Cả năm của bạn trong một bức tranh. Mỗi sáng một câu hỏi, mỗi ngày một màu. Sau vài tuần, bạn sẽ thấy điều gì thực sự định hình những ngày của mình.
+Thói quen của bạn, cả năm trong một cái nhìn. Mỗi thói quen có vòng tròn riêng, mỗi ngày có ô riêng. Đánh dấu hôm nay và ngắm cả năm dần được lấp đầy.
 
-Pixi là ứng dụng theo dõi tâm trạng kiểu "Year in Pixels" với một chú mèo nhỏ vẽ tay hỏi bạn hôm qua thế nào. Chạm vào một màu là xong. Mỗi ngày thành một pixel, mỗi năm thành một bức tranh rực rỡ mà bạn thích ngắm nhìn.
+Pixi là ứng dụng theo dõi thói quen dành cho những ai thích nhìn thấy sự tiến bộ của mình. Xây thói quen tốt, bỏ thói quen xấu và giữ mục tiêu năm mới của bạn qua khỏi tháng Một. Không tài khoản, không quảng cáo, không rườm rà.
 
-MỘT CÂU HỎI, 15 GIÂY
-• Lời nhắc nhẹ nhàng mỗi sáng
-• Chạm vào một màu. Không cần gõ, không áp lực
-• Lỡ một ngày? Điền bù sau cũng được
+MỖI NGÀY MỘT CHẠM
+• Đánh dấu thói quen trong ứng dụng hoặc ngay trên tiện ích
+• Nhấn giữ để ghi lại bạn đã làm được bao nhiêu: một chút, một phần hoặc tất cả
+• Lỡ một ngày? Điền bù sau và thêm ghi chú
 
-KHÔNG CHỈ LÀ TÂM TRẠNG
-• Mẫu cho tâm trạng, giấc ngủ, giấc mơ, năng lượng, kỳ kinh, cơn đau, tập luyện, rượu bia, thiền, đọc sách, uống nước, thời gian dùng màn hình, lòng biết ơn và nhiều hơn nữa
-• Hoặc tạo bản đồ riêng với câu hỏi, màu sắc và mức độ của riêng bạn
+XÂY THÓI QUEN TỐT, BỎ THÓI QUEN XẤU
+• Mỗi ngày, vài lần một tuần hoặc vài lần một tháng
+• Thói quen cần bỏ sẽ đếm số ngày bạn giữ vững. Lỡ một lần thì chỉ cần một chạm để ghi lại
+• 419 biểu tượng, mọi emoji và mỗi thói quen một màu
 
-THẤY ĐIỀU GÌ ĐI CÙNG NHAU
-• Pixi cho thấy những màu nào thường xuất hiện cùng nhau, như những đêm ngon giấc và những ngày rạng rỡ
-• Tháng này so với tháng trước, và điều gì nổi bật vào từng ngày trong tuần
+TIỆN ÍCH VÀ LỜI NHẮC
+• Tiện ích trên Màn hình chính cho một thói quen hoặc cho cả ngày của bạn
+• Lời nhắc theo giờ bạn chọn, vào những ngày bạn chọn. Im lặng khi thói quen đã xong
+• Lời nhắc kiểm tra mỗi ngày, chỉ lên tiếng khi vẫn còn việc chưa xong
 
-NĂM CỦA BẠN THÀNH POSTER
-• Mỗi bản đồ là một vòng tròn năm, để chia sẻ hoặc treo lên tường
+NGẮM NHÌN NĂM CỦA BẠN
+• Chuỗi ngày, tỷ lệ hoàn thành, tháng tốt nhất và thứ tốt nhất trong tuần
+• Nhìn lại một năm của bạn dưới dạng câu chuyện có thể chia sẻ
+• Mỗi vòng tròn thành một tấm poster, để chia sẻ hoặc treo lên tường
 
 RIÊNG TƯ TỪ ĐẦU
-• Không tài khoản, không quảng cáo. Dữ liệu của bạn nằm trên thiết bị của bạn
+• Không tài khoản, không quảng cáo. Thói quen của bạn nằm trên thiết bị của bạn
+• Xuất và nhập dưới dạng CSV hoặc JSON
 
-PIXI PREMIUM
-Pixi Premium mở khóa toàn bộ ứng dụng: bản đồ không giới hạn, tất cả mẫu, thống kê và các mối liên hệ, vòng tròn năm và poster. Dùng thử gói tháng miễn phí 7 ngày, hoặc trả một lần để dùng trọn đời.
+PIXI PRO
+Pixi miễn phí với tối đa 4 thói quen, mãi mãi. Pixi Pro mở khóa số thói quen không giới hạn, thêm lời nhắc cho mỗi thói quen và mọi chủ đề màu: dùng thử gói tháng miễn phí 7 ngày, hoặc trả một lần để dùng trọn đời.
 Gói đăng ký hàng tháng tự động gia hạn trừ khi được hủy ít nhất 24 giờ trước khi kết thúc kỳ hiện tại. Khoản thanh toán được tính vào Tài khoản Apple của bạn. Bạn có thể quản lý hoặc hủy trong phần cài đặt tài khoản App Store.
 
 Điều khoản sử dụng: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

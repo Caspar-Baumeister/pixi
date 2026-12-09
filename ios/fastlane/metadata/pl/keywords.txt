@@ -1,1 +1,1 @@
-rok,habit,nawyki,pamiętnik,uczucia,energia,kot,słodki,kolory,samopoczucie,stres,zdrowie,psychiczne
+nawyki,nawyk,cel,noworoczne,habit,seria,lista,zadań,planer,dyscyplina,motywacja,kalendarz,widżet
