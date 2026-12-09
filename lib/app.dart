@@ -7,17 +7,18 @@ import 'core/dev_flow.dart';
 import 'core/screenshot_mode.dart';
 import 'core/theme.dart';
 import 'data/providers.dart';
-import 'models/pix_map.dart';
-import 'features/checkin/checkin_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/premium/paywall_screen.dart';
+import 'models/habit.dart';
 import 'services/notification_service.dart';
 import 'services/premium_service.dart';
-import 'widgets/pixi_cat.dart';
-import 'widgets/splash.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
+/// Wrapped around the whole app in screenshot mode, so a test driver can
+/// capture the screen.
+final GlobalKey shotBoundaryKey = GlobalKey();
 
 class PixiApp extends ConsumerStatefulWidget {
   const PixiApp({super.key});
@@ -27,89 +28,43 @@ class PixiApp extends ConsumerStatefulWidget {
 }
 
 class _PixiAppState extends ConsumerState<PixiApp> {
-  /// Splash on every cold start (lies over the app, which builds underneath).
-  bool _splash = true;
+  /// This launch began with the onboarding: Pixi Pro is offered once after it.
+  late final bool _firstRun = _onboarding(ref.read(settingsProvider));
+  bool _offerSeen = false;
 
-  /// RevenueCat gets 4 s to answer before the hard paywall may show, so
-  /// paying users never see it flash (the cached premium flag covers the
-  /// usual case anyway).
-  bool _storeWaitOver = false;
+  final _gate = Listenable.merge([DevFlow.onboardingDone, DevFlow.paywallSkipped]);
 
-  /// Paywall source for analytics: right after the onboarding or on a later
-  /// launch without access.
-  late final bool _onboardedBefore = ref.read(settingsProvider).onboardingDone;
+  bool _onboarding(Settings s) => !kScreenshotMode && (!s.onboardingDone || (kDevFlow && !DevFlow.onboardingDone.value));
 
-  final _gate = Listenable.merge([
-    PremiumService.instance.pro,
-    PremiumService.instance.legacy,
-    DevFlow.onboardingDone,
-    DevFlow.paywallSkipped,
-  ]);
-
+  /// The store is the truth about Pro. Debug builds may grant it by hand
+  /// (settings switch), so they never take it away.
   void _syncPremium() {
     final v = PremiumService.instance.pro.value;
     if (v == null || !PremiumService.instance.isConfigured) return;
     final cur = ref.read(settingsProvider).premium;
-    // In debug builds a manual test toggle may grant premium; never revoke it there.
     if (cur != v && (v || !kDebugMode)) {
       ref.read(appProvider.notifier).updateSettings((s) => s.copyWith(premium: v));
     }
   }
 
-  void _syncLegacy() {
-    if (!PremiumService.instance.legacy.value) return;
-    if (ref.read(settingsProvider).legacyFree) return;
-    ref.read(appProvider.notifier).updateSettings((s) => s.copyWith(legacyFree: true));
-  }
-
-  /// Hard paywall: new users need Premium. Users of the free 1.0.0 keep the
-  /// free tier; the dev flow always shows the paywall once per launch.
-  bool _locked(Settings settings) {
-    if (kScreenshotMode) return false;
-    if (settings.premium || PremiumService.instance.isPro) return false;
-    if (kDevFlow) return !DevFlow.paywallSkipped.value;
-    return !(settings.legacyFree || PremiumService.instance.legacy.value);
-  }
-
   @override
   void initState() {
     super.initState();
+    _firstRun; // fix the value before the onboarding changes the settings
     PremiumService.instance.pro.addListener(_syncPremium);
-    PremiumService.instance.legacy.addListener(_syncLegacy);
-    PremiumService.instance.init();
-    Future<void>.delayed(const Duration(seconds: 4), () {
-      if (mounted) setState(() => _storeWaitOver = true);
-    });
-    // Tapping the morning notification opens the questions directly, both
-    // while the app runs and when the tap starts the app.
-    NotificationService.instance.onTap = _openCheckin;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (await NotificationService.instance.launchedFromNotification()) _openCheckin();
+    if (!kScreenshotMode) PremiumService.instance.init();
+    // A reminder brings the user straight to the list with the check marks.
+    NotificationService.instance.onTap = _openHome;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(appProvider.notifier).collectWidgetToggles();
     });
   }
 
-  void _openCheckin() {
-    final nav = rootNavigatorKey.currentState;
-    if (nav == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _openCheckin());
-      return;
-    }
-    final data = ref.read(appProvider);
-    if (!data.settings.onboardingDone || data.maps.isEmpty) return;
-    if (_locked(data.settings)) return;
-    nav.popUntil((r) => r.isFirst);
-    nav.push(MaterialPageRoute(
-      settings: const RouteSettings(name: 'checkin'),
-      builder: (_) => const CheckinScreen(),
-    ));
-    // skip the splash, the questions are what the user came for
-    if (_splash && mounted) setState(() => _splash = false);
-  }
+  void _openHome() => rootNavigatorKey.currentState?.popUntil((r) => r.isFirst);
 
   @override
   void dispose() {
     PremiumService.instance.pro.removeListener(_syncPremium);
-    PremiumService.instance.legacy.removeListener(_syncLegacy);
     super.dispose();
   }
 
@@ -120,49 +75,28 @@ class _PixiAppState extends ConsumerState<PixiApp> {
       title: 'Pixi',
       debugShowCheckedModeBanner: false,
       navigatorKey: rootNavigatorKey,
-      theme: buildPixiTheme(),
+      theme: buildPixiTheme(ref.watch(accentProvider)),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [Locale('de'), Locale('en')],
+      supportedLocales: const [Locale('en'), Locale('de')],
       locale: ref.watch(localeOverrideProvider),
-      builder: (context, child) {
-        PixiCat.precache(context);
-        // Always a Stack, so the navigator below keeps its state when the
-        // splash goes away.
-        final c = Stack(
-          fit: StackFit.expand,
-          children: [
-            child ?? const SizedBox.shrink(),
-            if (_splash) Positioned.fill(child: PixiSplash(onDone: () => setState(() => _splash = false))),
-          ],
-        );
-        return kScreenshotMode ? RepaintBoundary(key: shotBoundaryKey, child: c) : c;
-      },
+      builder: (context, child) => kScreenshotMode ? RepaintBoundary(key: shotBoundaryKey, child: child) : child!,
       home: ListenableBuilder(
         listenable: _gate,
-        builder: (context, _) => AnimatedSwitcher(
-          duration: const Duration(milliseconds: 500),
-          child: _home(settings),
-        ),
+        builder: (context, _) => AnimatedSwitcher(duration: const Duration(milliseconds: 450), child: _home(settings)),
       ),
     );
   }
 
   Widget _home(Settings settings) {
-    final onboarding = !settings.onboardingDone || (kDevFlow && !DevFlow.onboardingDone.value);
-    if (onboarding) return const OnboardingScreen(key: ValueKey('onboarding'));
-    if (!_locked(settings)) return const HomeScreen(key: ValueKey('home'));
-    // Still waiting for RevenueCat: a quiet page instead of a paywall flash.
-    if (PremiumService.instance.pro.value == null && !_storeWaitOver) {
-      return const Scaffold(key: ValueKey('wait'), backgroundColor: PixiColors.paper);
+    if (_onboarding(settings)) return const OnboardingScreen(key: ValueKey('onboarding'));
+    final offer = _firstRun && !_offerSeen && !DevFlow.paywallSkipped.value && !settings.premium && !kScreenshotMode;
+    if (offer) {
+      return PaywallScreen(key: const ValueKey('paywall'), source: 'onboarding', onClose: () => setState(() => _offerSeen = true));
     }
-    return PaywallScreen(
-      key: const ValueKey('paywall'),
-      hard: true,
-      source: _onboardedBefore ? 'launch' : 'onboarding',
-    );
+    return const HomeScreen(key: ValueKey('home'));
   }
 }

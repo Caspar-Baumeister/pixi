@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
-/// RevenueCat wrapper. One entitlement ("premium") unlocks the app; it is
+/// RevenueCat wrapper. Pixi is free with up to four habits; the entitlement
+/// "premium" (Pixi Pro) lifts the limit and unlocks the colour themes. It is
 /// granted by the monthly subscription (7-day free trial) or the lifetime
-/// purchase. Since 1.1.0 the paywall is hard for new users; people who
-/// installed 1.0.0 keep the old free tier (see [legacy]).
+/// purchase.
 ///
 /// RevenueCat dashboard (project "Pixi"):
 ///   Entitlement : premium
@@ -37,16 +37,6 @@ class PremiumService {
   ValueListenable<bool?> get pro => _pro;
   bool get isPro => _pro.value == true;
 
-  /// Last build that shipped with the free tier (1.0.0 (11)). Anyone whose
-  /// original download is this build or older keeps it, also after a
-  /// reinstall. The primary check is local (see Settings.legacyFree).
-  static const int lastFreeBuild = 11;
-
-  /// True when the App Store receipt says the app was first downloaded as a
-  /// build with the free tier. Sandbox and TestFlight report "1.0" there,
-  /// which is not a plain build number and therefore never counts.
-  final ValueNotifier<bool> legacy = ValueNotifier<bool>(false);
-
   /// Technical reason of the last failed store call, shown small on the
   /// paywall's error box so a screenshot tells us what went wrong.
   String? lastError;
@@ -68,8 +58,6 @@ class PremiumService {
   }
 
   void _onInfo(CustomerInfo info) {
-    final build = int.tryParse(info.originalApplicationVersion ?? '');
-    if (build != null && build <= lastFreeBuild) legacy.value = true;
     _pro.value = info.entitlements.active.containsKey(entitlementId);
   }
 

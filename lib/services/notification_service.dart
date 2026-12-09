@@ -18,8 +18,6 @@ class NotificationService {
   /// Called when the user taps the notification. Set by the app.
   VoidCallback? onTap;
 
-  static const int _dailyId = 1;
-
   Future<void> init() async {
     if (_ready) return;
     tzdata.initializeTimeZones();
@@ -86,14 +84,17 @@ class NotificationService {
         iOS: DarwinNotificationDetails(),
       );
       final now = tz.TZDateTime.now(tz.local);
-      var slot = 0;
+      var slot = 0, used = 0;
       for (final h in habits) {
         final base = slot++ * 10;
-        if (!h.reminder || base >= 600) continue; // iOS keeps 64 pending notifications
+        if (!h.reminder) continue;
         final days = h.period == GoalPeriod.day ? h.days : const [1, 2, 3, 4, 5, 6, 7];
-        for (final wd in days) {
+        // every day needs one repeating notification, single weekdays one each
+        final daily = days.length == 7;
+        for (final wd in daily ? const [0] : days) {
+          if (++used > 60) return; // iOS keeps at most 64 pending notifications
           var when = tz.TZDateTime(tz.local, now.year, now.month, now.day, h.remHour, h.remMinute);
-          while (when.weekday != wd || !when.isAfter(now)) {
+          while ((!daily && when.weekday != wd) || !when.isAfter(now)) {
             when = when.add(const Duration(days: 1));
           }
           await _plugin.zonedSchedule(
@@ -104,7 +105,7 @@ class NotificationService {
             details,
             androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
             uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-            matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+            matchDateTimeComponents: daily ? DateTimeComponents.time : DateTimeComponents.dayOfWeekAndTime,
           );
         }
       }

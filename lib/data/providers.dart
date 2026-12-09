@@ -85,9 +85,9 @@ class AppNotifier extends Notifier<AppData> {
   }
 
   /// Reorders within the active habits; archived ones keep their place at the end.
+  /// [newIndex] is the position after the row was taken out.
   void reorder(int oldIndex, int newIndex) {
     final list = state.active;
-    if (newIndex > oldIndex) newIndex -= 1;
     list.insert(newIndex, list.removeAt(oldIndex));
     _set(state.copyWith(habits: [...list, ...state.archived]));
   }
@@ -140,7 +140,10 @@ final isPremiumProvider = Provider<bool>((ref) => ref.watch(settingsProvider).pr
 final accentProvider = Provider<Color>((ref) => PixiColors.accent(ref.watch(settingsProvider.select((s) => s.accent))));
 
 /// Bumped when the day changes or the app comes back, so "today" is fresh.
-final todayProvider = StateProvider<DateTime>((ref) => Dates.today());
+final todayProvider = StateProvider<DateTime>((ref) => ref.read(clockProvider)());
+
+/// Where "today" comes from. Tests put a fixed day here.
+final clockProvider = Provider<DateTime Function()>((ref) => Dates.today);
 
 /// Numbers of every habit, all time.
 final statsProvider = Provider<Map<String, HabitStats>>((ref) {

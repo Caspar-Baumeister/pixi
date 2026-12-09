@@ -32,14 +32,16 @@ Future<void> shot(WidgetTester tester, String name, Widget child, {AppData? data
   tester.view.padding = const FakeViewPadding(top: 108, bottom: 68);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
+    key: UniqueKey(), // a fresh app per picture
     overrides: [
       initialDataProvider.overrideWithValue(data ?? Demo.data(today: kShotToday, de: locale.languageCode == 'de')),
-      todayProvider.overrideWith((ref) => kShotToday),
+      clockProvider.overrideWithValue(() => kShotToday),
       ...overrides,
     ],
     child: RepaintBoundary(
       key: _boundary,
       child: MaterialApp(
+        key: UniqueKey(), // the boundary's global key would carry the old routes over
         debugShowCheckedModeBanner: false,
         theme: buildPixiTheme(),
         locale: locale,

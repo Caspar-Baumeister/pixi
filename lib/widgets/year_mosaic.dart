@@ -400,7 +400,7 @@ class _MosaicPainter extends CustomPainter {
   }
 
   void _numbers(Canvas canvas) {
-    final ink = PixiColors.ink;
+    const ink = PixiColors.ink;
     TextStyle st(Color c) => TextStyle(
           fontFamily: PixiText.body,
           fontSize: 3.1,

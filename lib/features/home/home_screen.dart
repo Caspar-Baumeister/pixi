@@ -53,7 +53,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   /// A new day may have begun, and widgets may have been ticked meanwhile.
   void _refresh() {
     if (!mounted) return;
-    final today = Dates.today();
+    final today = ref.read(clockProvider)();
     if (!Dates.sameDay(ref.read(todayProvider), today)) ref.read(todayProvider.notifier).state = today;
     ref.read(appProvider.notifier).collectWidgetToggles();
   }

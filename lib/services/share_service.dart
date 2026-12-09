@@ -5,9 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:gal/gal.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// Renders a [RepaintBoundary] to PNG and opens the system share sheet.
+/// Pictures and files out of the app: share sheet and photo library.
 class ShareService {
   ShareService._();
 
@@ -26,40 +27,45 @@ class ShareService {
     return Rect.fromCenter(center: Offset(size.width / 2, size.height - 80), width: 2, height: 2);
   }
 
-  /// Returns false when something went wrong (the caller shows a hint).
-  static Future<bool> shareBoundary(
-    GlobalKey boundaryKey, {
-    required String fileName,
-    String? text,
-    double pixelRatio = 3,
-    BuildContext? origin,
-  }) async {
+  /// PNG of the widget behind [boundaryKey], or null.
+  static Future<Uint8List?> capture(GlobalKey boundaryKey, {double pixelRatio = 3}) async {
     try {
-      final ctx = boundaryKey.currentContext;
-      if (ctx == null) return false;
-      final boundary = ctx.findRenderObject() as RenderRepaintBoundary;
-      final raw = await boundary.toImage(pixelRatio: pixelRatio);
-      // Put the (transparent) widget on paper with a margin so it looks good in stories.
-      final pad = (raw.width * 0.08).round();
-      final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder);
-      final w = raw.width + pad * 2, h = raw.height + pad * 2;
-      canvas.drawRect(Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()), Paint()..color = const Color(0xFFFAF9F6));
-      canvas.drawImage(raw, Offset(pad.toDouble(), pad.toDouble()), Paint());
-      final image = await recorder.endRecording().toImage(w, h);
+      final boundary = boundaryKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary == null) return null;
+      final image = await boundary.toImage(pixelRatio: pixelRatio);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (bytes == null) return false;
+      return bytes?.buffer.asUint8List();
+    } catch (e) {
+      debugPrint('Capture failed: $e');
+      return null;
+    }
+  }
+
+  /// Opens the system share sheet with a picture.
+  static Future<bool> sharePng(Uint8List bytes, {required String fileName, BuildContext? origin}) async {
+    final rect = originOf(origin);
+    try {
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/${_safe(fileName)}');
-      await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
-      await Share.shareXFiles(
-        [XFile(file.path, mimeType: 'image/png')],
-        text: text,
-        sharePositionOrigin: originOf(origin),
-      );
+      await file.writeAsBytes(bytes, flush: true);
+      await Share.shareXFiles([XFile(file.path, mimeType: 'image/png')], sharePositionOrigin: rect);
       return true;
     } catch (e) {
       debugPrint('Share failed: $e');
+      return false;
+    }
+  }
+
+  /// Saves a picture to the photo library (asks for add-only access once).
+  static Future<bool> saveToPhotos(Uint8List bytes) async {
+    try {
+      if (!await Gal.hasPermission()) {
+        if (!await Gal.requestPermission()) return false;
+      }
+      await Gal.putImageBytes(bytes, name: 'pixi');
+      return true;
+    } catch (e) {
+      debugPrint('Saving to photos failed: $e');
       return false;
     }
   }
@@ -75,7 +81,7 @@ class ShareService {
     }
   }
 
-  /// File names from map titles may contain spaces, umlauts or "?".
+  /// File names from habit names may contain spaces, umlauts or "?".
   static String _safe(String name) {
     final dot = name.lastIndexOf('.');
     final base = dot > 0 ? name.substring(0, dot) : name;

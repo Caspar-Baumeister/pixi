@@ -20,7 +20,7 @@ Future<void> main() async {
 
   final repo = await Repository.open();
   final data = kScreenshotMode ? buildScreenshotData() : await repo.load();
-  await NotificationService.instance.init();
+  if (!kScreenshotMode) await NotificationService.instance.init();
   if (!kScreenshotMode) await Analytics.instance.init();
 
   runApp(
