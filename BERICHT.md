@@ -502,3 +502,35 @@ Wochenraster auf der Gewohnheitsseite blendet links aus, vorher war dort ein Mon
 1. Caspar: Screenshots und Texte freigeben, Braunton A, B oder C.
 2. Version 2.1: Neuigkeiten-Text in 39 Sprachen (dort steht noch der von 2.0), Versionsnummer, Build, Simulator.
 3. Nach Januar das Neujahrsbild tauschen.
+
+## 16. Update: Version 2.1.0 mit Dark Mode (16. Dezember 2026)
+
+Auftrag von Caspar: "ja, bau 2.1 lad alles hoch. Mit dark mode A". Alles ist vorbereitet, **eingereicht ist nichts**.
+
+### 16.1 Dark Mode, Ton A
+- Farben: Grund #171412, Karte #211D1A, weiche Fläche #2C2723, Linie #332D28, Schrift #F6F0E8. Dunklere Gewohnheitsfarben werden im Dunkeln etwas aufgehellt (`PixiColors.shown`), gespeichert bleibt die echte Farbe.
+- Folgt dem iPhone. Neue Zeile in den Einstellungen: Darstellung Automatisch, Hell, Dunkel (`Settings.look`, kostenlos). Ereignis `appearance_changed {look}`.
+- `PixiColors` sind jetzt Getter mit einem Schalter `PixiColors.dark`. Was immer hell bleibt (geteilte Bilder, Jahresrückblick), nutzt `PixiLight`. Beim Wechsel zeichnet `repaintAll` die offene App neu, ohne dass man aus einer Seite fliegt.
+- Widgets: `PixiTone` in `WidgetViews.swift`. Die Wahl in der App gilt auch für die Widgets (`look` im Snapshot).
+- Startbildschirm: dunkles Bild (`tool/icon/launch_dark.py`) und Farbe `LaunchBackground`. Er folgt immer dem iPhone, nicht der Einstellung in der App, das geht bei Apple nicht anders.
+- Satz im Onboarding: "Offene Tage bleiben blass" statt "hell".
+
+### 16.2 Store
+- Neuigkeiten für 2.1 in 39 Sprachen: `tool/store_texts/v2/notes.py`. Beschreibung EN und DE nennt hell und dunkel. Hinweise für die Prüfung: `tool/store_texts/v2/review_notes.txt`.
+- Neun Bilder je Sprache (de-DE, en-US) ersetzen die sieben alten. Die übrigen Sprachen zeigen weiter die englischen.
+- Version 2.1.0 in App Store Connect angelegt (`84925252-a574-439c-b3f2-a7bc099865a0`), alles zurückgelesen: 39 Texte, 39 Namen, 18 Bilder ohne Abweichung.
+
+### 16.3 Geprüft
+- 161 Tests grün. Der helle Modus ist Bild für Bild gleich geblieben (299 Bilder verglichen), anders sind nur die Einstellungen und der geänderte Satz. Alle Bildschirme zusätzlich dunkel gerendert: `PIXI_DARK=1 flutter test`, Ergebnis in `build/shots_dark`.
+- Im Simulator: Wechsel bei laufender App, Einstellung hell bei dunklem iPhone, Widgets, Haken im Widget, Kaltstart. Nicht auf einem echten iPhone geprüft.
+
+### 16.4 Stolpersteine
+- Apple antwortete beim Schreiben zufällig mit "A required agreement is missing or has expired", obwohl beide Verträge aktiv sind (App Store Connect, Business). Wiederholen hilft, fastlane bricht aber ab. Dafür gibt es jetzt `tool/asc/` (`names.py`, `shots.py`, `readback.py`) und die Lane `screens`.
+- `fastlane beta` meldet einen Fehler (`CDUploaderStateInfoResumeFilePath`), obwohl im Protokoll "UPLOAD SUCCEEDED" steht.
+- iOS 27 hellt den Grund dunkler Widgets selbst auf. Die Felder im Widget sind deshalb durchscheinend.
+
+### 16.5 Offen
+1. Caspar: 2.1.0 in TestFlight ansehen, dann Ja zum Einreichen.
+2. Apple fragt beim Altersrating neu nach Standortfreigabe und Dating (beides noch unbeantwortet, bei Pixi beides nein).
+3. Für China verlangt Apple bis 31. Januar 2027 eine Erklärung zu KI-Inhalten und eine Sicherheitsprüfung (Hinweis in App Store Connect).
+4. Nach Januar das Neujahrsbild und die Keywords tauschen.

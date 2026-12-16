@@ -225,6 +225,20 @@ platform :ios do
     UI.success("Uploaded to TestFlight (processing takes ~5–15 min).")
   end
 
+  desc "Upload only the screenshots (Apple sometimes refuses the parallel text upload with 'A required agreement is missing', then use this one)"
+  lane :screens do
+    upload_to_app_store(
+      app_version:         pubspec_version,
+      skip_binary_upload:  true,
+      skip_metadata:       true,
+      submit_for_review:   false,
+      force:               true,
+      overwrite_screenshots: true,
+      run_precheck_before_submit: false,
+      precheck_include_in_app_purchases: false
+    )
+  end
+
   desc "Upload only texts + screenshots from fastlane/metadata and fastlane/screenshots"
   lane :metadata do
     upload_to_app_store(

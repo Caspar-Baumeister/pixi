@@ -1,0 +1,13 @@
+Pixi is a habit tracker. No account or login is needed. All habits and check marks are stored locally on the device.
+
+What is new in 2.1.0: the home screen has three views (cards with a week grid, a table of the last days, year circles), each habit page can show weeks or the whole year, and there is a dark mode for the app and the widgets.
+
+How to review:
+1. Go through the short onboarding: two quick questions, pick one to four habits, tap the circle once to tick off today. The onboarding ends with an optional reminder and an optional rating prompt.
+2. After the onboarding the Pixi Pro paywall is shown once. It has a close button (X, top right). The app is free with up to four habits.
+3. Home screen: the bar at the bottom switches between the three views. Tap a check button to tick off today, press and hold it to choose how much was done. Tap a habit to see its year circle or weeks, the numbers and the month calendar. The chart icon opens the statistics, the slider icon opens the settings.
+4. Dark mode: follows the iPhone. Settings, Appearance switches between Automatic, Light and Dark.
+5. Purchases: add a fifth habit or open Settings, Pixi Pro. Choose the monthly plan (pixi_premium_monthly, auto-renewable, 7-day free trial) or the lifetime purchase (pixi_premium_lifetime, non-consumable). "Restore" is on the paywall and in the settings. Terms of Use (Apple standard EULA) and Privacy Policy are linked on the paywall.
+6. Widgets: add "Habit" or "Today" from the widget gallery. A tap on the check button marks the habit as done without opening the app.
+
+Notifications are optional local reminders. Purchases are handled by StoreKit via RevenueCat. Anonymous usage statistics (PostHog, no tracking across apps) are described in the privacy policy. Thank you!
