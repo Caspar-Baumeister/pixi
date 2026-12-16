@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixi näher an HabitKit: zehn Entwürfe</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="nah.css">
+</head>
+<body>
+<div class="page">
+  <div class="intro" id="top"><h1>Pixi näher an HabitKit: zehn Entwürfe</h1><p>Alle zehn übernehmen den Aufbau von HabitKit: eine Liste, ein Haken rechts, die Tage als Raster. Farben, Schrift und Symbole bleiben Pixi. Je Entwurf drei Bildschirme, alle Daten sind erfunden.</p></div>
+  <nav id="nav"><b>Entwurf</b><a class="top" href="#top">Übersicht</a></nav>
+  <div id="overview"></div>
+  <div id="dirs"></div>
+</div>
+<script>globalThis.NAH_TODAY = 356; // 23 December, so the month views are filled</script>
+<script src="data.js"></script>
+<script src="circles.js"></script>
+<script src="mosaic.js"></script>
+<script src="ui.js"></script>
+<script src="nah.js"></script>
+<script>if (location.hash === '#bild') document.body.className = 'bild'; buildNah();</script>
+</body>
+</html>

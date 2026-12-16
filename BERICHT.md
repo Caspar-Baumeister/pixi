@@ -436,3 +436,12 @@ Die übrigen Sprachen tragen noch die Namen von 1.x.
 5. Zitat von James Clear: voller Wortlaut oder die jetzige Kurzform, Entscheidung von Caspar.
 6. Nach Januar das Neujahrsbild und die Neujahrs-Keywords zurücktauschen.
 7. Übersetzungen der Store-Texte sind nicht von Muttersprachlern gegengelesen.
+
+## 13. Update: Zehn Entwürfe näher an HabitKit (16. Dezember 2026)
+
+Auftrag von Caspar: eine Version von Pixi, die noch näher an HabitKit ist, zuerst zehn Entwürfe. An der App selbst ist noch nichts geändert.
+
+- Entwürfe: `tool/habitkit/naeher/` (Übersicht, ein Bild je Entwurf, `pixi_10_entwuerfe.html` zum Durchklicken). Quelle: `tool/habitkit/nah.html`, `nah.js`, `nah.css`. Daten erfunden, Stichtag 23. Dezember.
+- 1 Raster hell, 2 Raster dunkel, 3 Drei Ansichten, 4 Raster und Ring, 5 Mosaikband, 6 Monatskacheln, 7 Pastellpunkte, 8 Wochen oder Kreis, 9 Große Kacheln, 10 Jahresband schwarz.
+- Übernommen ist der Aufbau (Kartenliste, Wochenraster, Haken rechts, Tabelle, Monatsansicht). Name, Symbole, Texte und Bilder von HabitKit sind nicht übernommen.
+- Offen: Caspar wählt, danach Umsetzung in der App.

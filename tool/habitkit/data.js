@@ -5,7 +5,7 @@ const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Aug
 const M3 = MN.map(m => m.slice(0, 3));
 const MI = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const TODAY = 341;            // 8 December, zero based
+const TODAY = globalThis.NAH_TODAY || 341;            // 8 December, zero based
 const J1 = 3;                 // 1 January 2026 is a Thursday (Monday = 0)
 const monthOf = d => { let m = 11; while (MS[m] > d) m--; return m; };
 const domOf = d => d - MS[monthOf(d)] + 1;
