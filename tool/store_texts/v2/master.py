@@ -3,9 +3,9 @@
 # House rule: no dashes as punctuation anywhere.
 
 EN_US = dict(
-    name="Pixi: Habit Tracker & Goals",
-    subtitle="Cute Year Circle & Routines",
-    keywords="calendar,consistency,daily,planner,setting,progress,life,pixels,mood,self,care,aesthetic,journal",
+    name="Habit Tracker & Goals: Pixi",
+    subtitle="Streaks, Widgets & Year Circle",
+    keywords="daily,routine,calendar,new,resolution,consistency,accountability,grid,quit,bad,planner,cute,log",
     promo="New year, new habits. One circle per habit, one tile per day. Tick off today in the app or on a widget and watch your year fill in.",
     notes="Pixi 2.0 is a new app. It is now a habit tracker: one year circle per habit, check marks straight from the widget, quit habits, reminders, statistics and your year in review.",
     intro="Your habits, a whole year at a glance. Every habit gets its own circle, every day its own tile. Tick off today and watch the year fill in.",
@@ -23,7 +23,8 @@ EN_US = dict(
         "Reminders at your times, on your weekdays. Silent once the habit is done",
         "A daily check-in that only speaks up when something is still open"],
     h4="SEE YOUR YEAR",
-    l4=["Streaks, completion rate, best month and best weekday",
+    l4=["Three views of your habits: cards with a week grid, a table of the last days, a circle for the whole year",
+        "Streaks, completion rate, best month and best weekday",
         "Your year in review as a story you can share",
         "Every circle as a poster, to share or to hang on the wall"],
     h5="PRIVATE BY DESIGN",
@@ -37,9 +38,9 @@ EN_US = dict(
 EN_GB = {k: ([x.replace("color", "colour") for x in v] if isinstance(v, list) else v.replace("color", "colour")) for k, v in EN_US.items()}
 
 DE = dict(
-    name="Pixi: Gewohnheitstracker",
-    subtitle="Ziele erreichen, Morgenroutine",
-    keywords="gewohnheiten,disziplin,stimmungstagebuch,neujahr,setzen,jahr,pixeln,selbstfürsorge,vorsätze,routinen",
+    name="Habit Tracker & Ziele: Pixi",
+    subtitle="Gewohnheiten, Streaks, Widgets",
+    keywords="gewohnheitstracker,erreichen,routine,morgenroutine,disziplin,vorsätze,neujahr,kalender,abgewöhnen",
     promo="Neues Jahr, neue Gewohnheiten. Ein Kreis pro Gewohnheit, ein Feld pro Tag. Hak heute ab, in der App oder im Widget, und sieh zu, wie sich dein Jahr füllt.",
     notes="Pixi 2.0 ist eine neue App. Pixi ist jetzt ein Habit Tracker: ein Jahreskreis pro Gewohnheit, Abhaken direkt im Widget, Gewohnheiten zum Abgewöhnen, Erinnerungen, Statistik und dein Jahresrückblick.",
     intro="Deine Gewohnheiten, das ganze Jahr auf einen Blick. Jede Gewohnheit bekommt ihren eigenen Kreis, jeder Tag sein eigenes Feld. Hak heute ab und sieh zu, wie sich das Jahr füllt.",
@@ -57,7 +58,8 @@ DE = dict(
         "Erinnerungen zu deinen Uhrzeiten, an deinen Wochentagen. Still, sobald die Gewohnheit erledigt ist",
         "Ein täglicher Check-in, der sich nur meldet, wenn noch etwas offen ist"],
     h4="SIEH DEIN JAHR",
-    l4=["Serien, Erfolgsquote, bester Monat und bester Wochentag",
+    l4=["Drei Ansichten: Karten mit Wochenraster, eine Tabelle der letzten Tage, ein Kreis für das ganze Jahr",
+        "Serien, Erfolgsquote, bester Monat und bester Wochentag",
         "Dein Jahresrückblick als Story zum Teilen",
         "Jeder Kreis als Poster, zum Teilen oder für die Wand"],
     h5="PRIVAT GEDACHT",

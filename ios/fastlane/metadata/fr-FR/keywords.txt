@@ -1,1 +1,1 @@
-résolution,série,checklist,agenda,planning,discipline,motivation,calendrier,arrêter,widget,bien-être
+résolution,série,checklist,planning,discipline,calendrier,arrêter,widget,bien-être,habit,tracker

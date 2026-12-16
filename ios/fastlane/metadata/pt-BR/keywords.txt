@@ -1,1 +1,1 @@
-novo,sequência,checklist,agenda,diário,disciplina,autocuidado,motivação,calendário,parar,widget,foco
+novo,sequência,checklist,diário,disciplina,autocuidado,calendário,parar,widget,habit,tracker

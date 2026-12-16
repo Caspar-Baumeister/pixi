@@ -1,1 +1,1 @@
-Pixi: Habit Tracker & Vanor
+Habit Tracker & Vanor: Pixi

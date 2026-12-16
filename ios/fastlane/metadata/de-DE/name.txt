@@ -1,1 +1,1 @@
-Pixi: Gewohnheitstracker
+Habit Tracker & Ziele: Pixi

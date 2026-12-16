@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Pixi 2.0 App Store screenshots, final set: 7 frames, 1284 x 2778, English and German.
+"""Pixi 2.0 App Store screenshots, nine frames, 1284 x 2778, English and German.
 
 Every frame is an HTML page rendered with headless Chrome; frames 1 to 3 are one wide page
-cut into three, so the big year circle runs through them without a seam.
+cut into three, so the big year circle runs through them without a seam. The phones in front of it
+(frames 1 and 3) show the cards with the week grid and the table of the last days.
 
 Sources (all real app pictures, nothing drawn by hand):
-  src/circle_*, home_*, home_quit_*, habit_*, stats_*, tick_card_*  from pictures_test.dart
-  src/widget_*                                                      from widgets/render.sh
-  build/shots/review_*.png                                          year in review story cards (app test suite)
+  src/circle_*, cards_*, table_*, circles_*, habit_*, quit_*, reminders_*, stats_*  from pictures_test.dart
+  src/widget_*                                                                     from widgets/render.sh
+  build/shots/review_*.png                                                         year in review story cards (app test suite)
   assets/icon/icon.png, assets/fonts
 
 Rerun:
@@ -15,7 +16,7 @@ Rerun:
   tool/shot_concepts/final2/widgets/render.sh                  (only when the widgets changed)
   python3 tool/shot_concepts/final2/build.py [en] [de] [frame numbers, e.g. 6]
 
-Output: en-US/01.png ... 07.png, de-DE/01.png ... 07.png, overview_en.png, overview_de.png
+Output: en-US/01.png ... 09.png, de-DE/01.png ... 09.png, overview_en.png, overview_de.png
 """
 import os
 import subprocess
@@ -39,17 +40,21 @@ STORE = {'en': 'en-US', 'de': 'de-DE'}
 HEAD = {
     'en': [("Your New Year's", 'resolutions.'),
            ('Habit tracker', 'for your year.'),
-           ('Build habits.', 'Break bad ones.'),
+           ('Your habits,', 'day by day.'),
            ('Every habit gets', 'its own color.'),
            ('Tick it off', 'from a widget.'),
-           ('One tap.', 'One more tile.'),
+           ('Keep your', 'streak going.'),
+           ('Build habits.', 'Break bad ones.'),
+           ('Reminded,', 'not nagged.'),
            ('Your year', 'in review.')],
     'de': [('Deine Vorsätze', 'fürs neue Jahr.'),
            ('Habit Tracker', 'für dein Jahr.'),
-           ('Angewöhnen.', 'Oder abgewöhnen.'),
+           ('Alles im Blick,', 'Tag für Tag.'),
            ('Jede Gewohnheit', 'in ihrer Farbe.'),
            ('Direkt im Widget', 'abhaken.'),
-           ('Ein Tipp.', 'Ein Feld mehr.'),
+           ('Sieh deine Serie', 'wachsen.'),
+           ('Angewöhnen.', 'Oder abgewöhnen.'),
+           ('Erinnert dich.', 'Nervt dich nicht.'),
            ('Dein Jahr', 'im Rückblick.')],
 }
 N = len(HEAD['en'])    # frames per language
@@ -202,14 +207,14 @@ def glow(x=-220, y=900, d=1724):
 
 
 def homescreen(lang):
-    """A neutral home screen (780 x 1688) with the two real Pixi widgets, the Pixi icon and blank placeholder icons
-    in the iOS grid. No other apps."""
+    """A neutral home screen (780 x 1688) with three real Pixi widgets, the Pixi icon and blank placeholder icons
+    in the iOS grid and the dock. No other apps."""
     label, ph, sh = '#fff;text-shadow:0 1px 4px rgba(120,60,40,.35)', 'rgba(255,255,255,.34)', '0 14px 34px -14px rgba(40,25,10,.35)'
     o = [f'<div class="abs" style="inset:0;background:{WALL}"></div>']
-    for name, (x, y, w, h) in (('widget_medium', (52, 178, 676, 316)), ('widget_small', (50, 566, 316, 316))):
+    for name, (x, y, w, h) in (('widget_medium', (52, 178, 676, 316)), ('widget_small', (50, 566, 316, 316)), ('widget_small_quit', (414, 566, 316, 316))):
         o.append(img(pic(name, lang), x, y, w, h, r=46, shadow=sh))
         o.append(f'<div class="lab" style="left:{x}px;top:{y + h + 9}px;width:{w}px;color:{label}">Pixi</div>')
-    xs, ys = [57, 235, 411, 587], [562, 752, 944, 1135]
+    xs, ys = [57, 235, 411, 587], [960, 1152]
 
     def icon(x, y, real=False):
         if real:
@@ -217,19 +222,16 @@ def homescreen(lang):
                     f'box-shadow:{sh}"></div><div class="lab" style="left:{x - 20}px;top:{y + 131}px;width:162px;color:{label}">Pixi</div>')
         return (f'<div class="ph-ic" style="left:{x}px;top:{y}px;width:122px;height:122px;background:{ph}"></div>'
                 f'<div class="abs" style="left:{x + 26}px;top:{y + 140}px;width:70px;height:12px;border-radius:6px;background:{ph}"></div>')
-    for r in range(4):
-        for c in range(4):
-            if r < 2 and c < 2:         # the small widget
-                continue
-            if r == 3:
-                if c == 0:
-                    o.append(icon(xs[c], ys[r], real=True))
-                continue
-            o.append(icon(xs[c], ys[r]))
+    o += [icon(x, y, real=(x, y) == (xs[0], ys[0])) for y in ys for x in xs]
+    o.append('<div class="abs" style="left:26px;top:1478px;width:728px;height:184px;border-radius:74px;background:rgba(255,255,255,.26)"></div>')
+    o += [f'<div class="ph-ic" style="left:{x}px;top:1509px;width:122px;height:122px;background:{ph}"></div>' for x in xs]
     return ''.join(o)
 
 
 # ================================================================ frames
+PX, PY, PW = 152, 600, 980     # the phone, at the same place on every frame
+
+
 def panorama(lang, size):
     """Frames 1 to 3: one giant year circle through all three."""
     t = HEAD[lang]
@@ -238,41 +240,26 @@ def panorama(lang, size):
     o = (f'<div class="abs" style="left:{cx - disc / 2:.1f}px;top:{cy - disc / 2:.1f}px;width:{disc:.1f}px;height:{disc:.1f}px;'
          f'border-radius:50%;background:{CREAM};box-shadow:0 60px 140px -40px rgba(88,58,20,.40)"></div>')
     o += img(pic('circle', lang), cx - d / 2, cy - d / 2, d, d)
-    home, quit_ = pic('home', lang), pic('home_quit', lang)
-    hc, qc = wide_cards(home, 5), wide_cards(quit_, 5)
-    # frame 1: the habit of the big circle and one more
-    o += title(t[0], size)
-    o += crop(home, hc[0], 56, 1880, 840, r=40, rot=-3, shadow=SH_CARD)
-    o += crop(home, hc[1], 110, 2240, 840, r=40, rot=2, shadow=SH_CARD)
-    # frame 2: only the circle
-    o += title(t[1], size, x=W + 96)
-    # frame 3: a habit to quit and one to build
-    o += title(t[2], size, x=2 * W + 96)
-    o += crop(quit_, qc[0], 2 * W + 388, 1880, 840, r=40, rot=3, shadow=SH_CARD)
-    o += crop(home, hc[4], 2 * W + 334, 2240, 840, r=40, rot=-2, shadow=SH_CARD)
+    for j, name in enumerate(('cards', None, 'table')):     # frame 2: only the circle
+        o += title(t[j], size, x=j * W + 96)
+        if name:
+            o += phone(j * W + PX, PY, PW, pic(name, lang))
     return o
 
 
-def f_colors(lang, size):
-    """Frame 4: the list of today, one whole phone. Every habit has its circle in its own colour."""
-    return glow(x=-220, y=820) + title(HEAD[lang][3], size) + phone(152, 620, 980, pic('home', lang))
+def f_screen(j, name):
+    """Frame j: one whole phone with a picture of the app."""
+    return lambda lang, size: glow(x=-220, y=820) + title(HEAD[lang][j - 1], size) + phone(PX, PY, PW, pic(name, lang))
 
 
 def f_widgets(lang, size):
     """Frame 5: the home screen widgets."""
-    return glow() + title(HEAD[lang][4], size) + phone(52, 640, 1180, html=homescreen(lang))
-
-
-def f_tap(lang, size):
-    """Frame 6: one tap, one more tile."""
-    tp = pic('tick_card', lang)     # the home screen with the tick burst on its first card, "Morning walk"
-    return (glow() + title(HEAD[lang][5], size) + phone(107, 640, 1070, pic('habit', lang))
-            + crop(tp, wide_cards(tp, 5)[0], 72, 2200, 1140, r=40, rot=-2.5, shadow=SH_CARD))
+    return glow(x=-220, y=820) + title(HEAD[lang][4], size) + phone(PX, PY, PW, html=homescreen(lang))
 
 
 def f_review(lang, size):
-    """Frame 7: the year in review story cards and the statistics."""
-    o = title(HEAD[lang][6], size)
+    """Frame 9: the year in review story cards and the statistics."""
+    o = title(HEAD[lang][8], size)
     st = pic('stats', lang)
     curve, _, habits = wide_cards(st, 3)
     o += crop(st, habits, 160, 2200, 1040, r=40, rot=1.5, shadow=SH_CARD)
@@ -283,7 +270,7 @@ def f_review(lang, size):
     return o
 
 
-FRAMES = [f_colors, f_widgets, f_tap, f_review]     # frames 4 to 7
+FRAMES = [f_screen(4, 'circles'), f_widgets, f_screen(6, 'habit'), f_screen(7, 'quit'), f_screen(8, 'reminders'), f_review]     # frames 4 to 9
 
 
 # ================================================================ rendering

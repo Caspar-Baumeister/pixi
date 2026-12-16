@@ -1,1 +1,1 @@
-Pixi: Συνήθειες, Habit Tracker
+Συνήθειες, Habit Tracker: Pixi

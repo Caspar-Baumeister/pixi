@@ -1,1 +1,1 @@
-año,nuevo,racha,checklist,agenda,diario,disciplina,autocuidado,motivación,calendario,dejar,widget
+año,nuevo,racha,checklist,diario,disciplina,autocuidado,calendario,dejar,widget,habit,tracker

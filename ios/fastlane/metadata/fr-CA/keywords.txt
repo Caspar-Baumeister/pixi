@@ -1,1 +1,1 @@
-objectif,année,série,checklist,quotidien,discipline,motivation,calendrier,arrêter,widget,bien-être
+objectif,année,série,checklist,discipline,calendrier,arrêter,widget,bien-être,habit,tracker

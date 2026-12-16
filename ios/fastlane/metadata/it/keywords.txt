@@ -1,1 +1,1 @@
-buoni,serie,checklist,agenda,diario,disciplina,motivazione,calendario,smettere,widget,benessere,cura
+buoni,serie,checklist,diario,disciplina,calendario,smettere,widget,benessere,cura,habit,tracker

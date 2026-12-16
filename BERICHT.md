@@ -467,3 +467,38 @@ Auftrag von Caspar: Entwurf 3 (drei Ansichten) mit dem Kreis aus Entwurf 8 statt
 ### 14.4 Offen
 - Caspar wählt den Braunton, danach Dunkelmodus in App und Widget.
 - Noch kein neuer Build in TestFlight. Die Store-Bilder zeigen noch die alte Startseite.
+
+## 15. Update: Store-Auftritt näher an HabitKit (16. Dezember 2026)
+
+Auftrag von Caspar: "dann passe auch noch screenshots und title subtitle und keywords mehr an, dass sie näher an habitkit sind". Alles liegt im Repo, **nichts ist bei Apple hochgeladen**.
+
+### 15.1 Stand im Store
+- Pixi 2.0.0 ist seit dem 10. Dezember 2026 live. Name, Untertitel, Keywords und Screenshots lassen sich nur mit einer neuen Version ändern (nächste: 2.1).
+- HabitKit (id 6443918070, öffentliche Store-Seite): US und FR "Habit Tracker - HabitKit" mit Streaks und Accountability im Untertitel, DE mit Gewohnheiten und Ziele erreichen. Neun Screenshots, je ein ganzes Handy mit einer Überschrift: Karten mit Wochenraster, Widgets, Tabelle, Gewohnheitsseite, Statistik, Notizen, Abgewöhnen, Erinnerungen, Gestaltung.
+- Plätze über die öffentliche iTunes-Suche (nur Näherung, rund 190 Treffer je Wort, Astro nicht benutzt): HabitKit US "habit tracker" 2, "habit grid" 2, "habit" 3, "streaks" 5. DE "habit tracker" 2, "streaks" 3, "gewohnheiten" 6, "ziele erreichen" 12. Nicht in der Liste: "habit tracker widget", "goal tracker", "quit bad habits", "gewohnheitstracker". Pixi taucht nur bei "vorsätze" auf (DE, Platz 147).
+
+### 15.2 Texte
+| Sprache | Name | Untertitel | Keywords |
+|---|---|---|---|
+| en-US, en-GB, en-AU, en-CA | Habit Tracker & Goals: Pixi | Streaks, Widgets & Year Circle | daily,routine,calendar,new,resolution,consistency,accountability,grid,quit,bad,planner,cute,log |
+| de-DE | Habit Tracker & Ziele: Pixi | Gewohnheiten, Streaks, Widgets | gewohnheitstracker,erreichen,routine,morgenroutine,disziplin,vorsätze,neujahr,kalender,abgewöhnen |
+| es-MX (zählt auch in den USA) | Hábitos y Metas: Pixi | Tu año en un círculo | rutina,racha,objetivos,diario,calendario,tracker,progress,setting,life,self,care,women,checklist |
+
+- In allen 39 Sprachen steht der Suchbegriff jetzt vorn und Pixi hinten. Wo "habit" und "tracker" ganz fehlten, stehen sie im Keyword-Feld (dafür sind schwache Wörter wie Motivation raus). Die übrigen Untertitel sind unverändert.
+- Beschreibung EN und DE nennt die drei Ansichten.
+- `generate.py` prüft jetzt auch, dass kein Keyword ein Wort aus Name oder Untertitel wiederholt.
+- HabitKits Untertitel und Überschriften sind bewusst nicht übernommen, ihr Name kommt nirgends vor.
+
+### 15.3 Screenshots
+Neun statt sieben, `tool/shot_concepts/final2/` (Übersicht: `overview_de.png`, `overview_en.png`): Neujahr mit Karten und Wochenraster, großer Kreis, Tabelle, Kreise in Farben, Widgets, Gewohnheitsseite, Abgewöhnen mit Wochenraster, Erinnerungen, Jahresrückblick. Die App ist im ersten Bild zu sehen, der Kreis läuft hinter den Handys durch Bild 1 bis 3. Noch nicht nach `ios/fastlane/screenshots` kopiert, das passiert nach Caspars Ja.
+
+### 15.4 App
+Wochenraster auf der Gewohnheitsseite blendet links aus, vorher war dort ein Monatsname angeschnitten.
+
+### 15.5 Geprüft
+`flutter analyze` (nur der bekannte Hinweis), 156 Tests grün, Textprüfung für 39 Sprachen ohne Fehler. Das Ausblenden ist nur in gerenderten Bildern geprüft, nicht im Simulator.
+
+### 15.6 Offen
+1. Caspar: Screenshots und Texte freigeben, Braunton A, B oder C.
+2. Version 2.1: Neuigkeiten-Text in 39 Sprachen (dort steht noch der von 2.0), Versionsnummer, Build, Simulator.
+3. Nach Januar das Neujahrsbild tauschen.

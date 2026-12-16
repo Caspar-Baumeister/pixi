@@ -1,1 +1,1 @@
-gewohnheiten,disziplin,stimmungstagebuch,neujahr,setzen,jahr,pixeln,selbstfürsorge,vorsätze,routinen
+gewohnheitstracker,erreichen,routine,morgenroutine,disziplin,vorsätze,neujahr,kalender,abgewöhnen

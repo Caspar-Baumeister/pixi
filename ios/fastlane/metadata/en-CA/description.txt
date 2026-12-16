@@ -18,6 +18,7 @@ WIDGETS AND REMINDERS
 • A daily check-in that only speaks up when something is still open
 
 SEE YOUR YEAR
+• Three views of your habits: cards with a week grid, a table of the last days, a circle for the whole year
 • Streaks, completion rate, best month and best weekday
 • Your year in review as a story you can share
 • Every circle as a poster, to share or to hang on the wall

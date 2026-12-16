@@ -1,1 +1,1 @@
-Pixi: Habit Tracker & Target
+Habit Tracker & Target: Pixi

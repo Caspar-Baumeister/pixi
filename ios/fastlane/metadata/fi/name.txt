@@ -1,1 +1,1 @@
-Pixi: Tavat & Habit Tracker
+Tavat & Habit Tracker: Pixi

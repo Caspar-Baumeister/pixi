@@ -1,1 +1,1 @@
-hàng ngày,lịch trình,kế hoạch,động lực,chuỗi,việc cần làm,cai,bỏ,tiện ích,widget,chăm sóc bản thân
+hàng ngày,lịch trình,kế hoạch,động lực,chuỗi,việc cần làm,cai,bỏ,tiện ích,widget,habit,tracker

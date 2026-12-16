@@ -1,1 +1,1 @@
-jaar,nieuw,reeks,streak,checklist,dagplanner,discipline,zelfzorg,motivatie,kalender,stoppen,widget
+jaar,reeks,streak,checklist,dagplanner,discipline,zelfzorg,kalender,stoppen,widget,habit,tracker

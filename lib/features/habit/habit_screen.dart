@@ -158,11 +158,16 @@ class _WeeksCard extends StatelessWidget {
           ]),
         ),
         Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            reverse: true,
-            padding: const EdgeInsets.only(right: 14),
-            child: WeekGrid(habit: habit, done: done, levels: data.levelsOf(habit.id), today: today, weeks: weeks, weekStart: weekStart, width: weeks * pitch - gap, gap: gap, labels: true, onTapDay: onTapDay),
+          // older weeks fade out on the left, so that no month name is cut in half
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => LinearGradient(colors: const [Color(0x00000000), Color(0xFF000000)], stops: [0, 26 / r.width]).createShader(r),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              reverse: true,
+              padding: const EdgeInsets.only(right: 14),
+              child: WeekGrid(habit: habit, done: done, levels: data.levelsOf(habit.id), today: today, weeks: weeks, weekStart: weekStart, width: weeks * pitch - gap, gap: gap, labels: true, onTapDay: onTapDay),
+            ),
           ),
         ),
       ]),

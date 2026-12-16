@@ -1,1 +1,1 @@
-meta,novo,sequência,checklist,agenda,diário,disciplina,bem-estar,motivação,calendário,deixar,widget
+meta,novo,sequência,checklist,diário,disciplina,bem-estar,calendário,deixar,widget,habit,tracker

@@ -3,7 +3,7 @@
 # House rule: no dashes as punctuation anywhere.
 
 SV = dict(
-    name="Pixi: Habit Tracker & Vanor",
+    name="Habit Tracker & Vanor: Pixi",
     subtitle="Mål, rutiner och nyårslöften",
     keywords="vana,rutin,nyårslöfte,streak,checklista,dagsplan,disciplin,egenvård,motivation,kalender,sluta,widget",
     promo="Nytt år, nya vanor. En cirkel per vana, en ruta per dag. Bocka av dagen i appen eller i en widget och se hur ditt år fylls i.",
@@ -34,7 +34,7 @@ SV = dict(
 )
 
 DA = dict(
-    name="Pixi: Habit Tracker & Vaner",
+    name="Habit Tracker & Vaner: Pixi",
     subtitle="Mål, rutiner, nytårsforsætter",
     keywords="vane,rutine,nytårsforsæt,streak,tjekliste,dagsplan,disciplin,selvomsorg,motivation,kalender,widget",
     promo="Nyt år, nye vaner. Én cirkel per vane, ét felt per dag. Kryds dagen af i appen eller i en widget, og se dit år blive fyldt ud.",
@@ -65,7 +65,7 @@ DA = dict(
 )
 
 NO = dict(
-    name="Pixi: Habit Tracker & Vaner",
+    name="Habit Tracker & Vaner: Pixi",
     subtitle="Mål, rutiner og nyttårsforsett",
     keywords="vane,rutine,streak,sjekkliste,dagsplan,disiplin,egenomsorg,motivasjon,kalender,slutte,widget,daglig",
     promo="Nytt år, nye vaner. Én sirkel per vane, én rute per dag. Kryss av dagen i appen eller i en widget, og se året ditt fylles ut.",
@@ -96,7 +96,7 @@ NO = dict(
 )
 
 FI = dict(
-    name="Pixi: Tavat & Habit Tracker",
+    name="Tavat & Habit Tracker: Pixi",
     subtitle="Tavoitteet, rutiinit ja vuosi",
     keywords="tapa,tottumus,tavoite,rutiini,uudenvuodenlupaus,putki,tarkistuslista,kalenteri,motivaatio,widget",
     promo="Uusi vuosi, uudet tavat. Jokaiselle tavalle ympyrä, jokaiselle päivälle ruutu. Kuittaa päivä sovelluksessa tai widgetissä ja katso, kuinka vuotesi täyttyy.",
@@ -127,7 +127,7 @@ FI = dict(
 )
 
 PL = dict(
-    name="Pixi: Tracker nawyków i cele",
+    name="Tracker nawyków i cele: Pixi",
     subtitle="Rutyna i postanowienia na rok",
     keywords="nawyki,nawyk,cel,noworoczne,habit,seria,lista,zadań,planer,dyscyplina,motywacja,kalendarz,widżet",
     promo="Nowy rok, nowe nawyki. Jedno koło na nawyk, jedno pole na dzień. Odhacz dzisiejszy dzień w aplikacji lub w widżecie i patrz, jak wypełnia się Twój rok.",
@@ -158,7 +158,7 @@ PL = dict(
 )
 
 CS = dict(
-    name="Pixi: Návyky a Habit Tracker",
+    name="Návyky a Habit Tracker: Pixi",
     subtitle="Cíle, rutina a předsevzetí",
     keywords="návyk,zvyk,zvyky,cíl,novoroční,série,seznam,úkolů,plánovač,disciplína,motivace,kalendář,widget,rok",
     promo="Nový rok, nové návyky. Jeden kruh na návyk, jedno políčko na den. Odškrtni si dnešek v aplikaci nebo ve widgetu a sleduj, jak se tvůj rok zaplňuje.",
@@ -189,7 +189,7 @@ CS = dict(
 )
 
 SK = dict(
-    name="Pixi: Návyky a Habit Tracker",
+    name="Návyky a Habit Tracker: Pixi",
     subtitle="Ciele, rutina a predsavzatia",
     keywords="návyk,zvyk,zvyky,cieľ,novoročné,séria,zoznam,úloh,plánovač,disciplína,motivácia,kalendár,widget,rok",
     promo="Nový rok, nové návyky. Jeden kruh na návyk, jedno políčko na deň. Odškrtni si dnešok v aplikácii alebo vo widgete a sleduj, ako sa tvoj rok zapĺňa.",
@@ -220,7 +220,7 @@ SK = dict(
 )
 
 HU = dict(
-    name="Pixi: Szokások & Habit Tracker",
+    name="Szokások & Habit Tracker: Pixi",
     subtitle="Célok, rutin, újévi fogadalom",
     keywords="szokáskövető,szokás,cél,sorozat,teendőlista,napi,tervező,fegyelem,motiváció,naptár,leszokás,widget",
     promo="Új év, új szokások. Szokásonként egy kör, naponként egy mező. Pipáld ki a mai napot az appban vagy egy widgeten, és nézd, ahogy megtelik az éved.",
@@ -251,7 +251,7 @@ HU = dict(
 )
 
 RO = dict(
-    name="Pixi: Obiceiuri, Habit Tracker",
+    name="Obiceiuri, Habit Tracker: Pixi",
     subtitle="Obiective, rutină și rezoluții",
     keywords="obicei,obiectiv,rezoluție,țel,serie,listă,planificator,zilnic,disciplină,motivație,calendar,widget",
     promo="An nou, obiceiuri noi. Un cerc pentru fiecare obicei, o căsuță pentru fiecare zi. Bifează ziua de azi în aplicație sau într-un widget și privește cum ți se umple anul.",
@@ -282,7 +282,7 @@ RO = dict(
 )
 
 HR = dict(
-    name="Pixi: Navike i Habit Tracker",
+    name="Navike i Habit Tracker: Pixi",
     subtitle="Ciljevi i novogodišnje odluke",
     keywords="navika,cilj,rutina,godina,niz,popis,zadataka,dnevni,planer,disciplina,motivacija,kalendar,widget",
     promo="Nova godina, nove navike. Jedan krug po navici, jedno polje po danu. Označi današnji dan u aplikaciji ili u widgetu i gledaj kako ti se godina popunjava.",
@@ -313,7 +313,7 @@ HR = dict(
 )
 
 EL = dict(
-    name="Pixi: Συνήθειες, Habit Tracker",
+    name="Συνήθειες, Habit Tracker: Pixi",
     subtitle="Στόχοι, ρουτίνα, νέα χρονιά",
     keywords="συνήθεια,στόχος,πρωτοχρονιά,σερί,λίστα,πρόγραμμα,πειθαρχία,αυτοφροντίδα,κίνητρο,ημερολόγιο,widget",
     promo="Νέα χρονιά, νέες συνήθειες. Ένας κύκλος ανά συνήθεια, ένα πλακίδιο ανά μέρα. Τσέκαρε το σήμερα στην εφαρμογή ή σε widget και δες τη χρονιά σου να γεμίζει.",
@@ -344,7 +344,7 @@ EL = dict(
 )
 
 TR = dict(
-    name="Pixi: Alışkanlık Takibi, Hedef",
+    name="Alışkanlık Takibi, Hedef: Pixi",
     subtitle="Rutin ve Yeni Yıl Kararları",
     keywords="habit,tracker,alışkanlıklar,hedefler,takip,seri,günlük,planlayıcı,disiplin,motivasyon,takvim,widget",
     promo="Yeni yıl, yeni alışkanlıklar. Her alışkanlığa bir çember, her güne bir kare. Bugünü uygulamada ya da araç takımında işaretle, yılının dolmasını izle.",
@@ -375,9 +375,9 @@ TR = dict(
 )
 
 RU = dict(
-    name="Pixi: Трекер привычек и цели",
+    name="Трекер привычек и цели: Pixi",
     subtitle="Рутина и планы на новый год",
-    keywords="привычка,привычки,цель,режим,дня,серия,чеклист,ежедневник,дисциплина,мотивация,календарь,виджет,план",
+    keywords="привычка,цель,режим,дня,серия,чеклист,ежедневник,дисциплина,календарь,виджет,habit,tracker",
     promo="Новый год, новые привычки. У каждой привычки свой круг, у каждого дня своя клетка. Отмечай сегодняшний день в приложении или в виджете и смотри, как заполняется год.",
     notes="Pixi 2.0 стал новым приложением. Теперь это трекер привычек: годовой круг для каждой привычки, отметки прямо из виджета, привычки, от которых хочешь избавиться, напоминания, статистика и итоги года.",
     intro="Твои привычки и целый год как на ладони. У каждой привычки свой круг, у каждого дня своя клетка. Отметь сегодняшний день и смотри, как заполняется год.",
@@ -406,9 +406,9 @@ RU = dict(
 )
 
 UK = dict(
-    name="Pixi: Трекер звичок і цілі",
+    name="Трекер звичок і цілі: Pixi",
     subtitle="Рутина і плани на новий рік",
-    keywords="звичка,звички,ціль,мета,режим,дня,серія,чекліст,щоденник,планер,дисципліна,мотивація,календар,віджет",
+    keywords="звичка,звички,ціль,мета,режим,дня,серія,чекліст,щоденник,дисципліна,календар,віджет,habit,tracker",
     promo="Новий рік, нові звички. У кожної звички своє коло, у кожного дня своя клітинка. Позначай сьогоднішній день у застосунку або у віджеті й дивись, як заповнюється рік.",
     notes="Pixi 2.0 став новим застосунком. Тепер це трекер звичок: річне коло для кожної звички, позначки просто з віджета, звички, яких хочеш позбутися, нагадування, статистика та підсумки року.",
     intro="Твої звички й цілий рік як на долоні. У кожної звички своє коло, у кожного дня своя клітинка. Познач сьогоднішній день і дивись, як заповнюється рік.",

@@ -11,6 +11,7 @@ Checks Apple's limits (name and subtitle 30 characters, keywords 100, promo
 """
 import importlib
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,7 +82,7 @@ def main():
             errors.append(f"{loc}: keys missing {miss}")
             continue
         for k in ("l1", "l2", "l3", "l4"):
-            if len(d[k]) != 3:
+            if len(d[k]) != 3 and not (k == "l4" and len(d[k]) == 4):     # l4 may also name the three views (2.1)
                 errors.append(f"{loc}: {k} needs three lines")
         if len(d["l5"]) != 2:
             errors.append(f"{loc}: l5 needs two lines")
@@ -99,6 +100,10 @@ def main():
                     errors.append(f"{loc}: {field} contains {b!r}")
         if " " in d["keywords"].replace(", ", ",").strip() and "," in d["keywords"] and ", " in d["keywords"]:
             errors.append(f"{loc}: keywords have spaces after commas")
+        shown = {w.lower() for w in re.findall(r"\w+", d["name"] + " " + d["subtitle"])}
+        twice = [w for w in d["keywords"].split(",") if w.lower() in shown]
+        if twice:
+            errors.append(f"{loc}: keywords repeat the name or subtitle: {twice}")
         if "Pixi" not in d["name"]:
             errors.append(f"{loc}: name without Pixi")
         files = {"name.txt": d["name"], "subtitle.txt": d["subtitle"], "keywords.txt": d["keywords"],

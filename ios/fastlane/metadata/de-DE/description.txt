@@ -18,6 +18,7 @@ WIDGETS UND ERINNERUNGEN
 • Ein täglicher Check-in, der sich nur meldet, wenn noch etwas offen ist
 
 SIEH DEIN JAHR
+• Drei Ansichten: Karten mit Wochenraster, eine Tabelle der letzten Tage, ein Kreis für das ganze Jahr
 • Serien, Erfolgsquote, bester Monat und bester Wochentag
 • Dein Jahresrückblick als Story zum Teilen
 • Jeder Kreis als Poster, zum Teilen oder für die Wand

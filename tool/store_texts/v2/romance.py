@@ -3,9 +3,9 @@
 # House rule: no dashes as punctuation anywhere.
 
 FR = dict(
-    name="Pixi : Suivi d'habitudes",
+    name="Suivi d'habitudes : Pixi",
     subtitle="Routine, objectifs de l'année",
-    keywords="résolution,série,checklist,agenda,planning,discipline,motivation,calendrier,arrêter,widget,bien-être",
+    keywords="résolution,série,checklist,planning,discipline,calendrier,arrêter,widget,bien-être,habit,tracker",
     promo="Nouvelle année, nouvelles habitudes. Un cercle par habitude, une case par jour. Coche ta journée dans l'app ou sur un widget et regarde ton année se remplir.",
     notes="Pixi 2.0 est une nouvelle app. C'est maintenant un suivi d'habitudes : un cercle de l'année par habitude, un geste sur le widget pour cocher ta journée, des habitudes à arrêter, des rappels, des statistiques et la rétrospective de ton année.",
     intro="Tes habitudes, toute une année en un coup d'œil. Chaque habitude a son cercle, chaque jour a sa case. Coche ta journée et regarde l'année se remplir.",
@@ -37,7 +37,7 @@ FR = dict(
 FR_CA = dict(FR)
 FR_CA.update(
     subtitle="Routine et bonnes résolutions",
-    keywords="objectif,année,série,checklist,quotidien,discipline,motivation,calendrier,arrêter,widget,bien-être",
+    keywords="objectif,année,série,checklist,discipline,calendrier,arrêter,widget,bien-être,habit,tracker",
     promo="Nouvelle année, nouvelles habitudes. Un cercle par habitude, une case par jour. Coche ta journée dans l'appli ou sur un widget et regarde ton année se remplir.",
     notes="Pixi 2.0 est une nouvelle appli. C'est maintenant un suivi d'habitudes : un cercle de l'année par habitude, un geste sur le widget pour cocher ta journée, des habitudes à arrêter, des rappels, des statistiques et la rétrospective de ton année.",
     about="Pixi est un suivi d'habitudes pour celles et ceux qui aiment voir leurs progrès. Prends de bonnes habitudes, défais-toi des mauvaises et tiens tes résolutions du Nouvel An bien après janvier. Pas de compte, pas de publicité, rien de superflu.",
@@ -52,9 +52,9 @@ FR_CA.update(
 )
 
 ES = dict(
-    name="Pixi: Hábitos y objetivos",
+    name="Hábitos y objetivos: Pixi",
     subtitle="Rutina, metas y propósitos",
-    keywords="año,nuevo,racha,checklist,agenda,diario,disciplina,autocuidado,motivación,calendario,dejar,widget",
+    keywords="año,nuevo,racha,checklist,diario,disciplina,autocuidado,calendario,dejar,widget,habit,tracker",
     promo="Año nuevo, hábitos nuevos. Un círculo por hábito, una casilla por día. Marca el día de hoy en la app o en un widget y mira cómo se llena tu año.",
     notes="Pixi 2.0 es una app nueva. Ahora es un registro de hábitos: un círculo del año por hábito, marcar el día directamente desde el widget, hábitos que quieres dejar, recordatorios, estadísticas y el resumen de tu año.",
     intro="Tus hábitos, un año entero de un vistazo. Cada hábito tiene su círculo y cada día su casilla. Marca el día de hoy y mira cómo se llena el año.",
@@ -86,9 +86,9 @@ ES = dict(
 # subtitle and keywords are fixed and carry English keywords on purpose.
 ES_MX = dict(ES)
 ES_MX.update(
-    name="Pixi: Hábitos y Metas",
+    name="Hábitos y Metas: Pixi",
     subtitle="Tu año en un círculo",
-    keywords="new,resolution,feelings,streak,women,checklist,quit,widget,rutina,objetivos,diario",
+    keywords="rutina,racha,objetivos,diario,calendario,tracker,progress,setting,life,self,care,women,checklist",
     about="Pixi es una app de hábitos para quienes disfrutan ver su progreso. Crea buenos hábitos, deja los malos y cumple tus propósitos de Año Nuevo más allá de enero. Sin cuenta, sin anuncios, sin nada que estorbe.",
     l1=["Marca un hábito en la app o directamente desde un widget",
         "Mantén presionado para indicar cuánto: un poco, una parte o todo",
@@ -106,9 +106,9 @@ ES_MX.update(
 )
 
 IT = dict(
-    name="Pixi: Abitudini e obiettivi",
+    name="Abitudini e obiettivi: Pixi",
     subtitle="Routine e propositi per l'anno",
-    keywords="buoni,serie,checklist,agenda,diario,disciplina,motivazione,calendario,smettere,widget,benessere,cura",
+    keywords="buoni,serie,checklist,diario,disciplina,calendario,smettere,widget,benessere,cura,habit,tracker",
     promo="Anno nuovo, abitudini nuove. Un cerchio per ogni abitudine, un tassello per ogni giorno. Spunta oggi nell'app o da un widget e guarda il tuo anno riempirsi.",
     notes="Pixi 2.0 è un'app nuova. Ora è un tracker di abitudini: un cerchio dell'anno per ogni abitudine, spunte direttamente dal widget, abitudini da abbandonare, promemoria, statistiche e il riepilogo del tuo anno.",
     intro="Le tue abitudini, un anno intero a colpo d'occhio. Ogni abitudine ha il suo cerchio, ogni giorno il suo tassello. Spunta oggi e guarda l'anno riempirsi.",
@@ -137,9 +137,9 @@ IT = dict(
 )
 
 PT_BR = dict(
-    name="Pixi: Hábitos, metas e rotina",
+    name="Hábitos, metas e rotina: Pixi",
     subtitle="Objetivos e resoluções do ano",
-    keywords="novo,sequência,checklist,agenda,diário,disciplina,autocuidado,motivação,calendário,parar,widget,foco",
+    keywords="novo,sequência,checklist,diário,disciplina,autocuidado,calendário,parar,widget,habit,tracker",
     promo="Ano novo, hábitos novos. Um círculo por hábito, uma peça por dia. Marque o dia de hoje no app ou no widget e veja seu ano se preencher.",
     notes="O Pixi 2.0 é um app novo. Agora ele é um rastreador de hábitos: um círculo do ano por hábito, marcação direto pelo widget, hábitos para largar, lembretes, estatísticas e a retrospectiva do seu ano.",
     intro="Seus hábitos, um ano inteiro em um só olhar. Cada hábito ganha seu próprio círculo, cada dia sua própria peça. Marque o dia de hoje e veja o ano se preencher.",
@@ -168,9 +168,9 @@ PT_BR = dict(
 )
 
 PT_PT = dict(
-    name="Pixi: Hábitos e objetivos",
+    name="Hábitos e objetivos: Pixi",
     subtitle="Rotina e resoluções do ano",
-    keywords="meta,novo,sequência,checklist,agenda,diário,disciplina,bem-estar,motivação,calendário,deixar,widget",
+    keywords="meta,novo,sequência,checklist,diário,disciplina,bem-estar,calendário,deixar,widget,habit,tracker",
     promo="Ano novo, hábitos novos. Um círculo por hábito, uma peça por dia. Marca o dia de hoje na app ou no widget e vê o teu ano a preencher-se.",
     notes="O Pixi 2.0 é uma app nova. Agora é um registo de hábitos: um círculo do ano por hábito, marcação diretamente no widget, hábitos para deixar, lembretes, estatísticas e a retrospetiva do teu ano.",
     intro="Os teus hábitos, um ano inteiro num só olhar. Cada hábito tem o seu próprio círculo, cada dia a sua própria peça. Marca o dia de hoje e vê o ano a preencher-se.",
@@ -199,9 +199,9 @@ PT_PT = dict(
 )
 
 NL = dict(
-    name="Pixi: Gewoontes & doelen",
+    name="Gewoontes & doelen: Pixi",
     subtitle="Routine en goede voornemens",
-    keywords="jaar,nieuw,reeks,streak,checklist,dagplanner,discipline,zelfzorg,motivatie,kalender,stoppen,widget",
+    keywords="jaar,reeks,streak,checklist,dagplanner,discipline,zelfzorg,kalender,stoppen,widget,habit,tracker",
     promo="Nieuw jaar, nieuwe gewoontes. Eén cirkel per gewoonte, één vakje per dag. Vink vandaag af in de app of op een widget en zie je jaar zich vullen.",
     notes="Pixi 2.0 is een nieuwe app. Het is nu een habit tracker: één jaarcirkel per gewoonte, afvinken direct vanuit de widget, gewoontes om af te leren, herinneringen, statistieken en je jaaroverzicht.",
     intro="Je gewoontes, een heel jaar in één oogopslag. Elke gewoonte krijgt een eigen cirkel, elke dag een eigen vakje. Vink vandaag af en zie het jaar zich vullen.",
@@ -231,9 +231,9 @@ NL = dict(
 
 # Catalan: Apple calls widgets "ginys" in Catalan.
 CA = dict(
-    name="Pixi: Hàbits i objectius",
+    name="Hàbits i objectius: Pixi",
     subtitle="Rutina i propòsits d'any nou",
-    keywords="ratxa,checklist,planificador,diari,disciplina,autocura,motivació,calendari,deixar,giny,widget,meta",
+    keywords="ratxa,checklist,planificador,diari,disciplina,autocura,calendari,deixar,widget,meta,habit,tracker",
     promo="Any nou, hàbits nous. Un cercle per hàbit, una casella per dia. Marca el dia d'avui a l'app o en un giny i mira com s'omple el teu any.",
     notes="Pixi 2.0 és una app nova. Ara és un registre d'hàbits: un cercle de l'any per hàbit, marcar el dia directament des del giny, hàbits per deixar, recordatoris, estadístiques i el resum del teu any.",
     intro="Els teus hàbits, tot un any d'un cop d'ull. Cada hàbit té el seu cercle i cada dia la seva casella. Marca el dia d'avui i mira com s'omple l'any.",
