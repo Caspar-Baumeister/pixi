@@ -1,1 +1,8 @@
-Pixi 2.0 on uusi sovellus. Pixi on nyt tapojen seurantasovellus: jokaiselle tavalle oma vuosiympyrä, kuittaus suoraan widgetistä, lopetettavat tavat, muistutukset, tilastot ja vuosikatsaus.
+Tapasi, nyt kolmessa näkymässä. Vaihda näkymää aloitusnäytön alareunasta:
+• Kortit, joissa näet viikkosi ruudukkona
+• Taulukko viime päivistä, jokainen tapa omalla rivillään
+• Vuosiympyrät, kuten ennenkin
+
+Mukana on nyt myös tumma tila, sekä sovellukselle että widgeteille. Pixi seuraa iPhonesi asetusta, tai valitset asetuksista vaalean tai tumman.
+
+Uutta jokaisen tavan sivulla: vaihda viikkojen ja koko vuoden välillä.

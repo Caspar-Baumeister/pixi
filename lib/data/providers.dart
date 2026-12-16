@@ -164,7 +164,28 @@ final appProvider = NotifierProvider<AppNotifier, AppData>(AppNotifier.new);
 final habitsProvider = Provider<List<Habit>>((ref) => ref.watch(appProvider).active);
 final settingsProvider = Provider<Settings>((ref) => ref.watch(appProvider).settings);
 final isPremiumProvider = Provider<bool>((ref) => ref.watch(settingsProvider).premium);
-final accentProvider = Provider<Color>((ref) => PixiColors.accent(ref.watch(settingsProvider.select((s) => s.accent))));
+/// Light or dark, as the phone has it.
+class PhoneBrightness extends Notifier<Brightness> with WidgetsBindingObserver {
+  static Brightness get _now => WidgetsBinding.instance.platformDispatcher.platformBrightness;
+
+  @override
+  Brightness build() {
+    WidgetsBinding.instance.addObserver(this);
+    ref.onDispose(() => WidgetsBinding.instance.removeObserver(this));
+    return _now;
+  }
+
+  @override
+  void didChangePlatformBrightness() => state = _now;
+}
+
+final phoneBrightnessProvider = NotifierProvider<PhoneBrightness, Brightness>(PhoneBrightness.new);
+
+/// Is the app dark right now? The setting wins over the phone.
+final darkProvider = Provider<bool>((ref) => pixiDark(ref.watch(settingsProvider.select((s) => s.look)), ref.watch(phoneBrightnessProvider)));
+
+final accentProvider = Provider<Color>(
+    (ref) => PixiColors.shown(PixiColors.accent(ref.watch(settingsProvider.select((s) => s.accent))), ref.watch(darkProvider)));
 
 /// Bumped when the day changes or the app comes back, so "today" is fresh.
 final todayProvider = StateProvider<DateTime>((ref) => ref.read(clockProvider)());

@@ -1,1 +1,8 @@
-Pixi 2.0 is a new app. It is now a habit tracker: one year circle per habit, check marks straight from the widget, quit habits, reminders, statistics and your year in review.
+Your habits, now in three views. Switch at the bottom of the home screen:
+• Cards with a grid of your weeks
+• A table of the last days, every habit in one row
+• Year circles, as before
+
+Dark mode is here too, for the app and the widgets. Pixi follows your iPhone, or you choose light or dark in the settings.
+
+New on every habit page: switch between weeks and the whole year.

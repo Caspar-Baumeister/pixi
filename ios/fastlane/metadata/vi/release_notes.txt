@@ -1,1 +1,8 @@
-Pixi 2.0 là một ứng dụng mới. Giờ đây Pixi là ứng dụng theo dõi thói quen: mỗi thói quen một vòng tròn năm, đánh dấu ngay trên tiện ích, thói quen cần bỏ, lời nhắc, thống kê và nhìn lại một năm của bạn.
+Thói quen của bạn, nay có ba kiểu xem. Chuyển đổi ở cuối màn hình chính:
+• Thẻ với lưới các tuần của bạn
+• Bảng những ngày gần đây, mỗi thói quen một hàng
+• Vòng tròn năm, như trước
+
+Chế độ tối cũng đã có, cho cả ứng dụng và tiện ích. Pixi theo cài đặt iPhone của bạn, hoặc bạn tự chọn sáng hay tối trong phần cài đặt.
+
+Mới trên trang của mỗi thói quen: chuyển giữa các tuần và cả năm.

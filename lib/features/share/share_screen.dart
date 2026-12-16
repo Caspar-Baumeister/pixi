@@ -124,7 +124,7 @@ class YearPoster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context), c = Color(habit.color), ground = c.tint(.16), year = today.year;
+    final s = S.of(context), c = Color(habit.color), ground = c.tint(.16, Colors.white), year = today.year;
     final all = habitStats(habit, done, today: today), yearly = habitStats(habit, done, today: today, year: year);
     final tall = size.height > 500, square = size.height < 400;
     final circle = square ? 232.0 : (tall ? 312.0 : 262.0);
@@ -137,11 +137,11 @@ class YearPoster extends StatelessWidget {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(habit.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(tall ? 25 : 21, 700, spacing: -.2)),
-              Text(s.t('my_year', {'year': '$year'}), style: PixiText.label(size: 13)),
+              Text(habit.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(tall ? 25 : 21, 700, color: PixiLight.ink, spacing: -.2)),
+              Text(s.t('my_year', {'year': '$year'}), style: PixiText.label(size: 13, color: PixiLight.muted)),
             ]),
           ),
-          Padding(padding: const EdgeInsets.only(top: 3), child: Text('pixi', style: PixiText.w(14, 800, spacing: -.3))),
+          Padding(padding: const EdgeInsets.only(top: 3), child: Text('pixi', style: PixiText.w(14, 800, color: PixiLight.ink, spacing: -.3))),
         ]),
         const Spacer(),
         YearMosaic.poster(
@@ -156,8 +156,8 @@ class YearPoster extends StatelessWidget {
           core: ground,
           center: numbers
               ? Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text('${yearly.total}', style: PixiText.heavy(square ? 24 : 27)),
-                  Text(s.n('unit_days', yearly.total), style: PixiText.label(size: 11.5)),
+                  Text('${yearly.total}', style: PixiText.heavy(square ? 24 : 27, color: PixiLight.ink)),
+                  Text(s.n('unit_days', yearly.total), style: PixiText.label(size: 11.5, color: PixiLight.muted)),
                 ])
               : PixiIcon(habit.icon, size: 30, stroke: 1.7, color: c),
         ),
@@ -179,8 +179,8 @@ class _Num extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(value, style: PixiText.heavy(21)),
+        Text(value, style: PixiText.heavy(21, color: PixiLight.ink)),
         const SizedBox(height: 2),
-        Text(label, style: PixiText.label(size: 11.5)),
+        Text(label, style: PixiText.label(size: 11.5, color: PixiLight.muted)),
       ]);
 }

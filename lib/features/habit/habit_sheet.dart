@@ -31,7 +31,7 @@ class HabitSheet extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      barrierColor: PixiColors.ink.withValues(alpha: .18),
+      barrierColor: PixiColors.barrier,
       builder: (_) => HabitSheet(habit: habit),
     );
   }
@@ -95,8 +95,8 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
                 onTap: () => Navigator.of(ctx).pop(c),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                  decoration: BoxDecoration(color: c == _category ? PixiColors.ink : Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: kCardShadow),
-                  child: Text(c.isEmpty ? s.t('none') : c, style: PixiText.w(14, 700, color: c == _category ? Colors.white : PixiColors.inkSoft)),
+                  decoration: BoxDecoration(color: c == _category ? PixiColors.ink : PixiColors.card, borderRadius: BorderRadius.circular(16), boxShadow: kCardShadow),
+                  child: Text(c.isEmpty ? s.t('none') : c, style: PixiText.w(14, 700, color: c == _category ? PixiColors.onInk : PixiColors.inkSoft)),
                 ),
               ),
           ]),
@@ -106,7 +106,7 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
               child: Container(
                 height: 48,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: kCardShadow),
+                decoration: BoxDecoration(color: PixiColors.card, borderRadius: BorderRadius.circular(16), boxShadow: kCardShadow),
                 alignment: Alignment.centerLeft,
                 child: TextField(
                   controller: ctrl,
@@ -182,7 +182,7 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context), c = _color, year = Dates.today().year, can = _name.text.trim().isNotEmpty;
+    final s = S.of(context), c = PixiColors.shown(_color, PixiColors.dark), year = Dates.today().year, can = _name.text.trim().isNotEmpty;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -231,7 +231,7 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
                           contentPadding: const EdgeInsets.only(top: 6, bottom: 8),
                           hintText: s.t(_quit ? 'quit_name_hint' : 'habit_name_hint'),
                           hintStyle: PixiText.w(19, 700, color: PixiColors.faint),
-                          enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: PixiColors.line, width: 1.5)),
+                          enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: PixiColors.line, width: 1.5)),
                           focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: c, width: 1.5)),
                         ),
                       ),
@@ -264,9 +264,9 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
                   itemCount: PixiColors.habit.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 12.5),
                   itemBuilder: (_, i) {
-                    final col = PixiColors.habit[i], sel = col.toARGB32() == c.toARGB32();
+                    final stored = PixiColors.habit[i], col = PixiColors.shown(stored, PixiColors.dark), sel = stored.toARGB32() == _color.toARGB32();
                     return GestureDetector(
-                      onTap: () => setState(() => _color = col),
+                      onTap: () => setState(() => _color = stored),
                       child: Center(
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 140),
@@ -275,7 +275,7 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: col,
-                            boxShadow: sel ? [BoxShadow(color: col, spreadRadius: 5.5), const BoxShadow(color: PixiColors.paper, spreadRadius: 3)] : null,
+                            boxShadow: sel ? [BoxShadow(color: col, spreadRadius: 5.5), BoxShadow(color: PixiColors.paper, spreadRadius: 3)] : null,
                           ),
                         ),
                       ),
@@ -349,7 +349,7 @@ class _HabitSheetState extends ConsumerState<HabitSheet> {
                   Expanded(child: Text(s.t('category'), style: PixiText.w(15.5, 600))),
                   Text(_category.isEmpty ? s.t('none') : _category, style: PixiText.w(15.5, 700, color: PixiColors.muted)),
                   const SizedBox(width: 6),
-                  const PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
+                  PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
                 ]),
               ),
               const SizedBox(height: 16),
@@ -404,7 +404,7 @@ class _Round extends StatelessWidget {
           duration: const Duration(milliseconds: 140),
           width: 42,
           height: 42,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: on ? color : Colors.white),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: on ? color : PixiColors.card),
           alignment: Alignment.center,
           child: Text(label, style: PixiText.w(14, 700, color: on ? Colors.white : PixiColors.muted)),
         ),
@@ -428,7 +428,7 @@ class _Step extends StatelessWidget {
         child: Container(
           width: 40,
           height: 40,
-          decoration: const BoxDecoration(color: PixiColors.soft, shape: BoxShape.circle),
+          decoration: BoxDecoration(color: PixiColors.soft, shape: BoxShape.circle),
           alignment: Alignment.center,
           child: Text(sign, style: PixiText.w(20, 600, color: onTap == null ? PixiColors.faint : PixiColors.ink)),
         ),

@@ -28,7 +28,7 @@ class RoundBtn extends StatelessWidget {
           boxShadow: dark || soft ? null : kCardShadow,
         ),
         alignment: Alignment.center,
-        child: PixiIcon(icon, size: iconSize, stroke: stroke, color: dark ? Colors.white : (soft ? PixiColors.muted : PixiColors.ink)),
+        child: PixiIcon(icon, size: iconSize, stroke: stroke, color: dark ? PixiColors.onInk : (soft ? PixiColors.muted : PixiColors.ink)),
       ),
     );
   }
@@ -36,13 +36,15 @@ class RoundBtn extends StatelessWidget {
 
 /// White card with the soft shadow.
 class PCard extends StatelessWidget {
-  const PCard({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.radius = 24, this.margin, this.color = PixiColors.card, this.onTap});
+  const PCard({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.radius = 24, this.margin, this.color, this.onTap});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry? margin;
   final double radius;
-  final Color color;
+
+  /// A plain card when null.
+  final Color? color;
   final VoidCallback? onTap;
 
   @override
@@ -50,7 +52,7 @@ class PCard extends StatelessWidget {
     final box = Container(
       margin: margin,
       padding: padding,
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius), boxShadow: kCardShadow),
+      decoration: BoxDecoration(color: color ?? PixiColors.card, borderRadius: BorderRadius.circular(radius), boxShadow: kCardShadow),
       child: child,
     );
     return onTap == null ? box : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: box);
@@ -99,7 +101,7 @@ class Tick extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: done ? PixiColors.level(color, l, color.tint(.15)) : Colors.white,
+            color: done ? PixiColors.level(color, l, color.tint(.15)) : PixiColors.card,
             border: Border.all(color: color, width: border),
           ),
           alignment: Alignment.center,
@@ -145,7 +147,7 @@ class Seg extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
                 padding: EdgeInsets.symmetric(vertical: padding),
-                decoration: BoxDecoration(color: i == index ? Colors.white : Colors.transparent, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: i == index ? PixiColors.raised : Colors.transparent, borderRadius: BorderRadius.circular(12)),
                 alignment: Alignment.center,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   if (icons != null) ...[PixiIcon(icons![i], size: 16, stroke: 2, color: i == index ? PixiColors.ink : PixiColors.muted), const SizedBox(width: 7)],
@@ -208,7 +210,7 @@ class PrimaryBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = ghost ? PixiColors.ink : Colors.white;
+    final fg = ghost ? PixiColors.ink : (color == PixiColors.ink ? PixiColors.onInk : Colors.white);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap == null
@@ -298,24 +300,24 @@ class SheetGrab extends StatelessWidget {
           width: 40,
           height: 5,
           margin: const EdgeInsets.only(top: 10, bottom: 10),
-          decoration: BoxDecoration(color: const Color(0xFFD9D0C4), borderRadius: BorderRadius.circular(3)),
+          decoration: BoxDecoration(color: PixiColors.dark ? PixiColors.faint : const Color(0xFFD9D0C4), borderRadius: BorderRadius.circular(3)),
         ),
       );
 }
 
 /// Small square with an icon on a soft ground (settings rows, form rows).
 class IconTile extends StatelessWidget {
-  const IconTile(this.icon, {super.key, this.color = PixiColors.ink, this.ground = PixiColors.soft, this.size = 36, this.radius = 12, this.iconSize = 18});
+  const IconTile(this.icon, {super.key, this.color, this.ground, this.size = 36, this.radius = 12, this.iconSize = 18});
 
   final String icon;
-  final Color color, ground;
+  final Color? color, ground;
   final double size, radius, iconSize;
 
   @override
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(color: ground, borderRadius: BorderRadius.circular(radius)),
+        decoration: BoxDecoration(color: ground ?? PixiColors.soft, borderRadius: BorderRadius.circular(radius)),
         alignment: Alignment.center,
         child: PixiIcon(icon, size: iconSize, stroke: 1.7, color: color),
       );
@@ -337,7 +339,7 @@ void showPixiSnack(BuildContext context, String text) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(text, style: PixiText.body1(color: Colors.white, size: 14)),
+      content: Text(text, style: PixiText.body1(color: PixiColors.onInk, size: 14)),
       behavior: SnackBarBehavior.floating,
       backgroundColor: PixiColors.ink,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

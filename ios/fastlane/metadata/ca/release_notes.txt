@@ -1,1 +1,8 @@
-Pixi 2.0 és una app nova. Ara és un registre d'hàbits: un cercle de l'any per hàbit, marcar el dia directament des del giny, hàbits per deixar, recordatoris, estadístiques i el resum del teu any.
+Els teus hàbits, ara en tres vistes. Canvia de vista a la part inferior de la pantalla d'inici:
+• Targetes amb la graella de les teves setmanes
+• Una taula dels últims dies, cada hàbit en una fila
+• Cercles de l'any, com abans
+
+També arriba el mode fosc, per a l'app i els widgets. Pixi segueix el teu iPhone, o tries clar o fosc a la configuració.
+
+Novetat a la pàgina de cada hàbit: canvia entre les setmanes i tot l'any.

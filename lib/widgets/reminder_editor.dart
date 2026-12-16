@@ -81,7 +81,7 @@ class RemindersEditor extends ConsumerWidget {
               child: Text(s.weekdayList(reminders[i].days), textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(14.5, 600, color: PixiColors.muted)),
             ),
             const SizedBox(width: 6),
-            const PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
+            PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
           ]),
         ),
       if (reminders.length < kMaxReminders)
@@ -134,7 +134,7 @@ class ReminderSheet extends StatefulWidget {
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
-        barrierColor: PixiColors.ink.withValues(alpha: .18),
+        barrierColor: PixiColors.barrier,
         builder: (_) => ReminderSheet(reminder: reminder, color: color, isNew: isNew, title: title, showDays: showDays),
       );
 
@@ -229,7 +229,7 @@ class DayChip extends StatelessWidget {
           duration: const Duration(milliseconds: 140),
           width: 42,
           height: 42,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: on ? color : Colors.white),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: on ? color : PixiColors.card),
           alignment: Alignment.center,
           child: Text(label, style: PixiText.w(14, 700, color: on ? Colors.white : PixiColors.muted)),
         ),

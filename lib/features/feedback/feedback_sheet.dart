@@ -65,7 +65,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
     messenger
       ?..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text(s.t('fb_thanks'), style: PixiText.body1(color: Colors.white, size: 14)),
+        content: Text(s.t('fb_thanks'), style: PixiText.body1(color: PixiColors.onInk, size: 14)),
         behavior: SnackBarBehavior.floating,
         backgroundColor: PixiColors.ink,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

@@ -1,1 +1,8 @@
-Pixi 2.0 è un'app nuova. Ora è un tracker di abitudini: un cerchio dell'anno per ogni abitudine, spunte direttamente dal widget, abitudini da abbandonare, promemoria, statistiche e il riepilogo del tuo anno.
+Le tue abitudini, ora in tre viste. Cambia vista in basso nella schermata principale:
+• Schede con la griglia delle tue settimane
+• Una tabella degli ultimi giorni, un'abitudine per riga
+• I cerchi dell'anno, come prima
+
+Arriva anche la modalità scura, per l'app e i widget. Pixi segue il tuo iPhone, oppure scegli chiaro o scuro nelle impostazioni.
+
+Novità nella pagina di ogni abitudine: passa dalle settimane all'anno intero.

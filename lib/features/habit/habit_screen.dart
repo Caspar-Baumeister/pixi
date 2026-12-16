@@ -49,7 +49,7 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
     final s = S.of(context), data = ref.watch(appProvider), today = ref.watch(todayProvider);
     final Habit? h = data.habits.where((x) => x.id == widget.habitId).firstOrNull;
     if (h == null) return const Scaffold(body: SizedBox.shrink()); // deleted from the edit sheet
-    final c = Color(h.color), done = data.doneOf(h.id), month = _month ?? today, year = month.year;
+    final c = PixiColors.hue(h.color), done = data.doneOf(h.id), month = _month ?? today, year = month.year;
     final all = ref.watch(statsProvider)[h.id] ?? const HabitStats();
     final yearly = habitStats(h, done, today: today, year: year);
     final size = min(322.0, MediaQuery.of(context).size.width - 56);

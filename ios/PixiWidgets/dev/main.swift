@@ -353,13 +353,14 @@ func rules() {
 // MARK: - render
 
 @MainActor
-func save<V: View>(_ view: V, _ size: CGSize, _ name: String, to out: URL, wall: Color) {
+func save<V: View>(_ view: V, _ size: CGSize, _ name: String, to out: URL, wall: Color, dark: Bool = false) {
   let card = view
     .frame(width: size.width, height: size.height)
-    .background(wall == .black ? Color.white.opacity(0.12) : Color.white)
+    .background(wall == .black ? Color.white.opacity(0.12) : PixiTone(dark ? .dark : .light).card)
     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     .padding(16)
     .background(wall)
+    .environment(\.colorScheme, dark ? .dark : .light)
   let renderer = ImageRenderer(content: card)
   renderer.scale = 3
   guard let image = renderer.cgImage,
@@ -393,6 +394,11 @@ func render() {
   let de = PixiSnapshot.parse(demo("snapshot_demo_de.json"), today: d)!
 
   save(HabitWidgetView(snapshot: en, today: d, habitId: nil), small, "small_walk_done.png", to: out, wall: wall)
+  // the dark look, and the app's setting over the phone's
+  save(HabitWidgetView(snapshot: en, today: d, habitId: nil), small, "small_dark.png", to: out, wall: wall, dark: true)
+  save(HabitWidgetView(snapshot: en, today: d, habitId: "demo-yoga"), small, "small_dark_yoga.png", to: out, wall: wall, dark: true)
+  save(TodayWidgetView(snapshot: en, today: d), medium, "medium_dark.png", to: out, wall: wall, dark: true)
+  save(PixiLook(look: 2) { TodayWidgetView(snapshot: en, today: d).background(PixiGround(look: 2)) }, medium, "medium_forced_dark.png", to: out, wall: wall)
   save(HabitWidgetView(snapshot: en, today: d, habitId: "demo-yoga"), small, "small_yoga_open.png", to: out, wall: wall)
   save(HabitWidgetView(snapshot: de, today: d, habitId: "demo-journal"), small, "small_de_journal.png", to: out, wall: wall)
   save(TodayWidgetView(snapshot: en, today: d), medium, "medium_today.png", to: out, wall: wall)

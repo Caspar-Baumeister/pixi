@@ -29,7 +29,7 @@ EN_US = dict(
         "Every circle as a poster, to share or to hang on the wall"],
     h5="PRIVATE BY DESIGN",
     l5=["No account, no ads. Your habits stay on your device",
-        "Export and import as CSV or JSON"],
+        "Light and dark, following your iPhone or your choice. Export and import as CSV or JSON"],
     h_pro="PIXI PRO",
     pro1="Pixi is free with up to 4 habits, forever. Pixi Pro unlocks unlimited habits, more reminders per habit and all color themes: try the monthly plan free for 7 days, or pay once for lifetime access.",
 )
@@ -64,7 +64,7 @@ DE = dict(
         "Jeder Kreis als Poster, zum Teilen oder für die Wand"],
     h5="PRIVAT GEDACHT",
     l5=["Kein Konto, keine Werbung. Deine Gewohnheiten bleiben auf deinem Gerät",
-        "Export und Import als CSV oder JSON"],
+        "Hell und dunkel, wie dein iPhone oder wie du es willst. Export und Import als CSV oder JSON"],
     h_pro="PIXI PRO",
     pro1="Pixi ist mit bis zu 4 Gewohnheiten kostenlos, für immer. Pixi Pro schaltet unbegrenzt viele Gewohnheiten, mehr Erinnerungen pro Gewohnheit und alle Farbthemen frei: Teste das Monatsabo 7 Tage gratis oder kauf einmal für immer.",
 )

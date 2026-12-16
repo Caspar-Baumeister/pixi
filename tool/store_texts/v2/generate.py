@@ -3,7 +3,7 @@
 
 Run from the repo root:  python3 tool/store_texts/v2/generate.py [--dry]
 Texts: master.py (English, German), romance.py, europe.py, asia.py, each with
-a dict LOCALES. The legal lines (subscription terms, link labels, contact)
+a dict LOCALES. The release notes of the current version are in notes.py. The legal lines (subscription terms, link labels, contact)
 come from the 1.x texts one folder up, they have not changed.
 Checks Apple's limits (name and subtitle 30 characters, keywords 100, promo
 170, description and release notes 4000) and the house rule: no dashes.
@@ -17,6 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(1, os.path.dirname(HERE))
+from notes import NOTES  # noqa: E402
 from texts_a import GROUP_A  # noqa: E402
 from texts_b import GROUP_B  # noqa: E402
 from texts_c import GROUP_C  # noqa: E402
@@ -68,7 +69,9 @@ def main():
             continue
         for k, v in m.LOCALES.items():
             assert k not in locales, k
-            locales[k] = v
+            locales[k] = {**v, "notes": NOTES[k]} if k in NOTES else v
+            if k not in NOTES:
+                errors.append(f"{k}: no release notes in notes.py")
     for loc in sorted(OLD):
         if loc not in locales:
             errors.append(f"{loc}: missing")

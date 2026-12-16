@@ -1,1 +1,8 @@
-Pixi 2.0 je nova aplikacija. Sada je to habit tracker: godišnji krug za svaku naviku, označavanje izravno iz widgeta, navike kojih se želiš riješiti, podsjetnici, statistika i pregled tvoje godine.
+Tvoje navike, sada u tri prikaza. Promijeni prikaz na dnu početnog zaslona:
+• Kartice s mrežom tvojih tjedana
+• Tablica zadnjih dana, svaka navika u svom retku
+• Godišnji krugovi, kao i dosad
+
+Stigao je i tamni način, za aplikaciju i widgete. Pixi prati tvoj iPhone ili u postavkama odabereš svijetlo ili tamno.
+
+Novo na stranici svake navike: prebacuj se između tjedana i cijele godine.

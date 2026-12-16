@@ -1,1 +1,8 @@
-Pixi 2.0 adalah aplikasi baru. Sekarang Pixi menjadi pelacak kebiasaan: satu lingkaran tahun untuk tiap kebiasaan, centang langsung dari widget, kebiasaan yang ingin dihentikan, pengingat, statistik, dan kilas balik tahunmu.
+Kebiasaanmu, kini dalam tiga tampilan. Ganti di bagian bawah layar utama:
+• Kartu dengan kisi minggu-minggumu
+• Tabel hari-hari terakhir, satu kebiasaan satu baris
+• Lingkaran tahun, seperti sebelumnya
+
+Mode gelap juga sudah hadir, untuk aplikasi dan widget. Pixi mengikuti iPhone kamu, atau pilih terang atau gelap di pengaturan.
+
+Baru di halaman setiap kebiasaan: beralih antara minggu dan setahun penuh.

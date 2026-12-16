@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -60,6 +61,16 @@ class _PixiAppState extends ConsumerState<PixiApp> {
     });
   }
 
+  /// Switches the colour tokens when the setting or the phone changed.
+  void _look(bool dark) {
+    if (dark == PixiColors.dark) return;
+    PixiColors.dark = dark;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) repaintAll(context);
+      SystemChrome.setSystemUIOverlayStyle(pixiOverlay());
+    });
+  }
+
   void _openHome() => rootNavigatorKey.currentState?.popUntil((r) => r.isFirst);
 
   @override
@@ -71,6 +82,7 @@ class _PixiAppState extends ConsumerState<PixiApp> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
+    _look(ref.watch(darkProvider));
     return MaterialApp(
       title: 'Pixi',
       debugShowCheckedModeBanner: false,

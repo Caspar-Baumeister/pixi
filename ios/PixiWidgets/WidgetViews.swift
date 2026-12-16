@@ -5,38 +5,90 @@ import WidgetKit
 
 // MARK: - Tokens
 
-/// The few design tokens of lib/core/theme.dart the widgets need.
-enum PixiPalette {
-  static let ink = color(0xFF2A_2521)
-  static let muted = color(0xFF91_877C)
-  static let faint = color(0xFFC2_B8AB)
-  /// Days that do not count: future, not planned, before the habit existed.
-  static let neutral = color(0xFFF2_EDE6)
+/// The few design tokens of lib/core/theme.dart the widgets need, light
+/// (PixiLight) or dark (PixiNight).
+struct PixiTone {
+  let night: Bool
 
+  init(_ scheme: ColorScheme) { night = scheme == .dark }
+
+  var ink: Color { PixiPalette.color(night ? 0xFFF6_F0E8 : 0xFF2A_2521) }
+  var muted: Color { PixiPalette.color(night ? 0xFFA1_968A : 0xFF91_877C) }
+  var faint: Color { PixiPalette.color(night ? 0xFF6F_665D : 0xFFC2_B8AB) }
+  /// Days that do not count: future, not planned, before the habit existed.
+  /// See-through in the dark: iOS lightens the ground of a dark widget.
+  var neutral: Color { night ? .white.opacity(0.07) : PixiPalette.color(0xFFF2_EDE6) }
+  var card: Color { PixiPalette.color(cardARGB) }
+  /// Fill of a button that is still open.
+  var hollow: Color { night ? .clear : card }
+  private var cardARGB: UInt32 { night ? 0xFF21_1D1A : 0xFFFF_FFFF }
+
+  /// The habit colour as it is shown: on espresso the darker ones are lifted
+  /// a little, like PixiColors.shown in lib/core/theme.dart.
+  func hue(_ argb: UInt32) -> Color { PixiPalette.color(shown(argb)) }
+
+  private func shown(_ argb: UInt32) -> UInt32 {
+    guard night else { return argb }
+    let c = [16, 8, 0].map { Double((argb >> UInt32($0)) & 0xFF) / 255 }
+    let top = c.max()!, low = c.min()!, l = (top + low) / 2, d = top - low
+    guard l < 0.66 else { return argb }
+    let lifted = l + (0.66 - l) * 0.35
+    // same hue and saturation at the new lightness
+    let s = d == 0 ? 0 : d / (1 - abs(2 * l - 1))
+    let chroma = s * (1 - abs(2 * lifted - 1))
+    return c.reduce(UInt32(0xFF)) { out, v in
+      let k = d == 0 ? 0 : (v - low) / d
+      let x = lifted - chroma / 2 + k * chroma
+      return (out << 8) | UInt32((min(max(x, 0), 1) * 255).rounded())
+    }
+  }
+
+  /// The colour thinned on the card, `t` of it. Dark cards take a little
+  /// more of it, like the app.
+  func tint(_ argb: UInt32, _ t: Double) -> Color { mix(argb, night && t < 0.5 ? t * 1.2 : t) }
+
+  private func mix(_ argb: UInt32, _ t: Double) -> Color {
+    if night { return hue(argb).opacity(t) }
+    let c = shown(argb), g = cardARGB
+    func at(_ shift: UInt32) -> Double {
+      let a = Double((g >> shift) & 0xFF) / 255, b = Double((c >> shift) & 0xFF) / 255
+      return a + (b - a) * t
+    }
+    return Color(.sRGB, red: at(16), green: at(8), blue: at(0), opacity: 1)
+  }
+
+  /// Fill of a done day of `level` (1 light, 2 medium, 3 full): the habit
+  /// colour laid over the fill of an open day, which is `open` of it on the card.
+  func level(_ argb: UInt32, _ level: Int, open: Double = 0.17) -> Color {
+    let o = night ? open * 1.2 : open
+    return mix(argb, o + (1 - o) * PixiPalette.levelStrength[min(max(level, 1), 3) - 1])
+  }
+}
+
+/// The ground of a widget, and the look the app's setting asks for.
+struct PixiGround: View {
+  let look: Int
+  @Environment(\.colorScheme) private var scheme
+  var body: some View { PixiTone(look == 2 ? .dark : look == 1 ? .light : scheme).card }
+}
+
+/// Puts the look of the app's setting over the one of the phone.
+struct PixiLook<Content: View>: View {
+  let look: Int
+  @ViewBuilder let content: () -> Content
+  @Environment(\.colorScheme) private var scheme
+  var body: some View { content().environment(\.colorScheme, look == 2 ? .dark : look == 1 ? .light : scheme) }
+}
+
+enum PixiPalette {
   static func color(_ argb: UInt32) -> Color {
     Color(.sRGB, red: Double((argb >> 16) & 0xFF) / 255, green: Double((argb >> 8) & 0xFF) / 255,
           blue: Double(argb & 0xFF) / 255, opacity: 1)
   }
 
-  /// The colour thinned on white, `t` of it.
-  static func tint(_ argb: UInt32, _ t: Double) -> Color {
-    func mix(_ shift: UInt32) -> Double {
-      let c = Double((argb >> shift) & 0xFF) / 255
-      return 1 + (c - 1) * t
-    }
-    return Color(.sRGB, red: mix(16), green: mix(8), blue: mix(0), opacity: 1)
-  }
-
   /// How much of the habit colour a done day shows: light, medium, full.
   /// The same numbers as PixiColors.levelStrength in lib/core/theme.dart.
   static let levelStrength: [Double] = [0.42, 0.68, 1]
-
-  /// Fill of a done day of `level` (1 light, 2 medium, 3 full): the habit
-  /// colour laid over the fill of an open day, which is `open` of it on white.
-  static func level(_ argb: UInt32, _ level: Int, open: Double = 0.17) -> Color {
-    let t = levelStrength[min(max(level, 1), 3) - 1]
-    return tint(argb, open + (1 - open) * t)
-  }
 
   /// The same steps without colours (tinted home screen, StandBy): the
   /// strength of white for an open day (0) and the three levels.
@@ -151,12 +203,15 @@ struct CheckFace: View {
   /// a small cross instead of the open check, like the app's.
   var quit = false
 
+  @Environment(\.colorScheme) private var scheme
+  private var tone: PixiTone { PixiTone(scheme) }
+
   var body: some View {
     let small = size < 38
     let icon = size * (small ? 13.0 / 30 : 18.0 / 44)
     let line = icon / 24 * (small ? 3.2 : 2.8)
     let border = size * (small ? 2.0 / 30 : 2.5 / 44)
-    let color = plain ? Color.white : PixiPalette.color(argb)
+    let color = plain ? Color.white : tone.hue(argb)
     let check = CheckShape()
       .stroke(style: StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round))
       .frame(width: icon, height: icon)
@@ -167,7 +222,7 @@ struct CheckFace: View {
           // no second colour to draw with: cut the check out
           check.foregroundStyle(.black).blendMode(.destinationOut)
         } else if level == 1 || level == 2 {
-          Circle().fill(PixiPalette.level(argb, level, open: 0.15))
+          Circle().fill(tone.level(argb, level, open: 0.15))
           Circle().strokeBorder(color, lineWidth: border)
           // on the light shade a white check would get lost
           check.foregroundStyle(level == 1 ? color : Color.white)
@@ -177,14 +232,14 @@ struct CheckFace: View {
         }
       } else if quit {
         let cross = size * 0.36
-        Circle().fill(plain ? Color.clear : Color.white)
-        Circle().strokeBorder(plain ? Color.white.opacity(0.5) : PixiPalette.faint, lineWidth: border)
+        Circle().fill(plain ? Color.clear : tone.hollow)
+        Circle().strokeBorder(plain ? Color.white.opacity(0.5) : tone.faint, lineWidth: border)
         CrossShape()
           .stroke(style: StrokeStyle(lineWidth: cross / 24 * (small ? 3.0 : 2.6), lineCap: .round, lineJoin: .round))
           .frame(width: cross, height: cross)
-          .foregroundStyle(plain ? Color.white.opacity(0.7) : PixiPalette.muted)
+          .foregroundStyle(plain ? Color.white.opacity(0.7) : tone.muted)
       } else {
-        Circle().fill(plain ? Color.clear : Color.white)
+        Circle().fill(plain ? Color.clear : tone.hollow)
         Circle().strokeBorder(color, lineWidth: border)
         check.foregroundStyle(color).opacity(0.35)
       }
@@ -241,6 +296,8 @@ struct HabitWidgetView: View {
   let habitId: String?
 
   @Environment(\.widgetRenderingMode) private var mode
+  @Environment(\.colorScheme) private var scheme
+  private var tone: PixiTone { PixiTone(scheme) }
 
   private var habit: PixiHabit? {
     snapshot.habits.first { $0.id == habitId } ?? snapshot.habits.first
@@ -257,7 +314,7 @@ struct HabitWidgetView: View {
           HStack(spacing: 6) {
             Text(habit.name)
               .font(PixiFont.manrope(12.5, 700))
-              .foregroundStyle(PixiPalette.ink)
+              .foregroundStyle(tone.ink)
               .lineLimit(1)
               .truncationMode(.tail)
               .frame(maxWidth: .infinity, alignment: .leading)
@@ -268,7 +325,7 @@ struct HabitWidgetView: View {
               Text("\(habit.streak(today))")
                 .font(PixiFont.manrope(12, 700))
             }
-            .foregroundStyle(plain ? Color.white : PixiPalette.color(habit.color))
+            .foregroundStyle(plain ? Color.white : tone.hue(habit.color))
           }
           .frame(height: 18)
           HabitRing(habit: habit, year: snapshot.year, today: today, size: ring, r0: 46, gap: 1.7,
@@ -282,7 +339,7 @@ struct HabitWidgetView: View {
           EmptyRing(year: snapshot.year, size: min(78, geo.size.height - 78), plain: plain)
           Text(PixiWords(german: snapshot.isGerman).empty)
             .font(PixiFont.manrope(12, 600))
-            .foregroundStyle(PixiPalette.muted)
+            .foregroundStyle(tone.muted)
             .multilineTextAlignment(.center)
             .lineLimit(3)
             .fixedSize(horizontal: false, vertical: true)
@@ -301,6 +358,8 @@ struct TodayWidgetView: View {
   let today: PixiDay
 
   @Environment(\.widgetRenderingMode) private var mode
+  @Environment(\.colorScheme) private var scheme
+  private var tone: PixiTone { PixiTone(scheme) }
 
   var body: some View {
     let plain = mode != .fullColor
@@ -311,7 +370,7 @@ struct TodayWidgetView: View {
           EmptyRing(year: snapshot.year, size: min(96, geo.size.height - 36), plain: plain)
           Text(words.empty)
             .font(PixiFont.manrope(14, 600))
-            .foregroundStyle(PixiPalette.muted)
+            .foregroundStyle(tone.muted)
             .lineLimit(3)
             .fixedSize(horizontal: false, vertical: true)
           Spacer(minLength: 0)
@@ -328,11 +387,11 @@ struct TodayWidgetView: View {
           HStack(alignment: .firstTextBaseline) {
             Text(words.today)
               .font(PixiFont.manrope(14, 800))
-              .foregroundStyle(PixiPalette.ink)
+              .foregroundStyle(tone.ink)
             Spacer(minLength: 8)
             Text(words.count(snapshot.doneCount(today), of: snapshot.habits.count))
               .font(PixiFont.manrope(12.5, 700))
-              .foregroundStyle(PixiPalette.muted)
+              .foregroundStyle(tone.muted)
           }
           .frame(height: 20)
           // fewer than four habits keep their places from the left
@@ -343,7 +402,7 @@ struct TodayWidgetView: View {
                           button: 30 * ring / 70, plain: plain)
                 Text(habit.short.isEmpty ? habit.name : habit.short)
                   .font(PixiFont.manrope(11.5, 600))
-                  .foregroundStyle(PixiPalette.muted)
+                  .foregroundStyle(tone.muted)
                   .lineLimit(1)
                   .minimumScaleFactor(0.85)
                   .frame(width: ring + min(space, 10))

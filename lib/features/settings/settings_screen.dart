@@ -80,7 +80,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   if (i == current)
                     PixiIcon('check', size: 19, stroke: 2.6, color: PixiColors.accents[i])
                   else if (i > 0 && !pro)
-                    const PixiIcon('lock', size: 17, color: PixiColors.faint),
+                    PixiIcon('lock', size: 17, color: PixiColors.faint),
                 ]),
               ),
           ]),
@@ -112,7 +112,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Text(s.t('export_${k}_sub'), style: PixiText.label()),
                   ]),
                 ),
-                const PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
+                PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
               ]),
             ),
         ]),
@@ -208,7 +208,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
                           alignment: Alignment.center,
-                          child: Text(s.t('see_plans'), style: PixiText.w(14, 700)),
+                          child: Text(s.t('see_plans'), style: PixiText.w(14, 700, color: PixiLight.ink)),
                         ),
                       ]),
                     ),
@@ -232,10 +232,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         decoration: BoxDecoration(
                           color: PixiColors.accents[i],
                           shape: BoxShape.circle,
-                          boxShadow: i == set.accent ? [BoxShadow(color: PixiColors.accents[i], spreadRadius: 2.5), const BoxShadow(color: Colors.white, spreadRadius: 1.5)] : null,
+                          boxShadow: i == set.accent ? [BoxShadow(color: PixiColors.accents[i], spreadRadius: 2.5), BoxShadow(color: PixiColors.card, spreadRadius: 1.5)] : null,
                         ),
                       ),
                   ])),
+                  _Row('moon', s.t('look'), value: s.t('look_${set.look}'), onTap: () {
+                    final next = (set.look + 1) % 3;
+                    ref.read(appProvider.notifier).updateSettings((x) => x.copyWith(look: next));
+                    Analytics.instance.track('appearance_changed', {'look': const ['auto', 'light', 'dark'][next]});
+                  }),
                   _Row('cal', s.t('week_starts'), value: s.weekdaysLong[set.weekStart - 1], onTap: () {
                     ref.read(appProvider.notifier).updateSettings((x) => x.copyWith(weekStart: x.weekStart == 1 ? 7 : 1));
                   }),
@@ -285,7 +290,7 @@ class _Group extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         child: Column(children: [
           for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) const Divider(height: 1, thickness: 1, color: PixiColors.line),
+            if (i > 0) Divider(height: 1, thickness: 1, color: PixiColors.line),
             rows[i],
           ],
         ]),
@@ -310,7 +315,7 @@ class _Row extends StatelessWidget {
             Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(15.5, 600))),
             if (value.isNotEmpty) Text(value, style: PixiText.w(14.5, 600, color: PixiColors.muted)),
             if (trailing != null) trailing!,
-            if (onTap != null && trailing is! PToggle) ...[const SizedBox(width: 6), const PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint)],
+            if (onTap != null && trailing is! PToggle) ...[const SizedBox(width: 6), PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint)],
           ]),
         ),
       );

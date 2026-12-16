@@ -1,1 +1,8 @@
-Pixi 2.0 is een nieuwe app. Het is nu een habit tracker: één jaarcirkel per gewoonte, afvinken direct vanuit de widget, gewoontes om af te leren, herinneringen, statistieken en je jaaroverzicht.
+Je gewoontes, nu in drie weergaven. Wissel onderaan het beginscherm:
+• Kaarten met het raster van je weken
+• Een tabel van de laatste dagen, elke gewoonte op een eigen rij
+• Jaarcirkels, zoals je ze kent
+
+Er is nu ook een donkere modus, voor de app en de widgets. Pixi volgt je iPhone, of je kiest licht of donker in de instellingen.
+
+Nieuw op de pagina van elke gewoonte: wissel tussen weken en het hele jaar.

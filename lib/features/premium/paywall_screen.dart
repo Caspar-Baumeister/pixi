@@ -336,7 +336,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> with WidgetsBindi
         // Sticky footer: one button and the terms that belong to it.
         Container(
           padding: EdgeInsets.fromLTRB(20, 12, 20, pad.bottom + 6),
-          decoration: const BoxDecoration(color: PixiColors.paper, border: Border(top: BorderSide(color: PixiColors.line))),
+          decoration: BoxDecoration(color: PixiColors.paper, border: Border(top: BorderSide(color: PixiColors.line))),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Stack(alignment: Alignment.center, children: [
               PrimaryBtn(label: _busy ? '' : _cta(s), color: PixiColors.ink, onTap: _selected == null ? null : (_busy ? () {} : _buy)),
@@ -393,7 +393,7 @@ class _Hero extends StatelessWidget {
               width: size + 16,
               height: size + 16,
               margin: const EdgeInsets.symmetric(horizontal: 3),
-              decoration: const BoxDecoration(color: PixiColors.card, shape: BoxShape.circle, boxShadow: kCardShadow),
+              decoration: BoxDecoration(color: PixiColors.card, shape: BoxShape.circle, boxShadow: kCardShadow),
               alignment: Alignment.center,
               child: YearMosaic(
                 year: demo.year,
@@ -590,7 +590,7 @@ class _ErrorBox extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 18),
             decoration: BoxDecoration(color: PixiColors.soft, borderRadius: BorderRadius.circular(20)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const PixiIcon('repeat', size: 16, stroke: 2, color: PixiColors.ink),
+              PixiIcon('repeat', size: 16, stroke: 2, color: PixiColors.ink),
               const SizedBox(width: 7),
               Text(retry, style: PixiText.w(14, 700)),
             ]),

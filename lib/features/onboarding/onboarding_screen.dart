@@ -680,7 +680,7 @@ class _GoalTile extends StatelessWidget {
                 child: Container(
                   width: 18,
                   height: 18,
-                  decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: color, width: 1.6)),
+                  decoration: BoxDecoration(color: PixiColors.card, shape: BoxShape.circle, border: Border.all(color: color, width: 1.6)),
                   alignment: Alignment.center,
                   child: PixiIcon('check', size: 10, stroke: 3.4, color: color),
                 ),
@@ -777,12 +777,14 @@ class _RingsPainter extends CustomPainter {
 }
 
 class _Radio extends StatelessWidget {
-  const _Radio({required this.on, this.color = PixiColors.ink});
+  const _Radio({required this.on, this.color});
   final bool on;
-  final Color color;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
+  Widget build(BuildContext context) {
+    final color = this.color ?? PixiColors.ink;
+    return AnimatedContainer(
         duration: const Duration(milliseconds: 170),
         width: 26,
         height: 26,
@@ -792,8 +794,9 @@ class _Radio extends StatelessWidget {
           border: Border.all(color: on ? color : PixiColors.faint, width: 1.8),
         ),
         alignment: Alignment.center,
-        child: on ? const PixiIcon('check', size: 14, stroke: 3, color: Colors.white) : null,
+        child: on ? PixiIcon('check', size: 14, stroke: 3, color: color == PixiColors.ink ? PixiColors.onInk : Colors.white) : null,
       );
+  }
 }
 
 // -----------------------------------------------------------------------------
@@ -857,7 +860,7 @@ class _PickRow extends StatelessWidget {
           boxShadow: selected ? null : kCardShadow,
         ),
         child: Row(children: [
-          IconTile(template.icon, color: c, ground: selected ? Colors.white : c.tint(.15), size: 40, radius: 13, iconSize: 20),
+          IconTile(template.icon, color: c, ground: selected ? PixiColors.card : c.tint(.15), size: 40, radius: 13, iconSize: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -920,7 +923,7 @@ class _TickStageState extends State<_TickStage> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final s = S.of(context);
     if (widget.habits.isEmpty) return const SizedBox.shrink();
-    final h = widget.habits.first, c = Color(h.color), year = widget.today.year;
+    final h = widget.habits.first, c = PixiColors.hue(h.color), year = widget.today.year;
     final doneSet = widget.done ? {Dates.key(widget.today)} : <String>{};
     final geo = MosaicGeo.of(year, 46, 98, 1.7), doy = Dates.dayOfYear(widget.today);
     final others = widget.habits.skip(1).toList();
@@ -995,7 +998,7 @@ class _TickStageState extends State<_TickStage> with TickerProviderStateMixin {
                   padding: const EdgeInsets.fromLTRB(8, 7, 13, 7),
                   decoration: BoxDecoration(color: PixiColors.card, borderRadius: BorderRadius.circular(16), boxShadow: kCardShadow),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    IconTile(o.icon, color: Color(o.color), ground: Color(o.color).tint(.15), size: 26, radius: 9, iconSize: 14),
+                    IconTile(o.icon, color: PixiColors.hue(o.color), ground: PixiColors.hue(o.color).tint(.15), size: 26, radius: 9, iconSize: 14),
                     const SizedBox(width: 8),
                     Text(o.name, style: PixiText.w(13.5, 700, color: PixiColors.inkSoft)),
                   ]),
@@ -1247,9 +1250,9 @@ class _Reminder extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: Color(h.color).tint(.15), borderRadius: BorderRadius.circular(11)),
+                decoration: BoxDecoration(color: PixiColors.hue(h.color).tint(.15), borderRadius: BorderRadius.circular(11)),
                 alignment: Alignment.center,
-                child: PixiIcon(h.icon, size: 20, color: Color(h.color)),
+                child: PixiIcon(h.icon, size: 20, color: PixiColors.hue(h.color)),
               ),
               const SizedBox(width: 12),
               Expanded(

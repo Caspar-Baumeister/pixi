@@ -1,1 +1,8 @@
-A Pixi 2.0 egy új app. Mostantól szokáskövető: minden szokáshoz egy évkör, pipálás közvetlenül a widgetből, leszokás, emlékeztetők, statisztikák és az éved összefoglalója.
+A szokásaid mostantól három nézetben. A kezdőképernyő alján válthatsz:
+• Kártyák a heteid rácsával
+• Táblázat az utolsó napokról, minden szokás külön sorban
+• Évkörök, ahogy eddig
+
+Megérkezett a sötét mód is, az alkalmazáshoz és a widgetekhez. A Pixi az iPhone-odhoz igazodik, vagy a beállításokban választasz világosat vagy sötétet.
+
+Újdonság minden szokás oldalán: válts a hetek és az egész év között.

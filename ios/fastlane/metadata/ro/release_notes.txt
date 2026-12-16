@@ -1,1 +1,8 @@
-Pixi 2.0 este o aplicație nouă. Acum este un habit tracker: un cerc al anului pentru fiecare obicei, bifare direct din widget, obiceiuri la care vrei să renunți, mementouri, statistici și retrospectiva anului tău.
+Obiceiurile tale, acum în trei moduri de afișare. Schimbă din partea de jos a ecranului principal:
+• Carduri cu grila săptămânilor tale
+• Un tabel cu ultimele zile, fiecare obicei pe un rând
+• Cercurile anului, ca până acum
+
+A sosit și modul întunecat, pentru aplicație și widgeturi. Pixi urmează setarea iPhone-ului tău sau alegi luminos ori întunecat din setări.
+
+Nou pe pagina fiecărui obicei: comută între săptămâni și întregul an.

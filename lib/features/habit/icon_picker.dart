@@ -62,7 +62,7 @@ class _IconRowState extends State<IconRow> {
                 duration: const Duration(milliseconds: 140),
                 width: _tile,
                 height: _tile,
-                decoration: BoxDecoration(color: name == widget.icon ? c : Colors.white, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: name == widget.icon ? c : PixiColors.card, borderRadius: BorderRadius.circular(14)),
                 alignment: Alignment.center,
                 child: PixiIcon(name, size: 21, color: name == widget.icon ? Colors.white : PixiColors.inkSoft),
               ),
@@ -75,12 +75,12 @@ class _IconRowState extends State<IconRow> {
               onTap: _more,
               child: Container(
                 height: _tile,
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: PixiColors.card, borderRadius: BorderRadius.circular(14)),
                 alignment: Alignment.center,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Flexible(child: Text(S.of(context).t('icon_more'), maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(14, 700, color: PixiColors.inkSoft))),
                   const SizedBox(width: 3),
-                  const PixiIcon('fwd', size: 13, stroke: 2.4, color: PixiColors.faint),
+                  PixiIcon('fwd', size: 13, stroke: 2.4, color: PixiColors.faint),
                 ]),
               ),
             ),
@@ -106,7 +106,7 @@ class IconPicker extends StatefulWidget {
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
-        barrierColor: PixiColors.ink.withValues(alpha: .18),
+        barrierColor: PixiColors.barrier,
         builder: (_) => IconPicker(icon: icon, color: color),
       );
 
@@ -238,9 +238,9 @@ class _IconPickerState extends State<IconPicker> {
         child: Container(
           height: 46,
           padding: const EdgeInsets.only(left: 14, right: 6),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: kCardShadow),
+          decoration: BoxDecoration(color: PixiColors.card, borderRadius: BorderRadius.circular(16), boxShadow: kCardShadow),
           child: Row(children: [
-            const PixiIcon('search', size: 18, stroke: 2, color: PixiColors.muted),
+            PixiIcon('search', size: 18, stroke: 2, color: PixiColors.muted),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
@@ -256,7 +256,7 @@ class _IconPickerState extends State<IconPicker> {
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: _search.clear,
-                child: const Padding(padding: EdgeInsets.all(8), child: PixiIcon('x', size: 15, stroke: 2.4, color: PixiColors.muted)),
+                child: Padding(padding: const EdgeInsets.all(8), child: PixiIcon('x', size: 15, stroke: 2.4, color: PixiColors.muted)),
               ),
           ]),
         ),
@@ -276,9 +276,9 @@ class _IconPickerState extends State<IconPicker> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 140),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(color: on ? PixiColors.ink : Colors.white, borderRadius: BorderRadius.circular(18)),
+                decoration: BoxDecoration(color: on ? PixiColors.ink : PixiColors.card, borderRadius: BorderRadius.circular(18)),
                 alignment: Alignment.center,
-                child: Text(s.t(i == 0 ? 'icon_group_all' : 'icon_group_$id'), style: PixiText.w(13.5, 700, color: on ? Colors.white : PixiColors.inkSoft)),
+                child: Text(s.t(i == 0 ? 'icon_group_all' : 'icon_group_$id'), style: PixiText.w(13.5, 700, color: on ? PixiColors.onInk : PixiColors.inkSoft)),
               ),
             );
           },
@@ -303,7 +303,7 @@ class _IconPickerState extends State<IconPicker> {
               key: ValueKey(key),
               onTap: () => _pick(key),
               child: Container(
-                decoration: BoxDecoration(color: on ? widget.color : Colors.white, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: on ? widget.color : PixiColors.card, borderRadius: BorderRadius.circular(14)),
                 alignment: Alignment.center,
                 child: PixiIcon(key, size: 22, color: on ? Colors.white : PixiColors.inkSoft),
               ),
@@ -325,7 +325,7 @@ class _IconPickerState extends State<IconPicker> {
             onTap: () => _setTab(1),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: kCardShadow),
+              decoration: BoxDecoration(color: PixiColors.card, borderRadius: BorderRadius.circular(16), boxShadow: kCardShadow),
               child: Text(s.t('icon_use_emoji'), style: PixiText.w(14.5, 700)),
             ),
           ),
@@ -392,7 +392,7 @@ class _IconPickerState extends State<IconPicker> {
             return GestureDetector(
               onTap: () => _pick(emojiIcon(e)),
               child: Container(
-                decoration: BoxDecoration(color: on ? widget.color : Colors.white, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: on ? widget.color : PixiColors.card, borderRadius: BorderRadius.circular(14)),
                 alignment: Alignment.center,
                 child: PixiIcon(emojiIcon(e), size: 24),
               ),

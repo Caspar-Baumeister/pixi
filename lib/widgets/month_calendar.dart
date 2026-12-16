@@ -43,7 +43,7 @@ class MonthCalendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context), c = Color(habit.color), first = DateTime(month.year, month.month), n = Dates.daysInMonth(month.year, month.month);
+    final s = S.of(context), c = PixiColors.hue(habit.color), first = DateTime(month.year, month.month), n = Dates.daysInMonth(month.year, month.month);
     final lead = (first.weekday - weekStart + 7) % 7, start = firstDay(habit, done);
     final canFwd = DateTime(month.year, month.month + 1).isBefore(DateTime(today.year, today.month + 1));
     final cells = <Widget>[
@@ -89,7 +89,7 @@ class MonthCalendar extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: isDone ? PixiColors.level(c, level, c.tint(.15)) : (open ? c.tint(.15) : null),
-            boxShadow: ring == null ? null : [BoxShadow(color: ring, spreadRadius: 4), const BoxShadow(color: Colors.white, spreadRadius: 2)],
+            boxShadow: ring == null ? null : [BoxShadow(color: ring, spreadRadius: 4), BoxShadow(color: PixiColors.card, spreadRadius: 2)],
           ),
           alignment: Alignment.center,
           child: Text('${d.day}', style: PixiText.w(cell * .43, 600, color: isDone ? (level == 1 ? PixiColors.ink : Colors.white) : (future || !open ? PixiColors.faint : PixiColors.ink))),

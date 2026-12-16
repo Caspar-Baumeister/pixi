@@ -1,1 +1,8 @@
-O Pixi 2.0 é uma app nova. Agora é um registo de hábitos: um círculo do ano por hábito, marcação diretamente no widget, hábitos para deixar, lembretes, estatísticas e a retrospetiva do teu ano.
+Os teus hábitos, agora em três vistas. Muda de vista na parte inferior do ecrã inicial:
+• Cartões com a grelha das tuas semanas
+• Uma tabela dos últimos dias, cada hábito numa linha
+• Círculos do ano, como antes
+
+O modo escuro também chegou, para a app e os widgets. O Pixi acompanha o teu iPhone, ou escolhes claro ou escuro nas definições.
+
+Novidade na página de cada hábito: alterna entre as semanas e o ano inteiro.

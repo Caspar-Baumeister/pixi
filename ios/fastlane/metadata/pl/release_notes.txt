@@ -1,1 +1,8 @@
-Pixi 2.0 to nowa aplikacja. Teraz to tracker nawyków: koło roku dla każdego nawyku, odhaczanie prosto z widżetu, nawyki do rzucenia, przypomnienia, statystyki i podsumowanie roku.
+Twoje nawyki, teraz w trzech widokach. Przełączaj je na dole ekranu głównego:
+• Karty z siatką Twoich tygodni
+• Tabela ostatnich dni, każdy nawyk w osobnym wierszu
+• Koła roku, tak jak dotąd
+
+Jest też tryb ciemny, dla aplikacji i widżetów. Pixi dopasowuje się do iPhone'a albo wybierasz jasny lub ciemny w ustawieniach.
+
+Nowość na stronie każdego nawyku: przełączaj między tygodniami a całym rokiem.

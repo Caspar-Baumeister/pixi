@@ -22,11 +22,17 @@ Future<void> loadFonts() async {
   }
 }
 
+/// `PIXI_DARK=1 flutter test` renders every picture in the dark look, into build/shots_dark.
+final bool kShotDark = Platform.environment['PIXI_DARK'] == '1';
+
 final GlobalKey _boundary = GlobalKey();
 
 /// Pumps [child] as a phone screen with demo data and writes build/shots/[name].png.
 Future<void> shot(WidgetTester tester, String name, Widget child, {AppData? data, Locale locale = const Locale('en'), Size size = const Size(390, 844), List<Override> overrides = const []}) async {
   debugDisableShadows = false;
+  PixiColors.dark = kShotDark;
+  tester.platformDispatcher.platformBrightnessTestValue = kShotDark ? Brightness.dark : Brightness.light;
+  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
   tester.view.physicalSize = size * 2;
   tester.view.devicePixelRatio = 2;
   tester.view.padding = const FakeViewPadding(top: 108, bottom: 68);
@@ -65,7 +71,7 @@ Future<void> capture(WidgetTester tester, String name) async {
     final boundary = _boundary.currentContext!.findRenderObject() as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 2);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    final file = File('build/shots/$name.png')..createSync(recursive: true);
+    final file = File('build/${kShotDark ? 'shots_dark' : 'shots'}/$name.png')..createSync(recursive: true);
     file.writeAsBytesSync(bytes!.buffer.asUint8List());
   });
 }

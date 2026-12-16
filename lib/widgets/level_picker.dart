@@ -8,12 +8,15 @@ import '../models/habit.dart';
 import 'ui.dart';
 
 /// The shade of a done day of [level] (1 light, 2 medium, 3 full) on [ground].
-Color levelShade(Color color, int level, [Color ground = Colors.white]) => PixiColors.level(color, level, color.tint(.15, ground));
+Color levelShade(Color color, int level, [Color? ground]) => PixiColors.level(color, level, color.tint(.15, ground));
 
 /// "Less ▢▢▢ More": what the shades of a circle mean.
 class LevelLegend extends StatelessWidget {
-  const LevelLegend({super.key, required this.color, this.ground = PixiColors.paper});
-  final Color color, ground;
+  const LevelLegend({super.key, required this.color, this.ground});
+  final Color color;
+
+  /// The screen behind the cards when null.
+  final Color? ground;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +29,7 @@ class LevelLegend extends StatelessWidget {
           width: 11,
           height: 11,
           margin: const EdgeInsets.symmetric(horizontal: 1.5),
-          decoration: BoxDecoration(color: levelShade(color, l, ground), borderRadius: BorderRadius.circular(3.5)),
+          decoration: BoxDecoration(color: levelShade(color, l, ground ?? PixiColors.paper), borderRadius: BorderRadius.circular(3.5)),
         ),
       const SizedBox(width: 7),
       Text(s.t('more'), style: style),
@@ -56,7 +59,7 @@ class LevelSteps extends StatelessWidget {
               duration: const Duration(milliseconds: 160),
               height: 38,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: PixiColors.card,
                 borderRadius: BorderRadius.circular(13),
                 border: Border.all(color: l == level ? PixiColors.ink : PixiColors.line, width: 1.5),
               ),
@@ -88,15 +91,15 @@ class LevelSheet extends StatelessWidget {
   static Future<int?> show(BuildContext context, {required Habit habit, required int level}) => showModalBottomSheet<int>(
         context: context,
         useSafeArea: true,
-        backgroundColor: Colors.white,
-        barrierColor: PixiColors.ink.withValues(alpha: .18),
+        backgroundColor: PixiColors.card,
+        barrierColor: PixiColors.barrier,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
         builder: (_) => LevelSheet(habit: habit, level: level),
       );
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context), c = Color(habit.color), none = level == 0;
+    final s = S.of(context), c = PixiColors.hue(habit.color), none = level == 0;
     void pick(int l) {
       l > 0 ? HapticFeedback.mediumImpact() : HapticFeedback.selectionClick();
       Navigator.of(context).pop(l);
@@ -130,7 +133,7 @@ class LevelSheet extends StatelessWidget {
                       color: levelShade(c, l),
                       borderRadius: BorderRadius.circular(20),
                       // the same ring as the selected day of the calendar
-                      boxShadow: l == level ? const [BoxShadow(color: PixiColors.ink, spreadRadius: 4), BoxShadow(color: Colors.white, spreadRadius: 2)] : null,
+                      boxShadow: l == level ? [BoxShadow(color: PixiColors.ink, spreadRadius: 4), BoxShadow(color: PixiColors.card, spreadRadius: 2)] : null,
                     ),
                     alignment: Alignment.center,
                     child: l == level ? PixiIcon('check', size: 22, stroke: 2.8, color: l == 1 ? c : Colors.white) : null,
@@ -149,7 +152,7 @@ class LevelSheet extends StatelessWidget {
           child: Container(
             height: 48,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: PixiColors.card,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: none ? PixiColors.ink : PixiColors.line, width: 1.5),
             ),

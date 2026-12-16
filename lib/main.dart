@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/icons.dart';
 import 'core/screenshot_mode.dart';
+import 'core/theme.dart';
 import 'data/providers.dart';
 import 'data/repository.dart';
 import 'services/analytics.dart';
@@ -14,14 +15,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerIconLicences();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark,
-    statusBarBrightness: Brightness.light,
-  ));
-
   final repo = await Repository.open();
   final data = kScreenshotMode ? buildScreenshotData() : await repo.load();
+  PixiColors.dark = pixiDark(data.settings.look, WidgetsBinding.instance.platformDispatcher.platformBrightness);
+  SystemChrome.setSystemUIOverlayStyle(pixiOverlay());
   if (!kScreenshotMode) await NotificationService.instance.init();
   if (!kScreenshotMode) await Analytics.instance.init();
 

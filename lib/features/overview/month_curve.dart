@@ -213,10 +213,10 @@ class _CurvePainter extends CustomPainter {
     if (shown) {
       final p = pts[selected];
       canvas.drawLine(Offset(p.dx, padTop - 6), Offset(p.dx, bottom), Paint()..color = color.withValues(alpha: .35)..strokeWidth = 1.2);
-      canvas.drawCircle(p, 6.5, Paint()..color = Colors.white);
+      canvas.drawCircle(p, 6.5, Paint()..color = PixiColors.card);
       canvas.drawCircle(p, 4.5, Paint()..color = color);
       // still open: a ring instead of a dot
-      if (open && selected == lastMonth) canvas.drawCircle(p, 2.2, Paint()..color = Colors.white);
+      if (open && selected == lastMonth) canvas.drawCircle(p, 2.2, Paint()..color = PixiColors.card);
     }
 
     // axis: month initials, the running month in ink

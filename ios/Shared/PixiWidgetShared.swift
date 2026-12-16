@@ -220,6 +220,8 @@ struct PixiSnapshot: Equatable {
   var lang: String
   /// ARGB, the app's accent colour.
   var accent: UInt32
+  /// The app's setting: 0 like the phone, 1 always light, 2 always dark.
+  var look = 0
   var habits: [PixiHabit]
 
   static func empty(_ today: PixiDay) -> PixiSnapshot {
@@ -242,6 +244,7 @@ struct PixiSnapshot: Equatable {
       year: today.year,
       lang: lang == "de" ? "de" : "en",
       accent: UInt32(truncatingIfNeeded: (root["accent"] as? NSNumber)?.int64Value ?? 0xFFD7_739A),
+      look: (root["look"] as? NSNumber)?.intValue ?? 0,
       habits: PixiRules.habits(root).map { PixiHabit(json: $0) }.filter { !$0.id.isEmpty })
   }
 

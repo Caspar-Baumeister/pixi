@@ -1,1 +1,8 @@
-Pixi 2.0 yepyeni bir uygulama. Artık bir alışkanlık takipçisi: her alışkanlık için bir yıl çemberi, doğrudan araç takımından işaretleme, bırakmak istediğin alışkanlıklar, hatırlatıcılar, istatistikler ve yıl özetin.
+Alışkanlıkların artık üç görünümde. Ana ekranın altından geçiş yap:
+• Haftalarının ızgarasını gösteren kartlar
+• Son günlerin tablosu, her alışkanlık bir satırda
+• Eskisi gibi yıl daireleri
+
+Karanlık mod da geldi, hem uygulama hem widget'lar için. Pixi iPhone'una uyar ya da ayarlardan açık veya koyu seçersin.
+
+Her alışkanlığın sayfasında yeni: haftalar ile tüm yıl arasında geçiş yap.

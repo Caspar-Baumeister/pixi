@@ -56,7 +56,7 @@ const Map<String, String> flowEn = {
 
   'ob_preview_eyebrow': 'Example',
   'ob_preview_title': 'This is what a year can look like.',
-  'ob_preview_sub': 'Every habit grows its own picture. Open days stay light, nothing turns red.',
+  'ob_preview_sub': 'Every habit grows its own picture. Open days stay quiet, nothing turns red.',
   'ob_preview_promise': 'No ads. No account. Your habits stay on your phone.',
 
   'ob_widgets_title': 'Your habits, right on your home screen.',
@@ -258,7 +258,7 @@ const Map<String, String> flowDe = {
 
   'ob_preview_eyebrow': 'Beispiel',
   'ob_preview_title': 'So kann ein Jahr aussehen.',
-  'ob_preview_sub': 'Jede Gewohnheit bekommt ihr eigenes Bild. Offene Tage bleiben hell, nichts wird rot.',
+  'ob_preview_sub': 'Jede Gewohnheit bekommt ihr eigenes Bild. Offene Tage bleiben blass, nichts wird rot.',
   'ob_preview_promise': 'Keine Werbung. Kein Konto. Deine Gewohnheiten bleiben auf deinem Handy.',
 
   'ob_widgets_title': 'Abhaken direkt vom Home-Bildschirm.',

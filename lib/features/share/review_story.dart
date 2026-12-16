@@ -93,13 +93,8 @@ class _ReviewStoryState extends ConsumerState<ReviewStory> with SingleTickerProv
   @override
   void dispose() {
     _c.dispose();
-    // A dark card switches the status bar to light text. The rest of the app
-    // is light, so hand the dark text back on the way out.
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-    ));
+    // A card sets the colour of the status bar. Hand the one of the app back on the way out.
+    SystemChrome.setSystemUIOverlayStyle(pixiOverlay());
     super.dispose();
   }
 
@@ -182,7 +177,7 @@ class _ReviewStoryState extends ConsumerState<ReviewStory> with SingleTickerProv
     }
     final s = S.of(context), kind = _kinds[_i], last = _i == _kinds.length - 1;
     final ground = reviewGround(kind, _review, accent), fg = reviewInk(ground), pad = MediaQuery.of(context).padding;
-    final dark = fg != PixiColors.ink;
+    final dark = fg != PixiLight.ink;
     // The buttons at the bottom may lie over the empty foot of a card, never
     // over its mark: on a screen that is itself 9:16 the card gives way a little.
     final zone = (pad.bottom > 0 ? pad.bottom : 12.0) + 4 + 46 + 8, reserve = zone > 52 ? zone - 52.0 : 0.0;

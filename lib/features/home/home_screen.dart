@@ -174,7 +174,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
                             boxShadow: c == _category ? null : kCardShadow,
                           ),
                           alignment: Alignment.center,
-                          child: Text(c.isEmpty ? s.t('all') : c, style: PixiText.w(13, 700, color: c == _category ? Colors.white : PixiColors.inkSoft)),
+                          child: Text(c.isEmpty ? s.t('all') : c, style: PixiText.w(13, 700, color: c == _category ? PixiColors.onInk : PixiColors.inkSoft)),
                         ),
                       ),
                     ),
@@ -252,7 +252,7 @@ class HabitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context), c = Color(habit.color);
+    final s = S.of(context), c = PixiColors.hue(habit.color);
     return PCard(
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(16, 12, 6, 12),

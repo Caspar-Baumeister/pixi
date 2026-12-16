@@ -41,7 +41,7 @@ class _HabitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = Color(h.color);
+    final c = PixiColors.hue(h.color);
     return PCard(
       radius: 18,
       margin: const EdgeInsets.only(bottom: 8),
@@ -99,7 +99,7 @@ class _RemindersPageState extends ConsumerState<RemindersPage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      barrierColor: PixiColors.ink.withValues(alpha: .18),
+      barrierColor: PixiColors.barrier,
       builder: (ctx) => Consumer(builder: (ctx, ref, _) {
         final h = ref.watch(appProvider).habits.where((x) => x.id == habit.id).firstOrNull ?? habit;
         return SingleChildScrollView(
@@ -110,7 +110,7 @@ class _RemindersPageState extends ConsumerState<RemindersPage> {
             const SizedBox(height: 14),
             RemindersEditor(
               reminders: h.reminders,
-              color: Color(h.color),
+              color: PixiColors.hue(h.color),
               defaultDays: h.reminderDays,
               quietHint: !h.quit,
               onChanged: (list) => ref.read(appProvider.notifier).updateHabit(h.copyWith(reminders: list)),
@@ -141,7 +141,7 @@ class _RemindersPageState extends ConsumerState<RemindersPage> {
           ]),
           Padding(padding: const EdgeInsets.fromLTRB(2, 9, 2, 0), child: Text(s.t('checkin_sub'), style: PixiText.label())),
           if (set.checkIn) ...[
-            const Padding(padding: EdgeInsets.only(top: 12), child: Divider(height: 1, thickness: 1, color: PixiColors.line)),
+            Padding(padding: const EdgeInsets.only(top: 12), child: Divider(height: 1, thickness: 1, color: PixiColors.line)),
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => _pickCheckInTime(set, accent),
@@ -152,7 +152,7 @@ class _RemindersPageState extends ConsumerState<RemindersPage> {
                   Expanded(child: Text(s.t('checkin_time'), style: PixiText.w(15.5, 600))),
                   Text(s.time(set.checkInHour, set.checkInMinute), style: PixiText.w(15.5, 700)),
                   const SizedBox(width: 6),
-                  const PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
+                  PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
                 ]),
               ),
             ),
@@ -160,7 +160,7 @@ class _RemindersPageState extends ConsumerState<RemindersPage> {
               decoration: BoxDecoration(color: PixiColors.soft, borderRadius: BorderRadius.circular(16)),
               padding: const EdgeInsets.fromLTRB(14, 11, 12, 11),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Padding(padding: EdgeInsets.only(top: 1), child: PixiIcon('pen', size: 17, stroke: 1.7, color: PixiColors.muted)),
+                Padding(padding: const EdgeInsets.only(top: 1), child: PixiIcon('pen', size: 17, stroke: 1.7, color: PixiColors.muted)),
                 const SizedBox(width: 9),
                 Expanded(
                   child: TextField(
@@ -192,7 +192,7 @@ class _RemindersPageState extends ConsumerState<RemindersPage> {
               style: PixiText.w(15, 700, color: h.reminders.isEmpty ? PixiColors.muted : PixiColors.ink),
             ),
             const SizedBox(width: 6),
-            const PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
+            PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
           ]),
         ),
     ]);
@@ -221,7 +221,7 @@ class ReorderPage extends ConsumerWidget {
                 key: ValueKey(habits[i].id),
                 index: i,
                 child: _HabitRow(habits[i], trailing: [
-                  ReorderableDragStartListener(index: i, child: const Padding(padding: EdgeInsets.all(8), child: PixiIcon('list', size: 20, color: PixiColors.faint))),
+                  ReorderableDragStartListener(index: i, child: Padding(padding: const EdgeInsets.all(8), child: PixiIcon('list', size: 20, color: PixiColors.faint))),
                 ]),
               ),
             ),
@@ -298,10 +298,10 @@ class CategoriesPage extends ConsumerWidget {
 }
 
 class _TextBtn extends StatelessWidget {
-  const _TextBtn(this.label, {required this.onTap, this.color = PixiColors.ink});
+  const _TextBtn(this.label, {required this.onTap, this.color});
   final String label;
   final VoidCallback onTap;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => GestureDetector(

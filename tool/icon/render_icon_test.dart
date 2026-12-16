@@ -41,11 +41,11 @@ class _CheckPainter extends CustomPainter {
 
 void main() {
   final key = GlobalKey();
-  const pink = Color(0xFFD7739A), paper = PixiColors.paper;
+  const pink = Color(0xFFD7739A), paper = PixiLight.paper;
   final warm = [PixiColors.habit[0], PixiColors.habit[1], PixiColors.habit[2], PixiColors.habit[3]];
   final variants = <String, Widget>{
     // the app icon: the months run through the warm habit colours, the tick sits in the middle
-    'icon': ColoredBox(color: paper, child: Center(child: YearMosaic(year: _year, states: _byMonth(4), color: pink, levels: warm, size: 840, r0: 42, r1: 98, ground: paper, core: paper, center: _check(PixiColors.ink, Colors.white, 262)))),
+    'icon': ColoredBox(color: paper, child: Center(child: YearMosaic(year: _year, states: _byMonth(4), color: pink, levels: warm, size: 840, r0: 42, r1: 98, ground: paper, core: paper, center: _check(PixiLight.ink, Colors.white, 262)))),
     // launch screen mark: the same circle, transparent ground comes from the storyboard colour
     'launch': ColoredBox(color: paper, child: Center(child: YearMosaic(year: _year, states: _byMonth(4), color: pink, levels: warm, size: 560, r0: 42, r1: 98, ground: paper, core: paper))),
   };

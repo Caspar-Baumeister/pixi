@@ -138,6 +138,7 @@ Map<String, Object?> widgetSnapshot(AppData data, {DateTime? today, String? lang
     'year': year,
     'written': Dates.key(now),
     'lang': language,
+    'look': data.settings.look,
     'accent': PixiColors.accent(data.settings.accent).toARGB32(),
     'habits': [
       for (final h in data.active)

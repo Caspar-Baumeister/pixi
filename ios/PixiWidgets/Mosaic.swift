@@ -162,8 +162,12 @@ struct MosaicView: View {
   /// Tinted home screens and StandBy have no colours, only strength.
   var plain = false
 
+  @Environment(\.colorScheme) private var scheme
+  private var tone: PixiTone { PixiTone(scheme) }
+
   var body: some View {
-    Canvas(rendersAsynchronously: false) { context, size in
+    let tone = self.tone
+    return Canvas(rendersAsynchronously: false) { context, size in
       let geo = MosaicGeo.of(year, r0, r1, gap)
       var done = Path(), medium = Path(), light = Path(), open = Path(), neutral = Path()
       for (i, cell) in geo.cells.enumerated() where cell.count >= 3 {
@@ -196,9 +200,9 @@ struct MosaicView: View {
         ? [(neutral, .white.opacity(0.14)), (open, .white.opacity(PixiPalette.plainLevel(0))),
            (light, .white.opacity(PixiPalette.plainLevel(1))), (medium, .white.opacity(PixiPalette.plainLevel(2))),
            (done, .white)]
-        : [(neutral, PixiPalette.neutral), (open, PixiPalette.tint(argb, 0.17)),
-           (light, PixiPalette.level(argb, 1)), (medium, PixiPalette.level(argb, 2)),
-           (done, PixiPalette.color(argb))]
+        : [(neutral, tone.neutral), (open, tone.tint(argb, 0.17)),
+           (light, tone.level(argb, 1)), (medium, tone.level(argb, 2)),
+           (done, tone.hue(argb))]
       for (path, fill) in fills where !path.isEmpty {
         context.fill(path, with: .color(fill))
         // a thin stroke in the same colour rounds the corners

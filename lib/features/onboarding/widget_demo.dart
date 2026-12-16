@@ -149,7 +149,7 @@ class _WidgetDemoState extends State<WidgetDemo> with SingleTickerProviderStateM
       list.add(_DemoHabit(
         name: h.name,
         short: _short(h.name),
-        color: Color(h.color),
+        color: PixiColors.hue(h.color),
         open: _openToday(yearStates(h, past, _year, today: day)),
         done: yearStates(h, with1, _year, today: day),
         streakOpen: habitStats(h, past, today: day).current,
@@ -459,7 +459,7 @@ class _StatusBar extends CustomPainter {
     tp.paint(canvas, Offset(40, mid - tp.height / 2));
     canvas.drawRRect(
         RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(size.width / 2, mid), width: 92, height: 26), const Radius.circular(13)),
-        Paint()..color = PixiColors.ink);
+        Paint()..color = PixiLight.ink);
     final fill = Paint()..color = ink;
     // signal
     final right = size.width - 38;
@@ -528,7 +528,7 @@ class _Landing extends StatelessWidget {
           ..scaleByDouble((1 + lift * left) * (1 - .05 * out), (1 + lift * left) * (1 - .05 * out), 1, 1),
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: Colors.white,
+            color: PixiColors.card,
             shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(27)),
             shadows: [
               BoxShadow(color: Color.fromRGBO(60, 40, 20, .09 + .13 * air), blurRadius: 12 + 34 * air, offset: Offset(0, 4 + 26 * air)),
@@ -707,7 +707,7 @@ class _Face extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero), r = size.width / 2;
     final border = size.width * (small ? 2 / 30 : 2.5 / 44);
-    canvas.drawCircle(c, r, Paint()..color = Colors.white);
+    canvas.drawCircle(c, r, Paint()..color = PixiColors.card);
     canvas.drawCircle(
         c,
         r - border / 2,

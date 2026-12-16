@@ -102,7 +102,7 @@ class _StoryHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 18),
       child: Column(children: [
-        const PixiIcon('down', size: 24, color: PixiColors.faint, stroke: 2),
+        PixiIcon('down', size: 24, color: PixiColors.faint, stroke: 2),
         const SizedBox(height: 10),
         Text(s.t('pw_story_eyebrow').toUpperCase(), style: PixiText.caps()),
         const SizedBox(height: 8),
@@ -218,7 +218,7 @@ class _StoryCard extends StatelessWidget {
         Text(body, style: PixiText.w(14.5, 500, color: PixiColors.inkSoft, height: 1.42)),
         const SizedBox(height: 12),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Padding(padding: EdgeInsets.only(top: 1), child: PixiIcon('book', size: 14, color: PixiColors.muted, stroke: 1.8)),
+          Padding(padding: const EdgeInsets.only(top: 1), child: PixiIcon('book', size: 14, color: PixiColors.muted, stroke: 1.8)),
           const SizedBox(width: 6),
           Expanded(child: Text(source, style: PixiText.label(size: 11.5))),
         ]),
@@ -313,7 +313,7 @@ class _TimePainter extends CustomPainter {
     // the median lands on it
     if (drop > 0) {
       final cy = y - 22 * (1 - drop);
-      canvas.drawCircle(Offset(x66, cy), 10.5, Paint()..color = Colors.white);
+      canvas.drawCircle(Offset(x66, cy), 10.5, Paint()..color = PixiColors.card);
       canvas.drawCircle(Offset(x66, cy), 7.5, Paint()..color = color);
     }
   }
@@ -379,14 +379,14 @@ class _GapPainter extends CustomPainter {
       final mid = quad.reduce((a, b) => a + b) / 4;
       final path = Path()..addPolygon([for (final p in quad) mid + (p - mid) * .86], true);
       final on = i < filled && i != open;
-      canvas.drawPath(path, Paint()..color = on ? color : (i == open && i < filled ? color.tint(.3) : Colors.white));
+      canvas.drawPath(path, Paint()..color = on ? color : (i == open && i < filled ? color.tint(.3) : PixiColors.card));
       canvas.drawPath(
           path,
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeJoin = StrokeJoin.round
             ..strokeWidth = 1.6
-            ..color = on ? color : (i == open && i < filled ? color.tint(.3) : Colors.white));
+            ..color = on ? color : (i == open && i < filled ? color.tint(.3) : PixiColors.card));
     }
   }
 
@@ -455,9 +455,9 @@ class _MiniPhone extends StatelessWidget {
       width: 196,
       height: 232,
       padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: PixiColors.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
         border: Border(
           top: BorderSide(color: PixiColors.ink, width: 2.4),
           left: BorderSide(color: PixiColors.ink, width: 2.4),

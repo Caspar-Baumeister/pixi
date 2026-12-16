@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'icons_more.dart';
+import 'theme.dart';
 
 export 'icons_more.dart' show kIconGroups, kIconWords, kLucideLicense, kMoreIconPaths;
 
@@ -181,11 +182,12 @@ List<String> searchIcons(String query, {Iterable<String>? within}) {
 /// A habit icon or a UI icon by its key, or the emoji of `emoji:…`, in a
 /// square of [size].
 class PixiIcon extends StatelessWidget {
-  const PixiIcon(this.name, {super.key, this.size = 22, this.color = const Color(0xFF2A2521), this.stroke = 1.8});
+  const PixiIcon(this.name, {super.key, this.size = 22, this.color, this.stroke = 1.8});
 
   final String name;
   final double size;
-  final Color color;
+  /// Ink when null.
+  final Color? color;
   final double stroke;
 
   /// The Lucide drawings fill their 24 px grid to the edge, the hand drawn
@@ -209,6 +211,7 @@ class PixiIcon extends StatelessWidget {
         ),
       );
     }
+    final color = this.color ?? PixiColors.ink;
     final hex = '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
     final more = kMoreIconPaths[name];
     final shapes = more == null

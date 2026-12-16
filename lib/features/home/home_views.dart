@@ -62,7 +62,7 @@ class CardsView extends StatelessWidget {
       itemCount: v.habits.length,
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, i) {
-        final h = v.habits[i], c = Color(h.color);
+        final h = v.habits[i], c = PixiColors.hue(h.color);
         return PCard(
           key: ValueKey(h.id),
           radius: 22,
@@ -95,7 +95,7 @@ Widget _tile(Habit h, DateTime day, HomeViewData v, {required double size, requi
   final before = h.quit && day.isBefore(v.data.quitStart(h));
   return TickTile(
     look: look,
-    color: Color(h.color),
+    color: PixiColors.hue(h.color),
     size: size,
     today: mark,
     quit: h.quit,
@@ -150,7 +150,7 @@ class TableView extends StatelessWidget {
               child: SizedBox(
                 height: 50,
                 child: Row(children: [
-                  IconTile(h.icon, color: Color(h.color), ground: Color(h.color).tint(.15), size: 32, radius: 10, iconSize: 16),
+                  IconTile(h.icon, color: PixiColors.hue(h.color), ground: PixiColors.hue(h.color).tint(.15), size: 32, radius: 10, iconSize: 16),
                   const SizedBox(width: 9),
                   Expanded(child: Text(h.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: PixiText.w(14, 700, height: 1.15, spacing: -.15))),
                   for (final d in list)
@@ -183,7 +183,7 @@ class CirclesView extends StatelessWidget {
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, mainAxisExtent: size + 13 + 9 + 12 + scale.scale(40) + 2),
       itemCount: v.habits.length,
       itemBuilder: (context, i) {
-        final h = v.habits[i], c = Color(h.color), done = v.data.doneOf(h.id), isDone = v.data.isDone(h.id, v.today), tick = size * .29;
+        final h = v.habits[i], c = PixiColors.hue(h.color), done = v.data.doneOf(h.id), isDone = v.data.isDone(h.id, v.today), tick = size * .29;
         return PCard(
           key: ValueKey(h.id),
           radius: 22,
@@ -255,7 +255,7 @@ class ViewSwitch extends StatelessWidget {
                 height: 42,
                 decoration: BoxDecoration(color: v == view ? PixiColors.ink : PixiColors.ink.withValues(alpha: 0), borderRadius: BorderRadius.circular(21)),
                 alignment: Alignment.center,
-                child: PixiIcon(v.icon, size: 20, stroke: 1.9, color: v == view ? Colors.white : PixiColors.muted),
+                child: PixiIcon(v.icon, size: 20, stroke: 1.9, color: v == view ? PixiColors.onInk : PixiColors.muted),
               ),
             ),
           ),

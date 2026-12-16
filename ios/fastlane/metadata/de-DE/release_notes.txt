@@ -1,1 +1,8 @@
-Pixi 2.0 ist eine neue App. Pixi ist jetzt ein Habit Tracker: ein Jahreskreis pro Gewohnheit, Abhaken direkt im Widget, Gewohnheiten zum Abgewöhnen, Erinnerungen, Statistik und dein Jahresrückblick.
+Deine Gewohnheiten, jetzt in drei Ansichten. Wechsle unten auf der Startseite:
+• Karten mit dem Raster deiner Wochen
+• Eine Tabelle der letzten Tage, jede Gewohnheit in einer Zeile
+• Jahreskreise, wie bisher
+
+Dazu kommt der Dark Mode, für die App und die Widgets. Pixi richtet sich nach deinem iPhone, oder du wählst in den Einstellungen hell oder dunkel.
+
+Neu auf jeder Gewohnheitsseite: Wechsle zwischen Wochen und dem ganzen Jahr.

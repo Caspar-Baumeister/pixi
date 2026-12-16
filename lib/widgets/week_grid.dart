@@ -24,7 +24,7 @@ List<DayLook> dayLooks(Habit h, Set<String> done, Map<String, int> levels, DateT
   ];
 }
 
-Color dayColor(DayLook look, Color c, [Color ground = PixiColors.card]) {
+Color dayColor(DayLook look, Color c, [Color? ground]) {
   final open = c.tint(.17, ground);
   return switch (look) {
     DayLook.full => c,
@@ -83,7 +83,7 @@ class WeekGrid extends StatelessWidget {
           size: size,
           painter: _GridPainter(
             looks: looks,
-            color: Color(habit.color),
+            color: PixiColors.hue(habit.color),
             gap: gap,
             weeks: weeks,
             top: top,

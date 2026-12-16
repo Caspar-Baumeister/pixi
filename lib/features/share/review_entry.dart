@@ -53,7 +53,7 @@ class ReviewEntry extends ConsumerWidget {
               Text(s.t('rv_eyebrow'), maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.label(size: 12.5)),
             ]),
           ),
-          const PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
+          PixiIcon('fwd', size: 15, stroke: 2.2, color: PixiColors.faint),
         ]),
       );
     }
@@ -73,16 +73,16 @@ class ReviewEntry extends ConsumerWidget {
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: reviewSerif(21, PixiColors.ink, weight: 640, height: 1.12)),
+            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: reviewSerif(21, PixiLight.ink, weight: 640, height: 1.12)),
             const SizedBox(height: 3),
-            Text(s.t('rv_entry_sub'), maxLines: 2, overflow: TextOverflow.ellipsis, style: PixiText.w(13, 600, color: PixiColors.ink.withValues(alpha: .72), height: 1.25)),
+            Text(s.t('rv_entry_sub'), maxLines: 2, overflow: TextOverflow.ellipsis, style: PixiText.w(13, 600, color: PixiLight.ink.withValues(alpha: .72), height: 1.25)),
           ]),
         ),
         const SizedBox(width: 10),
         Container(
           width: 38,
           height: 38,
-          decoration: const BoxDecoration(color: PixiColors.ink, shape: BoxShape.circle),
+          decoration: const BoxDecoration(color: PixiLight.ink, shape: BoxShape.circle),
           alignment: Alignment.center,
           child: const PixiIcon('fwd', size: 18, stroke: 2.4, color: Colors.white),
         ),

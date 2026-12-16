@@ -1,1 +1,8 @@
-Pixi 2.0 är en ny app. Nu är Pixi en habit tracker: ett årshjul per vana, bocka av direkt i widgeten, vanor du vill sluta med, påminnelser, statistik och din årssammanfattning.
+Dina vanor, nu i tre vyer. Byt längst ner på startskärmen:
+• Kort med ett rutnät över dina veckor
+• En tabell över de senaste dagarna, varje vana på en egen rad
+• Årscirklar, precis som förut
+
+Nu finns också mörkt läge, för appen och widgetarna. Pixi följer din iPhone, eller så väljer du ljust eller mörkt i inställningarna.
+
+Nytt på varje vanas sida: växla mellan veckor och hela året.

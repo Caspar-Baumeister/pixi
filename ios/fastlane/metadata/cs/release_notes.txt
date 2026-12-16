@@ -1,1 +1,8 @@
-Pixi 2.0 je nová aplikace. Teď je z ní tracker návyků: roční kruh pro každý návyk, odškrtávání přímo z widgetu, zlozvyky, kterých se chceš zbavit, připomínky, statistiky a ohlédnutí za rokem.
+Vaše návyky, nově ve třech zobrazeních. Přepínat můžete dole na hlavní obrazovce:
+• Karty s mřížkou vašich týdnů
+• Tabulka posledních dnů, každý návyk na jednom řádku
+• Roční kruhy, jak je znáte
+
+Přibyl i tmavý režim, pro aplikaci i widgety. Pixi se řídí vaším iPhonem, nebo si v nastavení vyberete světlý či tmavý.
+
+Novinka na stránce každého návyku: přepínejte mezi týdny a celým rokem.

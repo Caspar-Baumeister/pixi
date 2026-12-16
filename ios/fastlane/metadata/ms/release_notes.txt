@@ -1,1 +1,8 @@
-Pixi 2.0 ialah apl baharu. Kini Pixi ialah penjejak tabiat: satu bulatan tahun untuk setiap tabiat, tanda terus dari widget, tabiat yang ingin dihentikan, peringatan, statistik dan imbas kembali tahun anda.
+Tabiat anda, kini dalam tiga paparan. Tukar di bahagian bawah skrin utama:
+• Kad dengan grid minggu anda
+• Jadual hari-hari terakhir, satu tabiat satu baris
+• Bulatan tahun, seperti sebelum ini
+
+Mod gelap juga sudah tiba, untuk apl dan widget. Pixi mengikut iPhone anda, atau pilih cerah atau gelap dalam tetapan.
+
+Baharu di halaman setiap tabiat: tukar antara minggu dan sepanjang tahun.

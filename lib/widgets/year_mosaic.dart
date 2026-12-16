@@ -184,7 +184,7 @@ class YearMosaic extends StatelessWidget {
     this.center,
     this.levels,
     this.strength,
-    this.ground = Colors.white,
+    this.ground,
     this.months,
     this.core,
   });
@@ -204,7 +204,7 @@ class YearMosaic extends StatelessWidget {
     this.center,
     this.levels,
     this.strength,
-    this.ground = Colors.white,
+    this.ground,
     this.core,
   })  : r1 = 79,
         poster = true;
@@ -236,7 +236,8 @@ class YearMosaic extends StatelessWidget {
   final List<int>? strength;
 
   /// What the circle lies on; open days are the habit colour thinned on it.
-  final Color ground;
+  /// A card when null.
+  final Color? ground;
 
   /// Upper-case month names for the poster band.
   final List<String>? months;
@@ -247,6 +248,10 @@ class YearMosaic extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final geo = MosaicGeo.of(year, r0, r1, poster ? 0 : 1.7);
+    final ground = this.ground ?? PixiColors.card;
+    // pictures to share keep their light paper, also when the app is dark
+    final night = PixiColors.dark && ground.isDark && ground != PixiLight.ink;
+    final ink = night ? PixiNight.ink : PixiLight.ink, still = night ? PixiNight.neutral : PixiLight.neutral;
     final off = color.tint(levels == null ? .17 : .1, ground);
     Widget paint = CustomPaint(
       size: Size.square(size),
@@ -257,12 +262,14 @@ class YearMosaic extends StatelessWidget {
         strength: levels == null ? strength : null,
         shades: [PixiColors.level(color, 1, off), PixiColors.level(color, 2, off)],
         off: off,
-        neutral: poster ? ground.mix(PixiColors.neutral, .5) : PixiColors.neutral.mix(ground, ground == Colors.white ? 0 : .35),
+        neutral: poster ? ground.mix(still, .5) : still.mix(ground, ground == Colors.white || ground == PixiNight.card ? 0 : .35),
         poster: poster,
         numbers: numbers && poster && size >= 280,
         selected: selected,
         months: months,
-        core: core ?? Colors.white,
+        core: core ?? (night ? PixiNight.card : Colors.white),
+        ink: ink,
+        joint: night ? ground : null,
       ),
     );
     if (onTapDay != null) {
@@ -305,6 +312,8 @@ class _MosaicPainter extends CustomPainter {
     required this.selected,
     required this.months,
     required this.core,
+    required this.ink,
+    required this.joint,
   });
 
   final MosaicGeo geo;
@@ -314,7 +323,11 @@ class _MosaicPainter extends CustomPainter {
   /// Per day 1 light, 2 medium: these done days take [shades] instead of [on].
   final List<int>? strength;
   final List<Color> shades;
-  final Color off, neutral, core;
+  final Color off, neutral, core, ink;
+
+  /// Dark look of the poster: tiles and months are parted by the ground,
+  /// not by lines of ink.
+  final Color? joint;
   final bool poster, numbers;
   final int? selected;
   final List<String>? months;
@@ -336,7 +349,7 @@ class _MosaicPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final k = size.width / 200, ink = PixiColors.ink;
+    final k = size.width / 200;
     canvas.save();
     canvas.translate(size.width / 2, size.height / 2);
     canvas.scale(k);
@@ -357,8 +370,8 @@ class _MosaicPainter extends CustomPainter {
         canvas.drawPath(
             path,
             edge
-              ..color = ink.withValues(alpha: .6)
-              ..strokeWidth = max(.42, .5 / k));
+              ..color = joint ?? ink.withValues(alpha: .6)
+              ..strokeWidth = joint == null ? max(.42, .5 / k) : .75);
       } else {
         // a thin stroke in the same colour rounds the corners
         canvas.drawPath(
@@ -388,15 +401,21 @@ class _MosaicPainter extends CustomPainter {
   }
 
   void _posterFrame(Canvas canvas, double k) {
-    final ink = PixiColors.ink, r0 = geo.r0, r1 = geo.r1, rb = r1 + 10, rd = r1 + 13.4, rx = r1 + 18;
+    final r0 = geo.r0, r1 = geo.r1, rb = r1 + 10, rd = r1 + 13.4, rx = r1 + 18;
     final line = Paint()
       ..style = PaintingStyle.stroke
-      ..color = ink.withValues(alpha: .8)
+      ..color = ink.withValues(alpha: joint == null ? .8 : .5)
       ..strokeWidth = max(.45, .5 / k);
     final dot = Paint()..color = ink.withValues(alpha: .75);
+    final seam = joint == null
+        ? line
+        : (Paint()
+          ..style = PaintingStyle.stroke
+          ..color = joint!
+          ..strokeWidth = 1.6);
     for (var m = 0; m < 12; m++) {
       final a = MosaicGeo.startAngle + m * MosaicGeo.wedge;
-      canvas.drawLine(Offset(r0 * cos(a), r0 * sin(a)), Offset(r1 * cos(a), r1 * sin(a)), line);
+      canvas.drawLine(Offset(r0 * cos(a), r0 * sin(a)), Offset(r1 * cos(a), r1 * sin(a)), seam);
       canvas.drawCircle(Offset((r1 + 5) * cos(a), (r1 + 5) * sin(a)), .55, dot);
     }
     canvas.drawCircle(Offset.zero, r1, line);
@@ -425,7 +444,6 @@ class _MosaicPainter extends CustomPainter {
   }
 
   void _numbers(Canvas canvas) {
-    const ink = PixiColors.ink;
     TextStyle st(Color c) => TextStyle(
           fontFamily: PixiText.body,
           fontSize: 3.1,
@@ -480,6 +498,7 @@ class _MosaicPainter extends CustomPainter {
       !listEquals(old.strength, strength) ||
       !listEquals(old.shades, shades) ||
       old.off != off ||
+      old.ink != ink ||
       old.neutral != neutral ||
       old.poster != poster ||
       old.numbers != numbers ||

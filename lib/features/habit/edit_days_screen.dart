@@ -74,7 +74,7 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
     final s = S.of(context), data = ref.watch(appProvider), today = ref.watch(todayProvider);
     final Habit? h = data.habits.where((x) => x.id == widget.habitId).firstOrNull;
     if (h == null) return const Scaffold(body: SizedBox.shrink());
-    final c = Color(h.color), done = data.doneOf(h.id), levels = data.levelsOf(h.id), level = data.levelOf(h.id, _day), isDone = level > 0, isSlip = h.quit && data.isSlip(h.id, _day);
+    final c = PixiColors.hue(h.color), done = data.doneOf(h.id), levels = data.levelsOf(h.id), level = data.levelOf(h.id, _day), isDone = level > 0, isSlip = h.quit && data.isSlip(h.id, _day);
     final mq = MediaQuery.of(context), keyboard = mq.viewInsets.bottom > 0;
     // The circle takes the room that the calendar (six rows, with the hint
     // above it) and the panel (234 without the inset at the bottom) leave.
@@ -135,10 +135,10 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
             ),
           ),
           Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-              boxShadow: [BoxShadow(color: Color(0x1A3C2814), blurRadius: 30, offset: Offset(0, -8))],
+            decoration: BoxDecoration(
+              color: PixiColors.card,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+              boxShadow: const [BoxShadow(color: Color(0x1A3C2814), blurRadius: 30, offset: Offset(0, -8))],
             ),
             padding: EdgeInsets.fromLTRB(20, 0, 20, 12 + (keyboard ? 0 : MediaQuery.of(context).padding.bottom)),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -184,7 +184,7 @@ class _EditDaysScreenState extends ConsumerState<EditDaysScreen> {
                 decoration: BoxDecoration(color: PixiColors.soft, borderRadius: BorderRadius.circular(16)),
                 padding: const EdgeInsets.only(left: 14, right: 8),
                 child: Row(children: [
-                  const PixiIcon('pen', size: 17, stroke: 1.7, color: PixiColors.muted),
+                  PixiIcon('pen', size: 17, stroke: 1.7, color: PixiColors.muted),
                   const SizedBox(width: 9),
                   Expanded(
                     child: TextField(
@@ -220,7 +220,7 @@ class _State extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = filled ? (selected ? color : color.tint(.15)) : Colors.white;
+    final bg = filled ? (selected ? color : color.tint(.15)) : PixiColors.card;
     final fg = filled ? (selected ? Colors.white : color) : (selected ? PixiColors.ink : PixiColors.muted);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

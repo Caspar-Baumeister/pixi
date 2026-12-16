@@ -1,1 +1,8 @@
-Pixi 2.0 est une nouvelle app. C'est maintenant un suivi d'habitudes : un cercle de l'année par habitude, un geste sur le widget pour cocher ta journée, des habitudes à arrêter, des rappels, des statistiques et la rétrospective de ton année.
+Vos habitudes, maintenant en trois vues. Changez de vue en bas de l'écran d'accueil :
+• Des cartes avec la grille de vos semaines
+• Un tableau des derniers jours, une ligne par habitude
+• Les cercles de l'année, comme avant
+
+Le mode sombre arrive aussi, pour l'app et les widgets. Pixi suit votre iPhone, ou vous choisissez clair ou sombre dans les réglages.
+
+Nouveau sur la page de chaque habitude : passez des semaines à l'année entière.

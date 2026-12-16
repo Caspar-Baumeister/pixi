@@ -69,8 +69,10 @@ struct HabitProvider: AppIntentTimelineProvider {
 struct HabitWidget: Widget {
   var body: some WidgetConfiguration {
     AppIntentConfiguration(kind: "PixiHabitWidget", intent: SelectHabitIntent.self, provider: HabitProvider()) { entry in
-      HabitWidgetView(snapshot: entry.snapshot, today: entry.today, habitId: entry.habitId)
-        .containerBackground(.white, for: .widget)
+      PixiLook(look: entry.snapshot.look) {
+        HabitWidgetView(snapshot: entry.snapshot, today: entry.today, habitId: entry.habitId)
+      }
+        .containerBackground(for: .widget) { PixiGround(look: entry.snapshot.look) }
     }
     .configurationDisplayName("Habit")
     .description("One habit with its year circle. Tick off today right on the widget.")
@@ -96,8 +98,10 @@ struct TodayProvider: TimelineProvider {
 struct TodayWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "PixiTodayWidget", provider: TodayProvider()) { entry in
-      TodayWidgetView(snapshot: entry.snapshot, today: entry.today)
-        .containerBackground(.white, for: .widget)
+      PixiLook(look: entry.snapshot.look) {
+        TodayWidgetView(snapshot: entry.snapshot, today: entry.today)
+      }
+        .containerBackground(for: .widget) { PixiGround(look: entry.snapshot.look) }
     }
     .configurationDisplayName("Today")
     .description("Your first four habits with their year circles, ready to tick off.")

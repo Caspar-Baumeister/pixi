@@ -1,1 +1,8 @@
-O Pixi 2.0 é um app novo. Agora ele é um rastreador de hábitos: um círculo do ano por hábito, marcação direto pelo widget, hábitos para largar, lembretes, estatísticas e a retrospectiva do seu ano.
+Seus hábitos, agora em três visualizações. Troque na parte de baixo da tela inicial:
+• Cartões com a grade das suas semanas
+• Uma tabela dos últimos dias, cada hábito em uma linha
+• Círculos do ano, como antes
+
+O modo escuro também chegou, para o app e os widgets. O Pixi acompanha o seu iPhone, ou você escolhe claro ou escuro nos ajustes.
+
+Novidade na página de cada hábito: alterne entre as semanas e o ano inteiro.

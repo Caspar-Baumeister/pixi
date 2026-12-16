@@ -20,8 +20,8 @@ const Size kReviewSize = Size(360, 640);
 
 /// The warm yellow of Pixi's store pictures.
 const Color kReviewYellow = Color(0xFFFFCB47);
-const Color kReviewCream = PixiColors.paper;
-const Color kReviewDark = PixiColors.ink;
+const Color kReviewCream = PixiLight.paper;
+const Color kReviewDark = PixiLight.ink;
 const Color _light = Color(0xFFFFF8EC);
 
 enum ReviewKind { open, total, top, streak, month, grid, close }
@@ -63,7 +63,7 @@ Color reviewGround(ReviewKind kind, YearReview r, Color accent) {
 bool _far(Color a, Color b) => (a.r - b.r).abs() + (a.g - b.g).abs() + (a.b - b.b).abs() > .35;
 
 /// Text colour that reads best on [ground]: ink, or a warm white on the dark ones.
-Color reviewInk(Color ground) => ground.computeLuminance() > .24 ? PixiColors.ink : _light;
+Color reviewInk(Color ground) => ground.computeLuminance() > .24 ? PixiLight.ink : _light;
 
 /// "1,109" / "1.109"
 String groupDigits(int n, {required bool de}) => n.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]}${de ? '.' : ','}');
@@ -368,9 +368,9 @@ class _Top extends StatelessWidget {
             ground: kReviewCream,
             core: kReviewCream,
             center: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('$days', style: reviewSerif(34, PixiColors.ink, weight: 640, height: 1)),
+              Text('$days', style: reviewSerif(34, PixiLight.ink, weight: 640, height: 1)),
               const SizedBox(height: 1),
-              Text(s.n('unit_days', top.total), style: PixiText.label(size: 12, color: PixiColors.inkSoft)),
+              Text(s.n('unit_days', top.total), style: PixiText.label(size: 12, color: PixiLight.inkSoft)),
             ]),
           ),
         ),
@@ -412,19 +412,19 @@ class _StreakCard extends StatelessWidget {
     }
     return Column(children: [
       _Rise(t, 0, child: _Eyebrow(s.t('rv_streak_eyebrow'), fg)),
-      _Rise(t, .04, span: .28, dy: 24, child: _Fit('${(run.length * _iv(t, .08, .62)).round()}', reviewSerif(124, c.mix(PixiColors.ink, .1), weight: 660, height: 1.04), height: 128)),
+      _Rise(t, .04, span: .28, dy: 24, child: _Fit('${(run.length * _iv(t, .08, .62)).round()}', reviewSerif(124, c.mix(PixiLight.ink, .1), weight: 660, height: 1.04), height: 128)),
       _Rise(t, .12, child: Text(s.n(unit, run.length), style: reviewSerif(27, fg, weight: 560))),
       const SizedBox(height: 10),
       _Rise(
         t,
         .2,
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          PixiIcon(h.icon, size: 17, stroke: 2, color: c.mix(PixiColors.ink, .15)),
+          PixiIcon(h.icon, size: 17, stroke: 2, color: c.mix(PixiLight.ink, .15)),
           const SizedBox(width: 6),
           Flexible(child: Text(h.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(14.5, 700, color: fg))),
           if (a != null && b != null) ...[
             const SizedBox(width: 8),
-            Text(s.t('rv_range', {'from': _day(s, a), 'to': _day(s, b)}), style: PixiText.w(14.5, 600, color: PixiColors.muted)),
+            Text(s.t('rv_range', {'from': _day(s, a), 'to': _day(s, b)}), style: PixiText.w(14.5, 600, color: PixiLight.muted)),
           ],
         ]),
       ),
@@ -487,9 +487,9 @@ class _Month extends StatelessWidget {
             ground: kReviewCream,
             core: kReviewCream,
             center: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(groupDigits((count * _iv(t, .2, .8)).round(), de: s.isDe), style: reviewSerif(30, PixiColors.ink, weight: 640, height: 1)),
+              Text(groupDigits((count * _iv(t, .2, .8)).round(), de: s.isDe), style: reviewSerif(30, PixiLight.ink, weight: 640, height: 1)),
               const SizedBox(height: 1),
-              Text(s.n('rv_checks', count), style: PixiText.label(size: 11, color: PixiColors.inkSoft)),
+              Text(s.n('rv_checks', count), style: PixiText.label(size: 11, color: PixiLight.inkSoft)),
             ]),
           ),
         ),
@@ -538,13 +538,13 @@ class _Grid extends StatelessWidget {
                   _HabitCircle(shown[i].habit, data, r, size: cell - (cols == 2 ? 10 : 2), f: _iv(t, .2 + i * .04, min(1, .7 + i * .04), Curves.easeInOut)),
                   const SizedBox(height: 6),
                   Text(shown[i].habit.name, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: PixiText.w(cols == 4 ? 11.5 : 12.5, 700, color: fg)),
-                  Text(s.n('days', shown[i].total), maxLines: 1, style: PixiText.w(cols == 4 ? 10.5 : 11.5, 600, color: PixiColors.muted)),
+                  Text(s.n('days', shown[i].total), maxLines: 1, style: PixiText.w(cols == 4 ? 10.5 : 11.5, 600, color: PixiLight.muted)),
                 ]),
               ),
             ),
         ],
       ),
-      if (more > 0) Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.n('rv_more', more), style: PixiText.w(12, 600, color: PixiColors.muted))),
+      if (more > 0) Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.n('rv_more', more), style: PixiText.w(12, 600, color: PixiLight.muted))),
       const Spacer(),
     ]);
   }
@@ -610,7 +610,7 @@ class MixedCircle extends StatelessWidget {
       numbers: false,
       ground: ground,
       core: ground,
-      center: Text('${review.year}', style: reviewSerif(size * .098, PixiColors.ink, weight: 600, height: 1)),
+      center: Text('${review.year}', style: reviewSerif(size * .098, PixiLight.ink, weight: 600, height: 1)),
     );
   }
 }

@@ -37,7 +37,7 @@ class QuitTick extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: clean ? color : Colors.white,
+            color: clean ? color : PixiColors.card,
             border: Border.all(color: clean ? color : PixiColors.faint, width: border),
           ),
           alignment: Alignment.center,

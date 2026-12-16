@@ -72,7 +72,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
     final habits = data.active, years = dataYears(data, today);
     final year = years.contains(_year) ? _year! : today.year, end = yearEnd(year, today), running = year == today.year;
     final Habit? sel = habits.where((h) => h.id == _habit).firstOrNull;
-    final color = sel == null ? accent : Color(sel.color);
+    final color = sel == null ? accent : PixiColors.hue(sel.color);
     final pill = years.length > 1 ? 116.0 : 82.0;
 
     // ---------- the numbers of what is chosen ----------
@@ -176,7 +176,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
                       children: [
                         _Chip(key: _chipKeys.putIfAbsent('', GlobalKey.new), label: s.t('st_all'), color: PixiColors.ink, selected: sel == null, onTap: () => _select(null)),
                         for (final h in habits)
-                          _Chip(key: _chipKeys.putIfAbsent(h.id, GlobalKey.new), label: h.name, icon: h.icon, color: Color(h.color), selected: sel?.id == h.id, onTap: () => _select(h.id)),
+                          _Chip(key: _chipKeys.putIfAbsent(h.id, GlobalKey.new), label: h.name, icon: h.icon, color: PixiColors.hue(h.color), selected: sel?.id == h.id, onTap: () => _select(h.id)),
                       ],
                     ),
                   ),
@@ -284,6 +284,8 @@ class _Chip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  Color get _on => color == PixiColors.ink ? PixiColors.onInk : Colors.white;
+
   @override
   Widget build(BuildContext context) {
     final text = icon == null || selected;
@@ -299,9 +301,9 @@ class _Chip extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: text ? (icon == null ? 17 : 13) : 0),
           decoration: BoxDecoration(color: selected ? color : PixiColors.card, borderRadius: BorderRadius.circular(20), boxShadow: selected ? null : kCardShadow),
           child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-            if (icon != null) PixiIcon(icon!, size: 19, stroke: 1.9, color: selected ? Colors.white : color),
+            if (icon != null) PixiIcon(icon!, size: 19, stroke: 1.9, color: selected ? _on : color),
             if (icon != null && text) const SizedBox(width: 7),
-            if (text) Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(14, 700, color: selected ? Colors.white : PixiColors.ink))),
+            if (text) Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(14, 700, color: selected ? _on : PixiColors.ink))),
           ]),
         ),
       ),
@@ -481,7 +483,7 @@ class _HabitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = Color(habit.color);
+    final c = PixiColors.hue(habit.color);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
