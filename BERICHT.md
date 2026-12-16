@@ -445,3 +445,25 @@ Auftrag von Caspar: eine Version von Pixi, die noch näher an HabitKit ist, zuer
 - 1 Raster hell, 2 Raster dunkel, 3 Drei Ansichten, 4 Raster und Ring, 5 Mosaikband, 6 Monatskacheln, 7 Pastellpunkte, 8 Wochen oder Kreis, 9 Große Kacheln, 10 Jahresband schwarz.
 - Übernommen ist der Aufbau (Kartenliste, Wochenraster, Haken rechts, Tabelle, Monatsansicht). Name, Symbole, Texte und Bilder von HabitKit sind nicht übernommen.
 - Offen: Caspar wählt, danach Umsetzung in der App.
+
+## 14. Update: Drei Ansichten mit Kreis, Espresso als Bild (16. Dezember 2026)
+
+Auftrag von Caspar: Entwurf 3 (drei Ansichten) mit dem Kreis aus Entwurf 8 statt der Monate, dazu das Espressobraun aus Entwurf 2, das er erst zusammen mit dem Kreis sehen will. Widget, Gewohnheitsseite und Übersicht behalten den Kreis.
+
+### 14.1 Entwurf
+- `tool/habitkit/mischung/`: `dunkel.png` (alle sechs Bildschirme in Espresso), `hell.png`, `ton.png` (drei Brauntöne A, B, C). Quelle `mix.html`, `mix.js`, `mix.css` (`?m=dunkel`, `?m=hell`, `?m=ton`).
+- Im Dunkeln sind die Fugen des großen Kreises in der Grundfarbe statt in Tinte, nur Ring, Punkte und Monatsnamen sind cremefarben.
+
+### 14.2 In der App, hell
+- Startseite: Karten mit den letzten 30 Wochen, Tabelle mit den letzten 5 Tagen, Jahreskreise in zwei Spalten. Umschalter unten in der Mitte, gespeichert in `Settings.homeView` (0, 1, 2). Start ist der Kreis (2), auch für bestehende Nutzer.
+- In der Tabelle ist jeder der fünf Tage antippbar, langes Drücken fragt nach der Stärke. Bei Gewohnheiten zum Aufhören trägt ein Tipp einen Ausrutscher ein.
+- Gewohnheitsseite: Umschalter Wochen oder Jahr, Start ist der große Kreis. Das Wochenraster reicht bis zum Beginn der Gewohnheit zurück und lässt sich wischen.
+- Neue Dateien: `lib/features/home/home_views.dart`, `lib/widgets/week_grid.dart`, `lib/widgets/tick_tile.dart`. Neues Ereignis `home_view_changed {view}`, `habit_checked` und `habit_slip` tragen jetzt `view`.
+- Die alte breite Karte (`HabitCard`) gibt es nur noch im Onboarding und auf der Paywall.
+
+### 14.3 Geprüft
+- Neue Tests in `test/home_views_test.dart`, im Simulator durchgeklickt: abhaken, alten Tag nachtragen, Ausrutscher, Stärke, alle Ansichten, Neustart.
+
+### 14.4 Offen
+- Caspar wählt den Braunton, danach Dunkelmodus in App und Widget.
+- Noch kein neuer Build in TestFlight. Die Store-Bilder zeigen noch die alte Startseite.

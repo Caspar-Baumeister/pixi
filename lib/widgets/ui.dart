@@ -118,9 +118,13 @@ class Tick extends StatelessWidget {
 
 /// Segmented control.
 class Seg extends StatelessWidget {
-  const Seg({super.key, required this.options, required this.index, required this.onChanged});
+  const Seg({super.key, required this.options, required this.index, required this.onChanged, this.icons, this.padding = 10});
 
   final List<String> options;
+
+  /// One icon per option, in front of its text.
+  final List<String>? icons;
+  final double padding;
   final int index;
   final ValueChanged<int> onChanged;
 
@@ -140,10 +144,13 @@ class Seg extends StatelessWidget {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: EdgeInsets.symmetric(vertical: padding),
                 decoration: BoxDecoration(color: i == index ? Colors.white : Colors.transparent, borderRadius: BorderRadius.circular(12)),
                 alignment: Alignment.center,
-                child: Text(options[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(14.5, 600, color: i == index ? PixiColors.ink : PixiColors.muted)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (icons != null) ...[PixiIcon(icons![i], size: 16, stroke: 2, color: i == index ? PixiColors.ink : PixiColors.muted), const SizedBox(width: 7)],
+                  Flexible(child: Text(options[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: PixiText.w(14.5, 600, color: i == index ? PixiColors.ink : PixiColors.muted))),
+                ]),
               ),
             ),
           ),

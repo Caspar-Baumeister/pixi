@@ -96,6 +96,9 @@ void main() {
   testWidgets('habit', (t) async {
     await shot(t, 'habit', HabitScreen(habitId: walk.id));
     await shot(t, 'habit_de', HabitScreen(habitId: yoga.id), locale: de);
+    await shot(t, 'habit_weeks', HabitScreen(habitId: walk.id));
+    await t.tap(find.text('Weeks'));
+    await settle(t, 'habit_weeks');
     await shot(t, 'habit_small', HabitScreen(habitId: walk.id), size: small);
   });
 

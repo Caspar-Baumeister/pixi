@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,9 +20,10 @@ import '../habit/habit_screen.dart';
 import '../habit/habit_sheet.dart';
 import '../overview/overview_screen.dart';
 import '../settings/settings_screen.dart';
+import 'home_views.dart';
 
-/// All habits at a glance: one card each, the year as a circle, the check
-/// mark for today in its middle.
+/// All habits at a glance, in one of three views (home_views.dart): cards
+/// with the weeks as a grid, a table of the last days, or the year circles.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -60,36 +63,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     ref.read(appProvider.notifier).collectWidgetToggles();
   }
 
-  /// A tap on the check button: done in full, or not done again.
-  void _toggle(Habit h) => h.quit ? _slip(h) : _mark(h, ref.read(appProvider).isDone(h.id, ref.read(todayProvider)) ? 0 : 3);
+  /// A tap on the check button of [day]: done in full, or not done again.
+  void _toggle(Habit h, DateTime day) => h.quit ? _slip(h, day) : _mark(h, day, ref.read(appProvider).isDone(h.id, day) ? 0 : 3);
 
-  /// A tap on the button of a quit habit: today was a slip, or it was not
+  /// A tap on the button of a quit habit: the day was a slip, or it was not
   /// after all. Nothing is asked; the first time one line says what happened.
-  void _slip(Habit h) {
-    final today = ref.read(todayProvider), notifier = ref.read(appProvider.notifier), data = ref.read(appProvider);
-    final slip = !data.isSlip(h.id, today);
-    notifier.setSlip(h.id, today, slip);
+  void _slip(Habit h, DateTime day) {
+    final notifier = ref.read(appProvider.notifier), data = ref.read(appProvider), slip = !data.isSlip(h.id, day);
+    notifier.setSlip(h.id, day, slip);
     if (!slip) return;
-    Analytics.instance.track('habit_slip', {'source': 'home'});
+    Analytics.instance.track('habit_slip', {'source': 'home', 'view': _view.name});
     if (!data.settings.slipHintShown) {
       notifier.updateSettings((s) => s.copyWith(slipHintShown: true));
       showPixiSnack(context, S.of(context).t('quit_slip_hint'));
     }
   }
 
-  /// A long press on the check button: how much was it today?
-  Future<void> _choose(Habit h) async {
-    final level = await LevelSheet.show(context, habit: h, level: ref.read(appProvider).levelOf(h.id, ref.read(todayProvider)));
-    if (level != null && mounted) _mark(h, level);
+  /// A long press on the check button: how much was it that day?
+  Future<void> _choose(Habit h, DateTime day) async {
+    final level = await LevelSheet.show(context, habit: h, level: ref.read(appProvider).levelOf(h.id, day));
+    if (level != null && mounted) _mark(h, day, level);
   }
 
-  /// Sets today's level of [h]: 0 not done, 1 light, 2 medium, 3 full.
-  void _mark(Habit h, int level) {
-    final today = ref.read(todayProvider), notifier = ref.read(appProvider.notifier);
-    final wasDone = ref.read(appProvider).isDone(h.id, today);
-    notifier.setLevel(h.id, today, level);
+  /// Sets the level of [h] on [day]: 0 not done, 1 light, 2 medium, 3 full.
+  void _mark(Habit h, DateTime day, int level) {
+    final notifier = ref.read(appProvider.notifier), wasDone = ref.read(appProvider).isDone(h.id, day);
+    notifier.setLevel(h.id, day, level);
     if (wasDone || level == 0) return;
-    Analytics.instance.track('habit_checked', {'source': 'home', 'level': level});
+    Analytics.instance.track('habit_checked', {'source': 'home', 'view': _view.name, 'level': level});
     // Once, after a first small streak: ask how it is going.
     final data = ref.read(appProvider);
     if (!data.settings.feedbackShown && data.settings.checks >= 12 && habitStats(h, data.doneOf(h.id)).current >= 3) {
@@ -100,6 +101,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     }
   }
 
+  HomeView get _view => HomeView.of(ref.read(appProvider).settings.homeView);
+
+  void _setView(HomeView v) {
+    ref.read(appProvider.notifier).updateSettings((s) => s.copyWith(homeView: v.index));
+    Analytics.instance.track('home_view_changed', {'view': v.name});
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
@@ -108,6 +116,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
     if (_category.isNotEmpty && !cats.contains(_category)) _category = '';
     final habits = _category.isEmpty ? all : all.where((h) => h.category == _category).toList();
     final doneCount = habits.where((h) => data.isDone(h.id, today)).length;
+
+    final view = HomeView.of(data.settings.homeView);
+    final viewData = HomeViewData(
+      habits: habits,
+      data: data,
+      today: today,
+      stats: stats,
+      onOpen: (h) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HabitScreen(habitId: h.id))),
+      onToggle: _toggle,
+      onLevel: _choose,
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -165,27 +184,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
           Expanded(
             child: all.isEmpty
                 ? _Empty(onAdd: () => HabitSheet.show(context, ref))
-                : ListView.separated(
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + MediaQuery.of(context).padding.bottom),
-                    itemCount: habits.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (context, i) {
-                      final h = habits[i];
-                      return HabitCard(
-                        key: ValueKey(h.id),
-                        habit: h,
-                        states: yearStates(h, data.doneOf(h.id), today.year, today: today),
-                        strength: yearStrength(data.doneOf(h.id), data.levelsOf(h.id), today.year),
-                        year: today.year,
-                        stats: stats[h.id] ?? const HabitStats(),
-                        done: data.isDone(h.id, today),
-                        level: data.levelOf(h.id, today),
-                        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HabitScreen(habitId: h.id))),
-                        onToggle: () => _toggle(h),
-                        onLevel: () => _choose(h),
-                      );
-                    },
-                  ),
+                : Stack(children: [
+                    Positioned.fill(
+                      child: MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.3,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: KeyedSubtree(
+                            key: ValueKey(view),
+                            child: switch (view) {
+                              HomeView.cards => CardsView(viewData),
+                              HomeView.table => TableView(viewData),
+                              HomeView.circles => CirclesView(viewData),
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: max(16, MediaQuery.of(context).padding.bottom - 4),
+                      child: Center(child: ViewSwitch(view: view, onChanged: _setView)),
+                    ),
+                  ]),
           ),
         ]),
       ),
@@ -193,6 +215,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObse
   }
 }
 
+/// One habit as a wide card with its year circle, for the onboarding and the
+/// paywall.
 class HabitCard extends StatelessWidget {
   const HabitCard({
     super.key,

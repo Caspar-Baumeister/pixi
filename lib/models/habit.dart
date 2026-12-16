@@ -204,6 +204,7 @@ class Settings {
     this.checkInMinute = 0,
     this.checkInText = '',
     this.slipHintShown = false,
+    this.homeView = 2,
   });
 
   final bool onboardingDone;
@@ -236,6 +237,9 @@ class Settings {
   /// The one line that explains a slip was shown.
   final bool slipHintShown;
 
+  /// How the home screen shows the habits: 0 cards, 1 table, 2 circles.
+  final int homeView;
+
   Settings copyWith({
     bool? onboardingDone,
     bool? premium,
@@ -249,6 +253,7 @@ class Settings {
     int? checkInMinute,
     String? checkInText,
     bool? slipHintShown,
+    int? homeView,
   }) =>
       Settings(
         onboardingDone: onboardingDone ?? this.onboardingDone,
@@ -263,6 +268,7 @@ class Settings {
         checkInMinute: checkInMinute ?? this.checkInMinute,
         checkInText: checkInText ?? this.checkInText,
         slipHintShown: slipHintShown ?? this.slipHintShown,
+        homeView: homeView ?? this.homeView,
       );
 
   Map<String, dynamic> toJson() => {
@@ -278,6 +284,7 @@ class Settings {
         'checkInMinute': checkInMinute,
         'checkInText': checkInText,
         'slipHintShown': slipHintShown,
+        'homeView': homeView,
       };
 
   factory Settings.fromJson(Map<String, dynamic> j) => Settings(
@@ -293,6 +300,7 @@ class Settings {
         checkInMinute: ((j['checkInMinute'] as num?)?.toInt() ?? 0).clamp(0, 59),
         checkInText: j['checkInText'] is String ? j['checkInText'] as String : '',
         slipHintShown: j['slipHintShown'] == true,
+        homeView: ((j['homeView'] as num?)?.toInt() ?? 2).clamp(0, 2),
       );
 }
 

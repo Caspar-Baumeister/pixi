@@ -12,6 +12,7 @@ import '../../services/analytics.dart';
 import '../../widgets/level_picker.dart';
 import '../../widgets/month_calendar.dart';
 import '../../widgets/ui.dart';
+import '../../widgets/week_grid.dart';
 import '../../widgets/year_mosaic.dart';
 import '../share/share_screen.dart';
 import 'edit_days_screen.dart';
@@ -29,6 +30,9 @@ class HabitScreen extends ConsumerStatefulWidget {
 
 class _HabitScreenState extends ConsumerState<HabitScreen> {
   DateTime? _month;
+
+  /// The weeks as a grid instead of the year circle.
+  bool _weeks = false;
 
   @override
   void initState() {
@@ -70,24 +74,31 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
             child: ListView(
               padding: EdgeInsets.only(top: 2, bottom: 24 + MediaQuery.of(context).padding.bottom),
               children: [
-                Center(
-                  child: YearMosaic.poster(
-                    year: year,
-                    states: yearStates(h, done, year, today: today),
-                    strength: yearStrength(done, data.levelsOf(h.id), year),
-                    color: c,
-                    months: s.monthsUpper,
-                    size: size,
-                    ground: PixiColors.paper,
-                    onTapDay: (d) => d.isAfter(today) ? null : _edit(d),
-                    center: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text('${all.current}', style: PixiText.heavy(36)),
-                      Text(s.n(h.quit ? 'quit_unit' : (h.period == GoalPeriod.day ? 'unit_days' : (h.period == GoalPeriod.week ? 'unit_weeks' : 'unit_months')), all.current), textAlign: TextAlign.center, style: PixiText.label(size: 12.5)),
-                    ]),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+                  child: Seg(options: [s.t('show_weeks'), s.t('show_year')], icons: const ['grid', 'ring'], index: _weeks ? 0 : 1, padding: 8, onChanged: (i) => setState(() => _weeks = i == 0)),
                 ),
+                if (_weeks)
+                  _WeeksCard(habit: h, data: data, today: today, onTapDay: _edit)
+                else
+                  Center(
+                    child: YearMosaic.poster(
+                      year: year,
+                      states: yearStates(h, done, year, today: today),
+                      strength: yearStrength(done, data.levelsOf(h.id), year),
+                      color: c,
+                      months: s.monthsUpper,
+                      size: size,
+                      ground: PixiColors.paper,
+                      onTapDay: (d) => d.isAfter(today) ? null : _edit(d),
+                      center: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Text('${all.current}', style: PixiText.heavy(36)),
+                        Text(s.n(h.quit ? 'quit_unit' : (h.period == GoalPeriod.day ? 'unit_days' : (h.period == GoalPeriod.week ? 'unit_weeks' : 'unit_months')), all.current), textAlign: TextAlign.center, style: PixiText.label(size: 12.5)),
+                      ]),
+                    ),
+                  ),
                 // a quit habit has no strength levels to explain
-                if (!h.quit) Padding(padding: const EdgeInsets.only(top: 4), child: Center(child: LevelLegend(color: c))),
+                if (!h.quit) Padding(padding: EdgeInsets.only(top: _weeks ? 10 : 4), child: Center(child: LevelLegend(color: c))),
                 StatTiles([
                   ('${yearly.total}', s.t(h.quit ? 'quit_days_total' : 'days_done')),
                   ('${all.best}', s.t('best_streak')),
@@ -116,6 +127,45 @@ class _HabitScreenState extends ConsumerState<HabitScreen> {
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// Every week since the habit began, at least half a year, newest first in
+/// sight. Older weeks are a swipe away.
+class _WeeksCard extends StatelessWidget {
+  const _WeeksCard({required this.habit, required this.data, required this.today, required this.onTapDay});
+  final Habit habit;
+  final AppData data;
+  final DateTime today;
+  final ValueChanged<DateTime> onTapDay;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = data.doneOf(habit.id), weekStart = data.settings.weekStart, s = S.of(context);
+    const pitch = 21.0, gap = 3.0;
+    final begin = weekBegin(firstDay(habit, done), weekStart), now = weekBegin(today, weekStart);
+    final since = DateTime.utc(now.year, now.month, now.day).difference(DateTime.utc(begin.year, begin.month, begin.day)).inDays ~/ 7 + 1, weeks = max(26, since);
+    return PCard(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(14, 14, 0, 14),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+          padding: const EdgeInsets.only(top: WeekGrid.labelHeight),
+          child: Column(children: [
+            for (var i = 0; i < 7; i++)
+              SizedBox(width: 24, height: pitch, child: Text(i.isEven ? s.weekdays2[(weekStart - 1 + i) % 7] : '', textScaler: TextScaler.noScaling, style: PixiText.w(10.5, 600, color: PixiColors.muted, height: 1.6))),
+          ]),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            reverse: true,
+            padding: const EdgeInsets.only(right: 14),
+            child: WeekGrid(habit: habit, done: done, levels: data.levelsOf(habit.id), today: today, weeks: weeks, weekStart: weekStart, width: weeks * pitch - gap, gap: gap, labels: true, onTapDay: onTapDay),
+          ),
+        ),
+      ]),
     );
   }
 }
