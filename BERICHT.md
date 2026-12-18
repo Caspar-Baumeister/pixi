@@ -534,3 +534,9 @@ Auftrag von Caspar: "ja, bau 2.1 lad alles hoch. Mit dark mode A". Alles ist vor
 2. Apple fragt beim Altersrating neu nach Standortfreigabe und Dating (beides noch unbeantwortet, bei Pixi beides nein).
 3. Für China verlangt Apple bis 31. Januar 2027 eine Erklärung zu KI-Inhalten und eine Sicherheitsprüfung (Hinweis in App Store Connect).
 4. Nach Januar das Neujahrsbild und die Keywords tauschen.
+
+### 16.6 Nachtrag vom 18. Dezember 2026
+- Altersfreigabe: Standortfreigabe und Dating auf Caspars Ansage mit Nein beantwortet (API, zurückgelesen). Es bleibt bei 12+.
+- China: Erklärung "AI Generated or Synthetic Content" mit Nein gespeichert, Status Active. Im Code gibt es keine KI-Dienste. Die zweite Zeile "Security Assessment" ist noch offen (Frage: enthält die App Funktionen wie verschlüsselte Chats oder KI-Inhalte, bei Pixi nein). Frist 31. Januar 2027, blockiert die Einreichung nicht.
+- Erneut zurückgelesen: 39 Texte, 39 Namen, 18 Bilder ohne Abweichung, Build 19 hängt an 2.1.0, Prüfhinweise vorhanden. Nichts eingereicht.
+- HabitKit am 18.12.: Name "Habit Tracker - HabitKit", Untertitel US "Streaks & Accountability", DE "Gewohnheiten & Ziele erreichen", Version 1.19.5. Das Keyword-Feld fremder Apps ist nicht öffentlich.
