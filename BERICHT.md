@@ -540,3 +540,7 @@ Auftrag von Caspar: "ja, bau 2.1 lad alles hoch. Mit dark mode A". Alles ist vor
 - China: Erklärung "AI Generated or Synthetic Content" mit Nein gespeichert, Status Active. Im Code gibt es keine KI-Dienste. Die zweite Zeile "Security Assessment" ist noch offen (Frage: enthält die App Funktionen wie verschlüsselte Chats oder KI-Inhalte, bei Pixi nein). Frist 31. Januar 2027, blockiert die Einreichung nicht.
 - Erneut zurückgelesen: 39 Texte, 39 Namen, 18 Bilder ohne Abweichung, Build 19 hängt an 2.1.0, Prüfhinweise vorhanden. Nichts eingereicht.
 - HabitKit am 18.12.: Name "Habit Tracker - HabitKit", Untertitel US "Streaks & Accountability", DE "Gewohnheiten & Ziele erreichen", Version 1.19.5. Das Keyword-Feld fremder Apps ist nicht öffentlich.
+
+### 16.7 Eingereicht am 19. Dezember 2026
+- Caspar: "ja, reich ein und Security Assessment mit Nein". Version 2.1.0 mit Build 19 über die API eingereicht, Status Waiting for Review, Veröffentlichung automatisch nach der Freigabe.
+- Security Assessment für China noch offen: Die Sitzung in App Store Connect war abgelaufen, die Frage gibt es nur auf der Website. Nach Caspars Anmeldung mit Nein beantworten. Frist 31. Januar 2027.
