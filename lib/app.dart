@@ -10,9 +10,11 @@ import 'core/theme.dart';
 import 'data/providers.dart';
 import 'features/home/home_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
+import 'features/plan/plan_import.dart';
 import 'features/premium/paywall_screen.dart';
 import 'models/habit.dart';
 import 'services/notification_service.dart';
+import 'services/plan_links.dart';
 import 'services/premium_service.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -56,9 +58,22 @@ class _PixiAppState extends ConsumerState<PixiApp> {
     if (!kScreenshotMode) PremiumService.instance.init();
     // A reminder brings the user straight to the list with the check marks.
     NotificationService.instance.onTap = _openHome;
+    PlanLinks.instance.pending.addListener(_planLink);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(appProvider.notifier).collectWidgetToggles();
+      _planLink(); // the link that started the app
     });
+  }
+
+  /// A plan of the resolution calculator was opened (pixi://plan?d=…).
+  /// During the first run the onboarding takes it and goes on with it.
+  void _planLink() {
+    if (!mounted || PlanLinks.instance.pending.value == null) return;
+    if (_onboarding(ref.read(settingsProvider))) return;
+    final sheetContext = rootNavigatorKey.currentState?.overlay?.context;
+    if (sheetContext == null) return;
+    final link = PlanLinks.instance.take();
+    if (link != null) PlanImport.run(sheetContext, ref, link, source: 'link');
   }
 
   /// Switches the colour tokens when the setting or the phone changed.
@@ -76,6 +91,7 @@ class _PixiAppState extends ConsumerState<PixiApp> {
   @override
   void dispose() {
     PremiumService.instance.pro.removeListener(_syncPremium);
+    PlanLinks.instance.pending.removeListener(_planLink);
     super.dispose();
   }
 
@@ -87,6 +103,8 @@ class _PixiAppState extends ConsumerState<PixiApp> {
       title: 'Pixi',
       debugShowCheckedModeBanner: false,
       navigatorKey: rootNavigatorKey,
+      // never the route a link asks for: Pixi has one home and no named routes
+      initialRoute: '/',
       theme: buildPixiTheme(ref.watch(accentProvider)),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,

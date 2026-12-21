@@ -75,6 +75,26 @@ const Map<String, String> flowEn = {
   'ob_review_cta': 'Rate Pixi',
   'ob_review_later': 'Maybe later',
 
+  // ---------- plan of the resolution calculator (website) ----------
+  'ob_plan_paste': 'Paste my plan from the resolution calculator',
+  'plan_title': 'Your plan for {year}',
+  'plan_title_plain': 'Your plan',
+  'plan_sub': 'From the resolution calculator. You can change everything later.',
+  'plan_add_one': 'Add {n} habit',
+  'plan_add_many': 'Add {n} habits',
+  'plan_see_pro': 'See Pixi Pro',
+  'plan_ok': 'OK',
+  'plan_quit': 'To quit, every day counts',
+  'plan_tag_twin': 'Already there',
+  'plan_tag_pro': 'Pixi Pro',
+  'plan_over_one': 'The free version holds four habits. One of these needs Pixi Pro.',
+  'plan_over_many': 'The free version holds four habits. {n} of these need Pixi Pro.',
+  'plan_all_twins': 'These habits are already in Pixi.',
+  'plan_added_one': '{n} habit added',
+  'plan_added_many': '{n} habits added',
+  'plan_broken': 'This plan link could not be read. Please create it again in the calculator.',
+  'plan_none': 'No plan in the clipboard. Copy it in the calculator first.',
+
   // ---------- habit suggestions ----------
   'tpl_group_morning': 'Morning',
   'tpl_group_body': 'Body',
@@ -276,6 +296,26 @@ const Map<String, String> flowDe = {
   'ob_review_sub': 'Keine Werbung, kein großes Team, nur eine kleine App. Wenn dir die Idee gefällt, hilft eine Bewertung anderen, sie zu finden.',
   'ob_review_cta': 'Pixi bewerten',
   'ob_review_later': 'Vielleicht später',
+
+  // ---------- plan of the resolution calculator (website) ----------
+  'ob_plan_paste': 'Plan aus dem Vorsätze-Rechner einfügen',
+  'plan_title': 'Dein Plan für {year}',
+  'plan_title_plain': 'Dein Plan',
+  'plan_sub': 'Aus dem Vorsätze-Rechner. Du kannst später alles ändern.',
+  'plan_add_one': '{n} Gewohnheit übernehmen',
+  'plan_add_many': '{n} Gewohnheiten übernehmen',
+  'plan_see_pro': 'Pixi Pro ansehen',
+  'plan_ok': 'OK',
+  'plan_quit': 'Abgewöhnen, jeder Tag zählt',
+  'plan_tag_twin': 'Schon da',
+  'plan_tag_pro': 'Pixi Pro',
+  'plan_over_one': 'Die kostenlose Version fasst vier Gewohnheiten. Eine davon braucht Pixi Pro.',
+  'plan_over_many': 'Die kostenlose Version fasst vier Gewohnheiten. {n} davon brauchen Pixi Pro.',
+  'plan_all_twins': 'Diese Gewohnheiten sind schon in Pixi.',
+  'plan_added_one': '{n} Gewohnheit übernommen',
+  'plan_added_many': '{n} Gewohnheiten übernommen',
+  'plan_broken': 'Dieser Plan ließ sich nicht lesen. Erstelle ihn im Rechner bitte neu.',
+  'plan_none': 'Kein Plan in der Zwischenablage. Kopiere ihn zuerst im Rechner.',
 
   // ---------- habit suggestions ----------
   'tpl_group_morning': 'Morgen',

@@ -19,9 +19,11 @@ import '../../models/habit.dart';
 import '../../models/habit_templates.dart';
 import '../../services/analytics.dart';
 import '../../services/notification_service.dart';
+import '../../services/plan_links.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/year_mosaic.dart';
 import '../home/home_screen.dart' show HabitCard;
+import '../plan/plan_import.dart';
 import 'widget_demo.dart';
 
 /// The steps, in order. The enum names are the `name` of
@@ -64,10 +66,78 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
   bool _reminderOn = false;
   bool _busy = false, _finished = false;
 
+  /// The habits of a plan from the resolution calculator (website). With a
+  /// plan the questions and the suggestions are skipped: its habits take
+  /// the place of the picked ones, from the first check mark on.
+  List<Habit>? _plan;
+  bool _planOpen = false;
+
   @override
   void initState() {
     super.initState();
     _trackStep();
+    PlanLinks.instance.pending.addListener(_planLink);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _planLink());
+  }
+
+  @override
+  void dispose() {
+    PlanLinks.instance.pending.removeListener(_planLink);
+    super.dispose();
+  }
+
+  /// A plan link was opened while the onboarding is up.
+  void _planLink() {
+    if (!mounted || _finished || _planOpen || PlanLinks.instance.pending.value == null) return;
+    final link = PlanLinks.instance.take();
+    if (link != null) _offerPlan(link, 'link');
+  }
+
+  /// The small button on the first screen: the plan the calculator copied.
+  /// The clipboard is only read on this tap.
+  Future<void> _pastePlan() async {
+    if (_busy || _planOpen) return;
+    var text = '';
+    try {
+      text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    } catch (e) {
+      debugPrint('Reading the clipboard failed: $e');
+    }
+    if (mounted) await _offerPlan(text, 'clipboard');
+  }
+
+  /// Shows what is in the plan. After a yes its habits become the chosen
+  /// ones and the flow goes on where it goes after picking habits.
+  Future<void> _offerPlan(String text, String source) async {
+    if (_planOpen) return;
+    final plan = PlanImport.read(context, text, source: source, quiet: source == 'link');
+    if (plan == null) return;
+    _planOpen = true;
+    final habits = planHabits(plan, id: (i) => 'ob-plan-$i', today: ref.read(todayProvider));
+    final check = checkPlan(habits, ref.read(appProvider));
+    Analytics.instance.track('plan_import_shown', {'count': habits.length, 'source': source});
+    final yes = await PlanSheet.show(context, plan: plan, habits: habits, check: check);
+    _planOpen = false;
+    if (!yes || !mounted || _finished) return;
+    if (check.add.isEmpty) {
+      // only on top of existing data: nothing new fits
+      showPixiSnack(context, S.of(context).t(check.over.isEmpty ? 'plan_all_twins' : 'limit_snack'));
+      return;
+    }
+    Analytics.instance.track('plan_imported', {'count': check.add.length, 'skipped': check.skipped, 'source': source});
+    _answer('habits', 'plan');
+    final rem = check.add.first.reminders.firstOrNull;
+    setState(() {
+      _plan = check.add;
+      _tickKey = 'plan';
+      _ticked = _tickedOnce = false;
+      if (!_timeTouched) {
+        _hour = rem?.hour ?? 20;
+        _minute = rem == null ? 0 : rem.minute - rem.minute % 5; // the wheel turns in steps of five
+      }
+    });
+    if (check.over.isNotEmpty) showPixiSnack(context, S.of(context).t('ob_pick_limit'));
+    _go(_Step.tick);
   }
 
   int get _index => _step.index;
@@ -87,6 +157,8 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
 
   void _back() {
     if (_index == 0 || _busy) return;
+    // with a plan there are no questions between the welcome and the first check mark
+    if (_plan != null && _step == _Step.tick) return _go(_Step.welcome, forward: false);
     _go(_Step.values[_index - 1], forward: false);
   }
 
@@ -96,7 +168,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
   void _next() {
     switch (_step) {
       case _Step.welcome:
-        _go(_Step.quoteDo);
+        _go(_plan != null ? _Step.tick : _Step.quoteDo);
       case _Step.quoteDo:
         _go(_Step.goals);
       case _Step.goals:
@@ -236,11 +308,14 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
     final s = S.of(context);
     final notifier = ref.read(appProvider.notifier), today = ref.read(todayProvider);
     final existing = ref.read(appProvider).active;
-    final chosen = _chosen;
+    final plan = _plan;
+    final chosen = plan ?? [for (final t in _chosen) habitFromTemplate(t, id: '', s: s, today: today)];
     String? firstId;
     for (var i = 0; i < chosen.length; i++) {
-      var h = habitFromTemplate(chosen[i], id: '${notifier.newId()}$i', s: s, today: today);
-      if (_reminderOn) h = h.copyWith(reminders: [Reminder(hour: _hour, minute: _minute, days: h.reminderDays)]);
+      final own = chosen[i].reminders;
+      var h = _withId(chosen[i], '${notifier.newId()}$i', Dates.key(today));
+      // the chosen time for the first habit; a plan may bring times of its own for the others
+      h = h.copyWith(reminders: !_reminderOn ? const [] : (i > 0 && own.isNotEmpty ? own : [Reminder(hour: _hour, minute: _minute, days: h.reminderDays)]));
       // The dev flow runs the onboarding on top of existing data: no doubles.
       final twin = existing.where((e) => e.name == h.name && e.icon == h.icon).firstOrNull;
       if (twin == null && notifier.canAddHabit) notifier.addHabit(h);
@@ -249,7 +324,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
     if (_ticked && firstId != null && ref.read(appProvider).habits.any((h) => h.id == firstId)) {
       notifier.toggle(firstId, today, true);
     }
-    Analytics.instance.track('onboarding_completed', {'reminder': _reminderOn, 'habits': chosen.length, 'ticked': _ticked});
+    Analytics.instance.track('onboarding_completed', {'reminder': _reminderOn, 'habits': chosen.length, 'ticked': _ticked, 'plan': plan != null});
     DevFlow.onboardingDone.value = true;
     notifier.updateSettings((x) => x.copyWith(onboardingDone: true));
     unawaited(notifier.flush().catchError((Object e) => debugPrint('Saving after onboarding failed: $e')));
@@ -262,7 +337,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
     final s = S.of(context), accent = ref.watch(accentProvider), today = ref.watch(todayProvider);
     final chosen = _chosen;
     // "ob-" ids only live inside this screen; the real ones are made at the end.
-    final habits = [for (final t in chosen) habitFromTemplate(t, id: 'ob-${t.key}', s: s, today: today)];
+    final habits = _plan ?? [for (final t in chosen) habitFromTemplate(t, id: 'ob-${t.key}', s: s, today: today)];
 
     final Widget body = switch (_step) {
       _Step.welcome => _Welcome(accent: accent, today: today),
@@ -280,7 +355,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
           accent: accent,
         ),
       _Step.preview => _Preview(today: today),
-      _Step.widgets => _Widgets(chosen: chosen, today: today),
+      _Step.widgets => _Widgets(chosen: chosen, plan: _plan, today: today),
       _Step.reminder => _Reminder(
           habit: habits.isEmpty ? null : habits.first,
           accent: accent,
@@ -305,6 +380,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
       _ => (s.t('flow_continue'), true),
     };
     final (String? second, VoidCallback? onSecond) = switch (_step) {
+      _Step.welcome => (s.t('ob_plan_paste'), _pastePlan),
       _Step.reminder => (s.t('ob_rem_later'), _skipReminder),
       _Step.review => (s.t('ob_review_later'), _busy ? null : _finish),
       _ => (null, null),
@@ -376,7 +452,10 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                             height: 46,
                             width: double.infinity,
                             alignment: Alignment.center,
-                            child: Text(second, style: PixiText.w(15.5, 700, color: PixiColors.inkSoft)),
+                            child: first
+                                // the quiet way in for someone who comes from the calculator
+                                ? FittedBox(fit: BoxFit.scaleDown, child: Text(second, maxLines: 1, style: PixiText.w(14, 600, color: PixiColors.muted)))
+                                : Text(second, style: PixiText.w(15.5, 700, color: PixiColors.inkSoft)),
                           ),
                         ),
                 ),
@@ -388,6 +467,22 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
     );
   }
 }
+
+/// [h] under the id it is stored with, beginning on [createdOn].
+Habit _withId(Habit h, String id, String createdOn) => Habit(
+      id: id,
+      name: h.name,
+      note: h.note,
+      icon: h.icon,
+      color: h.color,
+      period: h.period,
+      days: h.days,
+      times: h.times,
+      reminders: h.reminders,
+      category: h.category,
+      createdOn: createdOn,
+      quit: h.quit,
+    );
 
 // -----------------------------------------------------------------------------
 // Shared pieces
@@ -1201,15 +1296,21 @@ class _PreviewState extends State<_Preview> with SingleTickerProviderStateMixin 
 // 7. The widgets on the home screen (the film itself is in widget_demo.dart)
 
 class _Widgets extends StatelessWidget {
-  const _Widgets({required this.chosen, required this.today});
+  const _Widgets({required this.chosen, required this.today, this.plan});
   final List<HabitTemplate> chosen;
+
+  /// The habits of a plan, shown instead of the chosen templates.
+  final List<Habit>? plan;
   final DateTime today;
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context), small = MediaQuery.sizeOf(context).height < 700;
     // the habits picked before, filled up to three if there are fewer
-    final habits = [for (final t in widgetDemoTemplates(chosen)) habitFromTemplate(t, id: 'ob-${t.key}', s: s, today: today)];
+    // (a plan brings its own habits, the gentle all-round ones fill it up the same way)
+    final own = plan?.take(4).toList();
+    final templates = own == null ? widgetDemoTemplates(chosen) : widgetDemoTemplates(const []).take((3 - own.length).clamp(0, 3));
+    final habits = [...?own, for (final t in templates) habitFromTemplate(t, id: 'ob-${t.key}', s: s, today: today)];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(padding: const EdgeInsets.fromLTRB(24, 10, 24, 0), child: _Head(s.t('ob_widgets_title'), s.t('ob_widgets_sub'))),
       Expanded(

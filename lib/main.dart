@@ -10,9 +10,12 @@ import 'data/providers.dart';
 import 'data/repository.dart';
 import 'services/analytics.dart';
 import 'services/notification_service.dart';
+import 'services/plan_links.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // before the app, so a pixi:// link never reaches the Navigator as a route
+  PlanLinks.instance.attach();
   registerIconLicences();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final repo = await Repository.open();

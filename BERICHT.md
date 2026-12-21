@@ -589,7 +589,19 @@ Suchbegriffe aus den Google-Vorschlägen (Ubersuggest, 21.12.), keine Zahlen zum
 - Im Browser (Vorschau): Rechner deutsch und englisch durchgeklickt, Zahlen nachgerechnet, Link wiederhergestellt, Plan-Link dekodiert, Handybreite ohne Überlauf, keine Fehler in der Konsole. Alle zehn Seiten ohne tote Links, ohne Gedankenstriche.
 - Drei PDFs angesehen (Kalender DE, Jahreskreis DE, Tracker EN). Nicht auf Papier gedruckt.
 
-### 17.6 Offen
+### 17.6 App 2.1.1: Plan übernehmen (lokal, kein Build hochgeladen)
+- URL-Schema `pixi` in der Info.plist. Der Link kommt über einen kleinen eigenen Kanal `pixi/links` (`LinkBridge` in `ios/Runner/AppDelegate.swift`, `lib/services/plan_links.dart`). Flutters eingebautes Deep Linking verlor den Link beim Kaltstart (die Engine wartet drei Sekunden auf das erste Bild).
+- `lib/core/plan_link.dart` liest den Link in reinem Dart und kürzt alles auf das, was eine Gewohnheit fassen kann (Name 40, Notiz 60, bekannte Icons und Farben, höchstens sechs). `lib/features/plan/plan_import.dart` zeigt den Plan in einem Sheet, erst nach dem Ja wird etwas angelegt.
+- Erster Start: Knopf "Paste my plan" auf dem ersten Bildschirm (die Zwischenablage wird nur bei diesem Tipp gelesen). Mit Plan springt das Onboarding direkt zum ersten Haken, Fragen und Vorschläge entfallen.
+- Gratis-Grenze: Was nicht in die vier Plätze passt, ist im Sheet mit "Pixi Pro" markiert, danach öffnet die Paywall (`source: plan_import`). Gleiche Namen werden übersprungen.
+- Ereignisse: `plan_import_shown`, `plan_imported`, `plan_import_failed`.
+- Geprüft: 186 Tests grün (25 neue, einer mit dem Link genau so, wie ihn die Website baut), analyze unverändert mit dem einen bekannten Hinweis. 291 von 299 hellen Bildern gleich, anders sind nur die acht Willkommensbilder (neuer Knopf). Im Simulator: Link warm und kalt, frische Installation, Link während des Onboardings, Gratis-Grenze mit Paywall, kaputter Link, dunkel, Zwischenablage.
+- Nicht geprüft: echtes iPhone, Release-Build, die iOS-Frage "Einsetzen erlauben" (der Simulator zeigt sie nicht), Kauf in der Paywall nach dem Import.
+- iOS fragt beim ersten `pixi://`-Link "In Pixi öffnen?".
+
+### 17.7 Offen
 1. Die Startseite und die fünf alten Ratgeber zeigen Pixi noch als Mood Tracker in Lila ("Pixi: My Year in Pixels", "Pixi Premium"). Wer vom Rechner auf "Pixi" klickt, landet dort. Vorschlag: Startseite neu schreiben.
 2. Veröffentlichen heißt `git push` (GitHub Pages aus `/docs`), nur mit Caspars Ja. Danach Sitemap in der Search Console neu einreichen.
-3. Nach dem Start von 2.1.1: `APP_IMPORT = True`, neu bauen, veröffentlichen.
+3. 2.1.1 nach TestFlight laden, auf dem iPhone mit `?import=1` am Rechner testen, einreichen (jeweils mit Caspars Ja).
+4. Nach dem Start von 2.1.1: `APP_IMPORT = True`, neu bauen, veröffentlichen.
+5. Security Assessment für China weiter offen (Caspar muss sich in App Store Connect anmelden).

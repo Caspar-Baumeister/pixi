@@ -1,7 +1,7 @@
 name: pixi
 description: "Pixi: habit tracker with a year circle."
 publish_to: "none"
-version: 2.1.0+19
+version: 2.1.1+20
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
