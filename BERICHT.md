@@ -653,7 +653,17 @@ Auftrag: Die beiden Startseiten (`docs/index.html`, `docs/de/index.html`) beschr
 
 ### 18.5 Offen
 1. Veröffentlichen heißt weiter `git push`, nur mit Caspars Ja. Danach Sitemap in der Search Console neu einreichen.
-2. Hilfe-Seiten: Sechs Antworten beschreiben noch die alte App (Maps, Farbe wählen, Erinnerung am Morgen, eigene Map, runde Poster-Ansicht, "Tagebuch"), dazu altes Icon und Lila. Auftrag war nur der Produktname. Vorschlag: beide Hilfe-Seiten über `tool/site` neu bauen.
+2. Hilfe-Seiten: erledigt, siehe 18.6.
 3. Datenschutz: Abschnitt 2 und 3 sprechen noch von Maps, Vorname und der Erinnerung am Morgen. Inhaltlich prüfen und Stand neu setzen.
 4. Die zehn alten Mood-Ratgeber und die beiden Übersichten sind weiter lila und empfehlen "Pixi Premium" in je einer Tabelle (`year-in-pixels-template`, `mood-tracker-vorlage`, `year-in-pixels-ideas`).
 5. `circle.webp` im Kasten am Ende der Ratgeber hat einen schwarzen Rand (durchsichtiges Bild ohne Alpha gespeichert). Auf der Startseite nutze ich deshalb `circle-big`.
+
+### 18.6 Nachtrag: Hilfe-Seiten neu (21. Dezember 2026)
+Caspar: "Ja, umschreiben". Lokal committet, nicht veröffentlicht.
+- Neues Modul `tool/site/support.py`, aufgerufen aus `build.py`. Es schreibt `docs/support.html` und `docs/de/hilfe/index.html` im neuen Look mit neuem Icon. Adressen, canonical und hreflang sind gleich geblieben, das Datum in der Sitemap ist neu.
+- 18 Fragen je Sprache in fünf Gruppen: Erste Schritte (anlegen, abhaken, nachtragen, abgewöhnen, Ansichten, ändern und archivieren), Erinnerungen und Widgets, Dein Jahr (teilen, Darstellung), Pixi Pro und Käufe, Deine Daten (Speicherort, Sicherung und Umzug, Android, Medizin). Alle stehen auch als FAQPage in den strukturierten Daten.
+- Die Namen der Knöpfe stammen aus `lib/core/strings.dart` (zum Beispiel "Aufbauen" und "Aufhören", "Leicht, Mittel, Voll", "Vollständige Sicherung (JSON)", "Daten importieren", "Käufe wiederherstellen"). Wenn sich die App-Texte ändern, muss `support.py` mit.
+- Aus dem Code belegt: Der Import ersetzt alle Daten (`import_body`), CSV lässt sich nicht wieder einspielen, Archiv behält das Jahr, Löschen ist endgültig, das mittlere Widget zeigt die ersten vier Gewohnheiten (`PixiWidgets.swift`), Widgets brauchen iOS 17 (Ziel `PixiWidgets`).
+- Nicht selbst nachgestellt: der Weg zum Widget auf dem Home-Bildschirm und "Widget bearbeiten" sind die üblichen iOS-Schritte, bewusst ohne Versionsangabe beschrieben.
+- `shell.tracking()` liest den Tracking-Block weiter aus `docs/support.html`. Die Seite wird jetzt selbst gebaut, der Block bleibt dabei erhalten (zweiter Lauf ändert nichts).
+- Geprüft in der Vorschau: beide Sprachen bei 1280 und 375 Pixel, alle Antworten aufgeklappt ohne Überlauf, keine Fehler in der Konsole. Linkskript über 28 Seiten ohne Fehler.

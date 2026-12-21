@@ -9,6 +9,8 @@ body.ny .cta img{border-radius:50%}
 body.ny .note{background:#FBF0DC}
 body.ny .note.warn{background:#FBE9E4}
 body.ny .maker-s img{border-radius:20px}
+body.ny .legal header img{box-shadow:0 10px 30px rgba(162,99,26,.22)}
+body.ny .legal .faq{margin-top:6px}
 body.ny .tplbox .tpl{border-radius:10px;box-shadow:0 0 0 1px var(--line)}
 .tpl-row{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
 .tpl-row .tplbox{margin:0}

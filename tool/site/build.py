@@ -1,4 +1,4 @@
-"""Builds the home pages and the New Year pages of the Pixi website into docs/ and links them from the older pages.
+"""Builds the home pages, the help pages and the New Year pages of the Pixi website into docs/ and links them from the older pages.
 
     python3 tool/site/build.py          pages, pictures, sitemap, links
     python3 tool/site/build.py pdfs     also prints the PDF templates again (needs Google Chrome)
@@ -6,7 +6,7 @@
 import calendar, datetime, os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shell import *
-import calc, home, printables, texts_de, texts_en
+import calc, home, printables, support, texts_de, texts_en
 from PIL import Image
 
 SHOTS = ROOT + 'tool/shot_concepts/final2/src/'
@@ -163,7 +163,7 @@ def link_old_pages(pairs):
                 continue
             full = os.path.join(dirpath, fn)
             relfile = os.path.relpath(full, DOCS)
-            if os.path.dirname(relfile) + '/' in new or relfile in ('index.html', 'de/index.html') or '<ul class="foot-list">' not in open(full, encoding='utf-8').read():
+            if os.path.dirname(relfile) + '/' in new or relfile in ('index.html', 'de/index.html', 'support.html', 'de/hilfe/index.html') or '<ul class="foot-list">' not in open(full, encoding='utf-8').read():
                 continue
             t = open(full, encoding='utf-8').read()
             lang = 'de' if '<html lang="de">' in t else 'en'
@@ -183,7 +183,7 @@ def sitemap(pairs):
     p = DOCS + 'sitemap.xml'
     t = open(p, encoding='utf-8').read()
     t = re.sub(r'\s*<!--ny-->.*?<!--/ny-->', '', t, flags=re.S)
-    for hp in home.PATH.values():  # the home pages are rebuilt here as well
+    for hp in list(home.PATH.values()) + list(support.PATH.values()):  # the home and help pages are rebuilt here as well
         t, k = re.subn(r'(<loc>' + re.escape(BASE + hp) + r'</loc>\s*<lastmod>)[^<]*', lambda m: m.group(1) + DATE, t)
         assert k == 1, hp
     add = ['<!--ny-->']
@@ -208,5 +208,7 @@ if __name__ == '__main__':
         write(path + 'index.html', html_)
         path, html_ = home.build(lang)
         write(path + 'index.html', html_)
+        path, html_ = support.build(lang)
+        write(path if path.endswith('.html') else path + 'index.html', html_)
     link_old_pages(pairs)
     sitemap(pairs)

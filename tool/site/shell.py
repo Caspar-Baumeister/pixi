@@ -1,6 +1,6 @@
 """Page shell for the newer pages of the Pixi website (docs/).
 
-The older pages (mood guides, support, legal) were built in October 2026 by a
+The older pages (mood guides, legal) were built in October 2026 by a
 generator that is not in this repo and were edited by hand afterwards, so they
 are not rebuilt here. This module repeats their head, header and footer and
 adds the cream and amber look of the app from version 2 on (body class "ny").
