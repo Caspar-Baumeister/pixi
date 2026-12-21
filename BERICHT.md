@@ -544,3 +544,52 @@ Auftrag von Caspar: "ja, bau 2.1 lad alles hoch. Mit dark mode A". Alles ist vor
 ### 16.7 Eingereicht am 19. Dezember 2026
 - Caspar: "ja, reich ein und Security Assessment mit Nein". Version 2.1.0 mit Build 19 über die API eingereicht, Status Waiting for Review, Veröffentlichung automatisch nach der Freigabe.
 - Security Assessment für China noch offen: Die Sitzung in App Store Connect war abgelaufen, die Frage gibt es nur auf der Website. Nach Caspars Anmeldung mit Nein beantworten. Frist 31. Januar 2027.
+
+## 17. Update: Neujahr auf der Website, Vorsätze-Rechner und Übergabe in die App (21. Dezember 2026)
+
+Caspars Idee: Ratgeber zum Jahresanfang, eine kostenlose Vorlage für einen Jahreskalender und ein Rechner, bei dem man sich durch seine Vorsätze klickt und am Ende alles fertig in der App hat. Stand: 2.1.0 ist seit dem 21.12. im Store (Ready for Sale).
+
+### 17.1 Was neu auf der Website ist (lokal, noch nicht veröffentlicht)
+| Seite | EN | DE | Suchbegriffe |
+|---|---|---|---|
+| Ideen | `guides/new-years-resolution-ideas/` | `de/ratgeber/neujahrsvorsaetze-ideen/` | new year's resolutions ideas, list / neujahrsvorsätze ideen, liste, beispiele, 2027 |
+| Durchhalten | `guides/how-to-keep-new-years-resolutions/` | `de/ratgeber/gute-vorsaetze-umsetzen/` | how to keep them, statistics, success rate / gute vorsätze umsetzen, einhalten, wie viele scheitern |
+| Kalender | `guides/2027-calendar-printable/` | `de/ratgeber/jahreskalender-2027/` | 2027 calendar printable free, pdf, one page / jahreskalender 2027 zum ausdrucken, kostenlos, pdf, a4, mit feiertagen |
+| Tracker | `guides/habit-tracker-printable/` | `de/ratgeber/habit-tracker-vorlage/` | habit tracker printable free, pdf, yearly, circle / habit tracker vorlage pdf, kostenlos, zum ausdrucken, kreis |
+| Rechner | `new-year-resolution-calculator/` | `de/vorsaetze-rechner/` | new year's resolutions quiz, generator, tracker / neujahrsvorsätze tracken, app |
+
+Suchbegriffe aus den Google-Vorschlägen (Ubersuggest, 21.12.), keine Zahlen zum Volumen erhoben.
+
+- Neun PDFs in `docs/downloads/`: Jahreskalender (A4 Montag mit Kalenderwochen, US Letter Sonntag, deutsch mit den neun bundesweiten Feiertagen), Habit Tracker als Jahresraster (365 Felder) und als Jahreskreis, je EN in A4 und Letter und DE in A4.
+- Rechner: 13 Vorsätze (lesen, laufen, Sport, spazieren, sparen, Rauchen, Alkohol, Zucker, Handy, Schlaf, meditieren, lernen, eigener), höchstens vier, je ein bis zwei Fragen, Erinnerungszeit, Ergebnis mit Zahlen bis 31. Dezember und Tag 66. Der Stand steckt im Link (`#s=`), es wird nichts gespeichert oder verschickt. Ab November rechnet er für das nächste Jahr.
+- Neue Seiten in Creme und Amber mit dem neuen Icon (`body.ny`, `docs/ny/ny.css`). Die alten Seiten sind unverändert bis auf die Ratgeber-Liste im Fuß und die beiden Übersichten.
+- Sitemap: 24 Adressen (10 neue mit hreflang).
+
+### 17.2 Bauen
+- `python3 tool/site/build.py` baut Seiten, Bilder, Sitemap und Verlinkung. Mit `pdfs` druckt es auch die Vorlagen neu (Headless Chrome). Mehrfaches Ausführen ist unschädlich.
+- Texte: `tool/site/texts_en.py`, `texts_de.py`, Rechner: `tool/site/calc.py` und `docs/ny/calc.js`, Vorlagen: `tool/site/printables.py`, Seitenrahmen: `tool/site/shell.py`.
+- Der alte Generator vom Oktober liegt außerhalb des Repos und darf nicht mehr laufen: Die Seiten wurden danach von Hand geändert (Tracking, FocusTrain).
+- Vorschau: Eintrag `site` in `.claude/launch.json` (Port 8766).
+
+### 17.3 Übergabe in die App
+- Format: `pixi://plan?d=<base64url von JSON>`, JSON `{"v":1,"y":2027,"h":[{"n":Name,"t":Notiz,"i":Icon,"c":Farbe 0 bis 11,"p":"d"|"w"|"m","w":[Wochentage, Mo=1],"x":Anzahl,"q":1 für Aufhören,"r":"HH:MM"}]}`, höchstens sechs Gewohnheiten.
+- Weg für neue Nutzer: Knopf kopiert den Plan und öffnet den App Store, in der App auf dem ersten Bildschirm "Paste my plan". Wer Pixi schon hat, öffnet den Link direkt.
+- Die Website zeigt diese Knöpfe erst, wenn `APP_IMPORT = True` in `tool/site/calc.py` steht. Bis 2.1.1 im Store ist, führt das Ergebnis nur in den App Store. Vorschau der Knöpfe mit `?import=1` an der Adresse.
+- Ereignisse in PostHog: `calc_start`, `calc_pick`, `calc_done`, `calc_copy`, `calc_open_app`.
+
+### 17.4 Quellen (alle Zahlen auf den Seiten)
+- Oscarsson, Carlbring, Andersson, Rozental 2020, PLOS ONE 15(12), doi 10.1371/journal.pone.0234097: 1.066 Teilnehmende, 55 % der Antwortenden nach einem Jahr erfolgreich, Annäherungsziele 58,9 % gegen Vermeidungsziele 47,1 %, häufigste Vorsätze Gesundheit, Abnehmen, Ernährung.
+- Lally, van Jaarsveld, Potts, Wardle 2010, European Journal of Social Psychology 40(6), doi 10.1002/ejsp.674 (Crossref geprüft): 96 Freiwillige, im Schnitt 66 Tage, Spanne 18 bis 254, ein verpasster Tag ohne messbare Wirkung.
+- Norcross, Mrykalo, Blagys 2002, Journal of Clinical Psychology 58(4), PubMed 11920693 (Abstract gelesen): 159 mit Vorsatz, 123 ohne, nach sechs Monaten 46 % gegen 4 %.
+- Norcross, Vangarelli 1988/89, Journal of Substance Abuse 1(2), PubMed 2980864 (Abstract gelesen): 200 Personen, 77 % nach einer Woche, 19 % nach zwei Jahren.
+- 21-Tage-Regel: Maxwell Maltz, Psycho-Cybernetics, 1960 (Beobachtung, keine Studie).
+- Kalender 2027 gerechnet, nicht abgeschrieben: 1. Januar Freitag, kein Schaltjahr, KW 1 ab 4. Januar, Ostersonntag 28. März, Freitag der 13. nur im August, US-Feiertage nach der Regel (Juneteenth, 4. Juli und Weihnachten fallen aufs Wochenende).
+
+### 17.5 Geprüft
+- Im Browser (Vorschau): Rechner deutsch und englisch durchgeklickt, Zahlen nachgerechnet, Link wiederhergestellt, Plan-Link dekodiert, Handybreite ohne Überlauf, keine Fehler in der Konsole. Alle zehn Seiten ohne tote Links, ohne Gedankenstriche.
+- Drei PDFs angesehen (Kalender DE, Jahreskreis DE, Tracker EN). Nicht auf Papier gedruckt.
+
+### 17.6 Offen
+1. Die Startseite und die fünf alten Ratgeber zeigen Pixi noch als Mood Tracker in Lila ("Pixi: My Year in Pixels", "Pixi Premium"). Wer vom Rechner auf "Pixi" klickt, landet dort. Vorschlag: Startseite neu schreiben.
+2. Veröffentlichen heißt `git push` (GitHub Pages aus `/docs`), nur mit Caspars Ja. Danach Sitemap in der Search Console neu einreichen.
+3. Nach dem Start von 2.1.1: `APP_IMPORT = True`, neu bauen, veröffentlichen.
