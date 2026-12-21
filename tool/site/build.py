@@ -1,4 +1,4 @@
-"""Builds the New Year pages of the Pixi website into docs/ and links them from the older pages.
+"""Builds the home pages and the New Year pages of the Pixi website into docs/ and links them from the older pages.
 
     python3 tool/site/build.py          pages, pictures, sitemap, links
     python3 tool/site/build.py pdfs     also prints the PDF templates again (needs Google Chrome)
@@ -6,7 +6,7 @@
 import calendar, datetime, os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shell import *
-import calc, printables, texts_de, texts_en
+import calc, home, printables, texts_de, texts_en
 from PIL import Image
 
 SHOTS = ROOT + 'tool/shot_concepts/final2/src/'
@@ -27,11 +27,16 @@ def pictures():
     icon.resize((192, 192), Image.LANCZOS).save(out + 'icon-192.webp', quality=90)
     icon.resize((180, 180), Image.LANCZOS).save(out + 'apple-touch-icon.png')
     icon.resize((32, 32), Image.LANCZOS).save(out + 'favicon-32.png')
-    for name in ('cards', 'habit'):
+    for name in home.SHOTS:
         for lang in ('en', 'de'):
             im = Image.open(f'{SHOTS}{name}_{lang}.png').convert('RGB')
             im.resize((540, round(540 * im.height / im.width)), Image.LANCZOS).save(f'{out}{name}-{lang}.webp', quality=82)
     Image.open(SHOTS + 'circle_en.png').convert('RGB').resize((280, 280), Image.LANCZOS).save(out + 'circle.webp', quality=85)
+    for lang in ('en', 'de'):  # home page: the big circle behind the phone (month names differ) and the widgets
+        Image.open(f'{SHOTS}circle_{lang}.png').convert('RGBA').resize((900, 900), Image.LANCZOS).save(f'{out}circle-big-{lang}.webp', quality=82, method=6)
+        for name, w in (('widget_medium', 676), ('widget_small', 316), ('widget_small_quit', 316)):
+            im = Image.open(f'{SHOTS}{name}_{lang}.png').convert('RGB')
+            im.resize((w, round(w * im.height / im.width)), Image.LANCZOS).save(f'{out}{name.replace("_", "-")}-{lang}.webp', quality=88, method=6)
     for name in ('calendar-2027-a4', 'habit-tracker-2027-a4', 'year-circle-2027-a4', 'jahreskalender-2027-a4', 'habit-tracker-vorlage-2027-a4', 'jahreskreis-2027-a4'):
         with tempfile.TemporaryDirectory() as tmp:  # first page of the PDF as a picture
             subprocess.run(['sips', '-s', 'format', 'png', '-Z', '2000', f'{DOCS}downloads/{name}.pdf', '--out', tmp + '/p.png'], check=True, capture_output=True)
@@ -135,7 +140,9 @@ HUB_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" 
 
 
 def link_old_pages(pairs):
-    """Adds the new pages to the two guide hubs and to the footer of every older page. Safe to run again."""
+    """Adds the new pages to the two guide hubs and to the footer of every older page. The older pages also get the
+    product line of the footer and the header links of the newer pages, because the home page no longer has the
+    sections #how and #maps of the mood tracker. Safe to run again."""
     hub = {'en': ('guides/index.html', [(calc.PAGE['en']['path'], calc.PAGE['en']['h1'], 'Pick up to four resolutions and see your 2027 in numbers, per day and for the whole year.')] +
                   [(g['path'], g['h1'], g['desc']) for g in texts_en.ALL]),
            'de': ('de/ratgeber/index.html', [(calc.PAGE['de']['path'], calc.PAGE['de']['h1'], 'Wähle bis zu vier Vorsätze und sieh dein 2027 in Zahlen, pro Tag und für das ganze Jahr.')] +
@@ -156,7 +163,7 @@ def link_old_pages(pairs):
                 continue
             full = os.path.join(dirpath, fn)
             relfile = os.path.relpath(full, DOCS)
-            if os.path.dirname(relfile) + '/' in new or '<ul class="foot-list">' not in open(full, encoding='utf-8').read():
+            if os.path.dirname(relfile) + '/' in new or relfile in ('index.html', 'de/index.html') or '<ul class="foot-list">' not in open(full, encoding='utf-8').read():
                 continue
             t = open(full, encoding='utf-8').read()
             lang = 'de' if '<html lang="de">' in t else 'en'
@@ -164,15 +171,21 @@ def link_old_pages(pairs):
             if relfile == '404.html':
                 rel = '/pixi/'
             t2 = re.sub(r'<ul class="foot-list">.*?</ul>', '<ul class="foot-list">' + foot_list(lang, rel) + '</ul>', t, count=1, flags=re.S)
+            t2 = re.sub(r'(<div class="foot-about">.*?<p>).*?(</p>)', lambda m: m.group(1) + T[lang]['about'] + m.group(2), t2, count=1, flags=re.S)
+            t2 = re.sub(r'<a class="hide-s" href="[^"]*#how">[^<]*</a>\s*<a class="hide-s" href="[^"]*#maps">[^<]*</a>',
+                        f'<a class="hide-s" href="{rel}{T[lang]["calc_path"]}">{T[lang]["calc"]}</a>', t2, count=1)
             if t2 != t:
                 open(full, 'w', encoding='utf-8').write(t2); n += 1
-    print('hubs updated, footer updated in', n, 'older pages')
+    print('hubs updated, footer and header updated in', n, 'older pages')
 
 
 def sitemap(pairs):
     p = DOCS + 'sitemap.xml'
     t = open(p, encoding='utf-8').read()
     t = re.sub(r'\s*<!--ny-->.*?<!--/ny-->', '', t, flags=re.S)
+    for hp in home.PATH.values():  # the home pages are rebuilt here as well
+        t, k = re.subn(r'(<loc>' + re.escape(BASE + hp) + r'</loc>\s*<lastmod>)[^<]*', lambda m: m.group(1) + DATE, t)
+        assert k == 1, hp
     add = ['<!--ny-->']
     for alt in pairs + [calc.ALT]:
         for lang in ('en', 'de'):
@@ -192,6 +205,8 @@ if __name__ == '__main__':
     pairs = guides()
     for lang in ('en', 'de'):
         path, html_ = calc.build(lang)
+        write(path + 'index.html', html_)
+        path, html_ = home.build(lang)
         write(path + 'index.html', html_)
     link_old_pages(pairs)
     sitemap(pairs)

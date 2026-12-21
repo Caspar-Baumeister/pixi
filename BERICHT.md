@@ -621,3 +621,39 @@ Suchbegriffe aus den Google-Vorschlägen (Ubersuggest, 21.12.), keine Zahlen zum
 - `APP_IMPORT = True`, Rechner neu gebaut und veröffentlicht. Das Ergebnis zeigt jetzt "Plan kopieren und Pixi laden" und "Plan in der App öffnen". In der Vorschau geprüft.
 - Wer noch 2.1.0 hat, kann den Plan erst nach dem Update öffnen.
 
+## 18. Update: Startseite als Habit Tracker (21. Dezember 2026)
+
+Auftrag: Die beiden Startseiten (`docs/index.html`, `docs/de/index.html`) beschrieben noch den Mood Tracker in Lila mit Katze, "Pixi: My Year in Pixels" und "Pixi Premium". Jetzt zeigen sie die App, wie sie seit 2.x ist. **Lokal committet, nicht veröffentlicht.**
+
+### 18.1 Was neu ist
+- Neues Modul `tool/site/home.py` (Texte EN und DE, Aufbau), aufgerufen aus `tool/site/build.py`. Der Seitenrahmen kommt aus `shell.py` (`body.ny`, dazu `body.home`), der Tracking-Block wird wie bei den anderen neuen Seiten aus `support.html` kopiert.
+- Aufbau: Hero mit Handy (Kreis-Ansicht) vor dem großen Jahreskreis, drei Schritte (anlegen, abhaken, Jahr füllt sich), dunkler Neujahrskasten mit dem Vorsätze-Rechner und Karten zu den vier neuen Ratgebern, drei Ansichten, Widgets und Erinnerungen, Abgewöhnen, Statistik mit Jahresrückblick und Poster, Privat gedacht, Kostenlos gegen Pixi Pro, zehn Fragen, Caspar, Abschluss.
+- Titel 49 und 47 Zeichen, Beschreibung 151 und 157. Canonical, hreflang (en, de, x-default) und strukturierte Daten (MobileApplication mit dem Store-Namen, WebSite, FAQPage) bleiben. Kategorie `LifestyleApplication`, weil schema.org keine eigene für Produktivität kennt.
+- Neue Bilder in `docs/img/ny/` aus `tool/shot_concepts/final2/src/`: `circles`, `table`, `reminders`, `quit`, `stats` je Sprache, drei Widgets je Sprache, `circle-big-en/de.webp` (durchsichtig, Monatsnamen je Sprache). Die Katzenbilder kommen auf der Startseite nicht mehr vor.
+- Stil für die Startseite am Ende von `docs/ny/ny.css` (Abschnitt `body.home`).
+
+### 18.2 Woher die Aussagen stammen
+- Store-Texte (`ios/fastlane/metadata/en-US`, `de-DE`): Name, drei Ansichten, Stärke per langem Druck, Rhythmus täglich, pro Woche, pro Monat, Abgewöhnen, Widgets, Erinnerungen, Check-in, Statistik, Jahresrückblick, Poster, Export.
+- Code: vier Gewohnheiten gratis (`kFreeHabitLimit`), eine Erinnerung pro Gewohnheit gratis, drei mit Pro (`kFreeReminderLimit`, `kMaxReminders`), Farbthemen nur mit Pro (`settings_screen.dart`), Gratis-Umfang laut `pw_free_body`. Die Analytics-Aufrufe schicken keine Namen oder Notizen (alle `track`-Aufrufe durchgesehen).
+- Zahlen auf der Seite: 30 Wochen und 5 Tage (Abschnitt 14.2), 7 Tage Test (Store-Text), zwei Widgets klein und mittel (Abschnitt 9.2). Keine Studienzahlen, keine Preise, keine fremden Apps.
+- Android: Die alte Seite sagte "geplant". Das steht jetzt nicht mehr da ("Im Moment nicht"), weil ich dafür keine Quelle habe.
+
+### 18.3 Alte Seiten
+- Kopf und Fuß aller 15 älteren Seiten: Die Links "So geht's" und "Maps" zeigten auf Abschnitte, die es auf der Startseite nicht mehr gibt. Dort steht jetzt der Vorsätze-Rechner. Der Satz im Fuß nennt Pixi als Habit Tracker. Beides macht `link_old_pages` in `build.py`.
+- `support.html`, `de/hilfe/`: Titel, Beschreibung und Unterzeile ohne "My Year in Pixels", "Premium" heißt "Pixi Pro", die Antwort "Was ist in Pixi Pro enthalten" stimmt mit der App überein, der Kasten am Ende nennt die kostenlose Version. Strukturierte Daten gleich mitgeändert.
+- `privacy.html`: Name in Beschreibung und Unterzeile, "Pixi Pro" statt "Premium" (vier Stellen). Inhalt und Stand (21. Oktober 2026) unverändert.
+- `impressum.html`: "Habit Tracker" statt "Tagebuch".
+- Sitemap: Datum der beiden Startseiten auf den 21. Dezember.
+
+### 18.4 Geprüft
+- Vorschau (`site`, Port 8766): beide Sprachen bei 1280 und 375 Pixel Breite durchgesehen, kein Überlauf, keine Fehler in der Konsole. Auf dem Handy war die Reihe mit Handy und Widgets zuerst 8 Pixel zu breit, behoben.
+- Skript über alle 28 Seiten: 1065 interne Links und Anker ohne Fehler, alle JSON-LD-Blöcke lesbar, eigene Adressen in canonical und hreflang vorhanden. Keine Gedankenstriche in den neuen Texten.
+- Zweiter Lauf von `build.py` ändert nichts mehr. Die schon vorhandenen Bilder sind Byte für Byte gleich geblieben.
+- Nicht geprüft: echtes iPhone, Safari, die Vorschau beim Teilen (das Bild `og-*.jpg` ist unverändert).
+
+### 18.5 Offen
+1. Veröffentlichen heißt weiter `git push`, nur mit Caspars Ja. Danach Sitemap in der Search Console neu einreichen.
+2. Hilfe-Seiten: Sechs Antworten beschreiben noch die alte App (Maps, Farbe wählen, Erinnerung am Morgen, eigene Map, runde Poster-Ansicht, "Tagebuch"), dazu altes Icon und Lila. Auftrag war nur der Produktname. Vorschlag: beide Hilfe-Seiten über `tool/site` neu bauen.
+3. Datenschutz: Abschnitt 2 und 3 sprechen noch von Maps, Vorname und der Erinnerung am Morgen. Inhaltlich prüfen und Stand neu setzen.
+4. Die zehn alten Mood-Ratgeber und die beiden Übersichten sind weiter lila und empfehlen "Pixi Premium" in je einer Tabelle (`year-in-pixels-template`, `mood-tracker-vorlage`, `year-in-pixels-ideas`).
+5. `circle.webp` im Kasten am Ende der Ratgeber hat einen schwarzen Rand (durchsichtiges Bild ohne Alpha gespeichert). Auf der Startseite nutze ich deshalb `circle-big`.
