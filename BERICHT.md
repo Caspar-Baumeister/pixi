@@ -612,4 +612,6 @@ Suchbegriffe aus den Google-Vorschlägen (Ubersuggest, 21.12.), keine Zahlen zum
 - Version 2.1.1 in App Store Connect angelegt (`6de67688-6680-4c96-bfb2-84796e1cef37`), Neuigkeiten in 39 Sprachen (`tool/store_texts/v2/notes_211.py`), Prüfhinweise mit Test-Link (`review_notes.txt`). Zurückgelesen: 39 Texte, 39 Namen, 18 Bilder ohne Abweichung.
 - Eingereicht über die API, Status Waiting for Review, Veröffentlichung automatisch nach der Freigabe.
 - Security Assessment für China steht auf No und ist seit 19.12. aktiv (in App Store Connect nachgesehen), der Punkt ist erledigt.
-- Offen bleibt: nach der Freigabe `APP_IMPORT = True` setzen, bauen, veröffentlichen. Sitemap in der Search Console neu einreichen. Startseite neu schreiben (läuft als eigene Aufgabe).
+- Sitemap am 22.12. in der Search Console neu eingereicht. Der Status zeigt wie schon seit Oktober "Konnte nicht abgerufen werden", obwohl die Datei gültig ist und mit 200 antwortet. In ein paar Tagen nachsehen.
+- Caspar am 22.12.: Übergabe-Knöpfe nach der Freigabe selbst einschalten und veröffentlichen. Ein Wächter in der Session fragt den Status alle zehn Minuten ab.
+- Offen bleibt: nach der Freigabe `APP_IMPORT = True` setzen, bauen, veröffentlichen. Startseite neu schreiben (läuft als eigene Aufgabe).
