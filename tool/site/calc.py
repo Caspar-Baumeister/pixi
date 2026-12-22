@@ -4,7 +4,7 @@ from shell import *
 import printables
 
 # Until the app version that can take over a plan (2.1.1) is live, the result only links to the App Store.
-APP_IMPORT = False
+APP_IMPORT = True
 
 ICON_KEYS = ['book', 'run', 'dumbbell', 'person_walking', 'piggy_bank', 'cigarette_off', 'wine_off', 'candy_off', 'smartphone', 'moon', 'lotus', 'graduation_cap', 'star']
 

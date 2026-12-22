@@ -615,3 +615,9 @@ Suchbegriffe aus den Google-Vorschlägen (Ubersuggest, 21.12.), keine Zahlen zum
 - Sitemap am 22.12. in der Search Console neu eingereicht. Der Status zeigt wie schon seit Oktober "Konnte nicht abgerufen werden", obwohl die Datei gültig ist und mit 200 antwortet. In ein paar Tagen nachsehen.
 - Caspar am 22.12.: Übergabe-Knöpfe nach der Freigabe selbst einschalten und veröffentlichen. Ein Wächter in der Session fragt den Status alle zehn Minuten ab.
 - Offen bleibt: nach der Freigabe `APP_IMPORT = True` setzen, bauen, veröffentlichen. Startseite neu schreiben (läuft als eigene Aufgabe).
+
+### 17.9 Freigabe und Übergabe eingeschaltet (22. Dezember 2026)
+- Apple: In Review 20:11, Ready for Sale 21:51. Der öffentliche Store zeigt 2.1.1.
+- `APP_IMPORT = True`, Rechner neu gebaut und veröffentlicht. Das Ergebnis zeigt jetzt "Plan kopieren und Pixi laden" und "Plan in der App öffnen". In der Vorschau geprüft.
+- Wer noch 2.1.0 hat, kann den Plan erst nach dem Update öffnen.
+
