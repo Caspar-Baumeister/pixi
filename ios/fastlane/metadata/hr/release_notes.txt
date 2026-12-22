@@ -1,8 +1,3 @@
-Tvoje navike, sada u tri prikaza. Promijeni prikaz na dnu početnog zaslona:
-• Kartice s mrežom tvojih tjedana
-• Tablica zadnjih dana, svaka navika u svom retku
-• Godišnji krugovi, kao i dosad
+Novo za novu godinu: prenesi svoje novogodišnje odluke ravno u Pixi.
 
-Stigao je i tamni način, za aplikaciju i widgete. Pixi prati tvoj iPhone ili u postavkama odabereš svijetlo ili tamno.
-
-Novo na stranici svake navike: prebacuj se između tjedana i cijele godine.
+Isplaniraj ih pomoću kalkulatora odluka na web stranici Pixija i otvori svoj plan u aplikaciji. Tvoje su navike stvorene s ritmom i podsjetnikom, spremne za označavanje.

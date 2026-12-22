@@ -1,8 +1,3 @@
-Seus hábitos, agora em três visualizações. Troque na parte de baixo da tela inicial:
-• Cartões com a grade das suas semanas
-• Uma tabela dos últimos dias, cada hábito em uma linha
-• Círculos do ano, como antes
+Novidade para o ano novo: leve suas resoluções direto para o Pixi.
 
-O modo escuro também chegou, para o app e os widgets. O Pixi acompanha o seu iPhone, ou você escolhe claro ou escuro nos ajustes.
-
-Novidade na página de cada hábito: alterne entre as semanas e o ano inteiro.
+Planeje com a calculadora de resoluções no site do Pixi e abra seu plano no app. Seus hábitos já ficam criados com ritmo e lembrete, prontos para marcar.

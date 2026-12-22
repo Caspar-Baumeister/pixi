@@ -1,8 +1,3 @@
-Els teus hàbits, ara en tres vistes. Canvia de vista a la part inferior de la pantalla d'inici:
-• Targetes amb la graella de les teves setmanes
-• Una taula dels últims dies, cada hàbit en una fila
-• Cercles de l'any, com abans
+Novetat per a l'any nou: porta els teus propòsits directament a Pixi.
 
-També arriba el mode fosc, per a l'app i els widgets. Pixi segueix el teu iPhone, o tries clar o fosc a la configuració.
-
-Novetat a la pàgina de cada hàbit: canvia entre les setmanes i tot l'any.
+Planifica'ls amb la calculadora de propòsits del web de Pixi i obre el teu pla a l'app. Els teus hàbits queden creats amb el ritme i el recordatori, a punt per marcar.

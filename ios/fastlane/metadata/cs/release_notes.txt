@@ -1,8 +1,3 @@
-Vaše návyky, nově ve třech zobrazeních. Přepínat můžete dole na hlavní obrazovce:
-• Karty s mřížkou vašich týdnů
-• Tabulka posledních dnů, každý návyk na jednom řádku
-• Roční kruhy, jak je znáte
+Novinka na nový rok: přeneste svá předsevzetí rovnou do Pixi.
 
-Přibyl i tmavý režim, pro aplikaci i widgety. Pixi se řídí vaším iPhonem, nebo si v nastavení vyberete světlý či tmavý.
-
-Novinka na stránce každého návyku: přepínejte mezi týdny a celým rokem.
+Naplánujte si je v kalkulačce předsevzetí na webu Pixi a otevřete svůj plán v aplikaci. Návyky máte vytvořené i s rytmem a připomenutím, stačí odškrtávat.

@@ -4,7 +4,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 from asc import *
 M=ROOT+'ios/fastlane/metadata/'
 rd=lambda l,f: open(M+l+'/'+f+'.txt').read().strip()
-v=[x for x in call(f'apps/{APP}/appStoreVersions?limit=5')['data'] if x['attributes']['versionString']=='2.1.0'][0]
+v=[x for x in call(f'apps/{APP}/appStoreVersions?limit=5')['data'] if x['attributes']['versionString']==(sys.argv[1] if len(sys.argv)>1 else '2.1.1')][0]
 print(v['id'],v['attributes']['appStoreState'],v['attributes']['releaseType'])
 locs=call(f"appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")['data']
 bad=[]

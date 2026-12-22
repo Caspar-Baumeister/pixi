@@ -1,8 +1,3 @@
-Kebiasaanmu, kini dalam tiga tampilan. Ganti di bagian bawah layar utama:
-• Kartu dengan kisi minggu-minggumu
-• Tabel hari-hari terakhir, satu kebiasaan satu baris
-• Lingkaran tahun, seperti sebelumnya
+Baru untuk tahun baru: bawa resolusimu langsung ke Pixi.
 
-Mode gelap juga sudah hadir, untuk aplikasi dan widget. Pixi mengikuti iPhone kamu, atau pilih terang atau gelap di pengaturan.
-
-Baru di halaman setiap kebiasaan: beralih antara minggu dan setahun penuh.
+Rencanakan dengan kalkulator resolusi di situs web Pixi, lalu buka rencanamu di aplikasi. Kebiasaanmu sudah dibuat lengkap dengan ritme dan pengingat, siap dicentang.

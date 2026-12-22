@@ -1,8 +1,3 @@
-Your habits, now in three views. Switch at the bottom of the home screen:
-• Cards with a grid of your weeks
-• A table of the last days, every habit in one row
-• Year circles, as before
+New for the New Year: bring your resolutions straight into Pixi.
 
-Dark mode is here too, for the app and the widgets. Pixi follows your iPhone, or you choose light or dark in the settings.
-
-New on every habit page: switch between weeks and the whole year.
+Plan them with the resolution calculator on the Pixi website, then open your plan in the app. Your habits are set up with rhythm and reminder, ready to tick off.

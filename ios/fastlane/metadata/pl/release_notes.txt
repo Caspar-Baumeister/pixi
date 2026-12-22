@@ -1,8 +1,3 @@
-Twoje nawyki, teraz w trzech widokach. Przełączaj je na dole ekranu głównego:
-• Karty z siatką Twoich tygodni
-• Tabela ostatnich dni, każdy nawyk w osobnym wierszu
-• Koła roku, tak jak dotąd
+Nowość na nowy rok: przenieś swoje postanowienia prosto do Pixi.
 
-Jest też tryb ciemny, dla aplikacji i widżetów. Pixi dopasowuje się do iPhone'a albo wybierasz jasny lub ciemny w ustawieniach.
-
-Nowość na stronie każdego nawyku: przełączaj między tygodniami a całym rokiem.
+Zaplanuj je w kalkulatorze postanowień na stronie Pixi i otwórz plan w aplikacji. Twoje nawyki są już utworzone z rytmem i przypomnieniem, gotowe do odhaczania.

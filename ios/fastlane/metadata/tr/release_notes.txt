@@ -1,8 +1,3 @@
-Alışkanlıkların artık üç görünümde. Ana ekranın altından geçiş yap:
-• Haftalarının ızgarasını gösteren kartlar
-• Son günlerin tablosu, her alışkanlık bir satırda
-• Eskisi gibi yıl daireleri
+Yeni yıl için yeni: yeni yıl kararlarını doğrudan Pixi'ye taşı.
 
-Karanlık mod da geldi, hem uygulama hem widget'lar için. Pixi iPhone'una uyar ya da ayarlardan açık veya koyu seçersin.
-
-Her alışkanlığın sayfasında yeni: haftalar ile tüm yıl arasında geçiş yap.
+Pixi web sitesindeki karar hesaplayıcısıyla planla, sonra planını uygulamada aç. Alışkanlıkların ritmi ve hatırlatıcısıyla hazır, hemen işaretlemeye başlayabilirsin.

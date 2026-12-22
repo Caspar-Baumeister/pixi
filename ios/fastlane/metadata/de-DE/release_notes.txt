@@ -1,8 +1,3 @@
-Deine Gewohnheiten, jetzt in drei Ansichten. Wechsle unten auf der Startseite:
-• Karten mit dem Raster deiner Wochen
-• Eine Tabelle der letzten Tage, jede Gewohnheit in einer Zeile
-• Jahreskreise, wie bisher
+Neu zum Jahresstart: Hol deine Vorsätze direkt in Pixi.
 
-Dazu kommt der Dark Mode, für die App und die Widgets. Pixi richtet sich nach deinem iPhone, oder du wählst in den Einstellungen hell oder dunkel.
-
-Neu auf jeder Gewohnheitsseite: Wechsle zwischen Wochen und dem ganzen Jahr.
+Plane sie mit dem Vorsätze-Rechner auf der Pixi-Website und öffne deinen Plan in der App. Deine Gewohnheiten sind mit Rhythmus und Erinnerung angelegt, du kannst sofort abhaken.

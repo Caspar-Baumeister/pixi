@@ -1,8 +1,3 @@
-Tabiat anda, kini dalam tiga paparan. Tukar di bahagian bawah skrin utama:
-• Kad dengan grid minggu anda
-• Jadual hari-hari terakhir, satu tabiat satu baris
-• Bulatan tahun, seperti sebelum ini
+Baharu untuk tahun baharu: bawa azam anda terus ke dalam Pixi.
 
-Mod gelap juga sudah tiba, untuk apl dan widget. Pixi mengikut iPhone anda, atau pilih cerah atau gelap dalam tetapan.
-
-Baharu di halaman setiap tabiat: tukar antara minggu dan sepanjang tahun.
+Rancang dengan kalkulator azam di laman web Pixi, kemudian buka pelan anda dalam aplikasi. Tabiat anda sudah disediakan dengan rentak dan peringatan, sedia untuk ditanda.

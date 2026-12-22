@@ -1,8 +1,3 @@
-Tapasi, nyt kolmessa näkymässä. Vaihda näkymää aloitusnäytön alareunasta:
-• Kortit, joissa näet viikkosi ruudukkona
-• Taulukko viime päivistä, jokainen tapa omalla rivillään
-• Vuosiympyrät, kuten ennenkin
+Uutta uudelle vuodelle: tuo uudenvuodenlupauksesi suoraan Pixiin.
 
-Mukana on nyt myös tumma tila, sekä sovellukselle että widgeteille. Pixi seuraa iPhonesi asetusta, tai valitset asetuksista vaalean tai tumman.
-
-Uutta jokaisen tavan sivulla: vaihda viikkojen ja koko vuoden välillä.
+Suunnittele ne Pixin verkkosivun lupauslaskurilla ja avaa suunnitelma sovelluksessa. Tapasi ovat valmiina rytmin ja muistutuksen kanssa, voit alkaa merkitä niitä heti.

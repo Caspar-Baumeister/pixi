@@ -1,8 +1,3 @@
-Obiceiurile tale, acum în trei moduri de afișare. Schimbă din partea de jos a ecranului principal:
-• Carduri cu grila săptămânilor tale
-• Un tabel cu ultimele zile, fiecare obicei pe un rând
-• Cercurile anului, ca până acum
+Noutate pentru noul an: adu-ți rezoluțiile direct în Pixi.
 
-A sosit și modul întunecat, pentru aplicație și widgeturi. Pixi urmează setarea iPhone-ului tău sau alegi luminos ori întunecat din setări.
-
-Nou pe pagina fiecărui obicei: comută între săptămâni și întregul an.
+Planifică-le cu calculatorul de rezoluții de pe site-ul Pixi, apoi deschide planul în aplicație. Obiceiurile tale sunt create cu ritm și memento, gata de bifat.

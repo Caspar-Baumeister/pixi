@@ -1,8 +1,3 @@
-Tus hábitos, ahora en tres vistas. Cambia de vista en la parte inferior de la pantalla de inicio:
-• Tarjetas con la cuadrícula de tus semanas
-• Una tabla de los últimos días, cada hábito en una fila
-• Círculos del año, como antes
+Novedad para el año nuevo: lleva tus propósitos directamente a Pixi.
 
-También llega el modo oscuro, para la app y los widgets. Pixi sigue a tu iPhone, o eliges claro u oscuro en los ajustes.
-
-Nuevo en la página de cada hábito: cambia entre las semanas y el año entero.
+Planifícalos con la calculadora de propósitos de la web de Pixi y abre tu plan en la app. Tus hábitos quedan creados con su ritmo y su recordatorio, listos para marcar.

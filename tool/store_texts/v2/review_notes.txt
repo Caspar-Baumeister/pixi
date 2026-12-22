@@ -1,6 +1,12 @@
 Pixi is a habit tracker. No account or login is needed. All habits and check marks are stored locally on the device.
 
-What is new in 2.1.0: the home screen has three views (cards with a week grid, a table of the last days, year circles), each habit page can show weeks or the whole year, and there is a dark mode for the app and the widgets.
+What is new in 2.1.1: Pixi can take over a plan from the resolution calculator on our website (https://caspar-baumeister.github.io/pixi/new-year-resolution-calculator/). The plan arrives as a link with the app's own URL scheme (pixi://plan?d=...) or from the clipboard. It only contains habit names, rhythm and a reminder time. Nothing is created before the user confirms the list, and the clipboard is only read when the user taps the paste button.
+
+How to test the plan link: with Pixi installed, open this link in Safari and confirm "Open in Pixi":
+pixi://plan?d=eyJ2IjoxLCJ5IjoyMDI3LCJoIjpbeyJuIjoiUmVhZCAyMCBwYWdlcyIsInQiOiIyNCBib29rcyBpbiAyMDI3IiwiaSI6ImJvb2siLCJjIjo0LCJwIjoiZCIsInciOlsxLDIsMyw0LDUsNiw3XSwiciI6IjIwOjAwIn0seyJuIjoiUnVuIDMuMiBtaSIsInQiOiI1MDAgbWkgaW4gMjAyNyIsImkiOiJydW4iLCJjIjo3LCJwIjoidyIsIngiOjMsInIiOiIyMDowMCJ9LHsibiI6Ik5vIGNpZ2FyZXR0ZXMiLCJ0IjoiJDEsODI1IHNhdmVkIGJ5IERlY2VtYmVyIiwiaSI6ImNpZ2FyZXR0ZV9vZmYiLCJjIjo2LCJxIjoxLCJyIjoiMjA6MDAifV19
+A sheet "Your plan for 2027" lists three habits. "Add 3 habits" creates them. On a fresh install the same link opens the sheet over the welcome screen, or copy the link and tap "Paste my plan from the resolution calculator" below the first button. Without Pixi Pro only four habits fit, the rest is marked "Pixi Pro".
+
+Also in this version (from 2.1.0): three home views (cards, table, year circles), weeks or the whole year on each habit page, dark mode for the app and the widgets.
 
 How to review:
 1. Go through the short onboarding: two quick questions, pick one to four habits, tap the circle once to tick off today. The onboarding ends with an optional reminder and an optional rating prompt.

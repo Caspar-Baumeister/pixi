@@ -1,8 +1,3 @@
-Thói quen của bạn, nay có ba kiểu xem. Chuyển đổi ở cuối màn hình chính:
-• Thẻ với lưới các tuần của bạn
-• Bảng những ngày gần đây, mỗi thói quen một hàng
-• Vòng tròn năm, như trước
+Mới cho năm mới: đưa các mục tiêu năm mới của bạn thẳng vào Pixi.
 
-Chế độ tối cũng đã có, cho cả ứng dụng và tiện ích. Pixi theo cài đặt iPhone của bạn, hoặc bạn tự chọn sáng hay tối trong phần cài đặt.
-
-Mới trên trang của mỗi thói quen: chuyển giữa các tuần và cả năm.
+Lên kế hoạch bằng công cụ tính mục tiêu trên trang web của Pixi, rồi mở kế hoạch trong ứng dụng. Các thói quen được tạo sẵn với nhịp độ và lời nhắc, chỉ cần đánh dấu.

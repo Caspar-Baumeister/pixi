@@ -605,3 +605,11 @@ Suchbegriffe aus den Google-Vorschlägen (Ubersuggest, 21.12.), keine Zahlen zum
 3. 2.1.1 nach TestFlight laden, auf dem iPhone mit `?import=1` am Rechner testen, einreichen (jeweils mit Caspars Ja).
 4. Nach dem Start von 2.1.1: `APP_IMPORT = True`, neu bauen, veröffentlichen.
 5. Security Assessment für China weiter offen (Caspar muss sich in App Store Connect anmelden).
+
+### 17.8 Veröffentlicht und eingereicht am 22. Dezember 2026
+- Caspar: "ja alles fertig machen und einreichen". Website mit `git push` veröffentlicht, die neuen Seiten, PDFs und die Sitemap (24 Adressen) antworten live mit 200.
+- Build 20 (2.1.1) mit `fastlane beta` hochgeladen (wieder die falsche Fehlermeldung `CDUploaderStateInfoResumeFilePath` nach "UPLOAD SUCCEEDED"). In der IPA geprüft: Version 2.1.1 (20), URL-Schema `pixi`, nur iPhone, Scene-Manifest.
+- Version 2.1.1 in App Store Connect angelegt (`6de67688-6680-4c96-bfb2-84796e1cef37`), Neuigkeiten in 39 Sprachen (`tool/store_texts/v2/notes_211.py`), Prüfhinweise mit Test-Link (`review_notes.txt`). Zurückgelesen: 39 Texte, 39 Namen, 18 Bilder ohne Abweichung.
+- Eingereicht über die API, Status Waiting for Review, Veröffentlichung automatisch nach der Freigabe.
+- Security Assessment für China steht auf No und ist seit 19.12. aktiv (in App Store Connect nachgesehen), der Punkt ist erledigt.
+- Offen bleibt: nach der Freigabe `APP_IMPORT = True` setzen, bauen, veröffentlichen. Sitemap in der Search Console neu einreichen. Startseite neu schreiben (läuft als eigene Aufgabe).

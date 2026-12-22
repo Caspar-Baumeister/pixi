@@ -1,8 +1,3 @@
-Vos habitudes, maintenant en trois vues. Changez de vue au bas de l'écran d'accueil :
-• Des cartes avec la grille de vos semaines
-• Un tableau des derniers jours, une ligne par habitude
-• Les cercles de l'année, comme avant
+Nouveau pour la nouvelle année : importez vos résolutions directement dans Pixi.
 
-Le mode sombre arrive aussi, pour l'appli et les widgets. Pixi suit votre iPhone, ou vous choisissez clair ou sombre dans les réglages.
-
-Nouveau sur la page de chaque habitude : passez des semaines à l'année entière.
+Préparez-les avec le calculateur de résolutions sur le site de Pixi, puis ouvrez votre plan dans l'appli. Vos habitudes sont créées avec leur rythme et leur rappel, prêtes à être cochées.
