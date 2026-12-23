@@ -652,7 +652,7 @@ Auftrag: Die beiden Startseiten (`docs/index.html`, `docs/de/index.html`) beschr
 - Nicht geprüft: echtes iPhone, Safari, die Vorschau beim Teilen (das Bild `og-*.jpg` ist unverändert).
 
 ### 18.5 Offen
-1. Veröffentlichen heißt weiter `git push`, nur mit Caspars Ja. Danach Sitemap in der Search Console neu einreichen.
+1. Veröffentlicht, siehe 18.7. Sitemap in der Search Console neu einreichen.
 2. Hilfe-Seiten: erledigt, siehe 18.6.
 3. Datenschutz: Abschnitt 2 und 3 sprechen noch von Maps, Vorname und der Erinnerung am Morgen. Inhaltlich prüfen und Stand neu setzen.
 4. Die zehn alten Mood-Ratgeber und die beiden Übersichten sind weiter lila und empfehlen "Pixi Premium" in je einer Tabelle (`year-in-pixels-template`, `mood-tracker-vorlage`, `year-in-pixels-ideas`).
@@ -667,3 +667,9 @@ Caspar: "Ja, umschreiben". Lokal committet, nicht veröffentlicht.
 - Nicht selbst nachgestellt: der Weg zum Widget auf dem Home-Bildschirm und "Widget bearbeiten" sind die üblichen iOS-Schritte, bewusst ohne Versionsangabe beschrieben.
 - `shell.tracking()` liest den Tracking-Block weiter aus `docs/support.html`. Die Seite wird jetzt selbst gebaut, der Block bleibt dabei erhalten (zweiter Lauf ändert nichts).
 - Geprüft in der Vorschau: beide Sprachen bei 1280 und 375 Pixel, alle Antworten aufgeklappt ohne Überlauf, keine Fehler in der Konsole. Linkskript über 28 Seiten ohne Fehler.
+
+### 18.7 Veröffentlicht am 23. Dezember 2026
+- Caspar: "Ja, pushen". Auf `main` lagen inzwischen drei neue Commits (17.8, 17.9, Übergabe eingeschaltet). Die beiden Commits dieser Runde per Rebase daraufgesetzt, nur `BERICHT.md` überschnitt sich. Danach neu gebaut (keine Änderung) und das Linkskript wiederholt (1068 Links, kein Fehler).
+- `git push origin HEAD:main` aus dem Worktree, `main` auf GitHub steht auf `78f2c6e`. Nach rund 40 Sekunden live: Startseite EN und DE, Hilfe EN und DE, Datenschutz, Impressum, `ny.css` und die neuen Bilder antworten mit 200 und zeigen den neuen Inhalt.
+- Das lokale `main` im Haupt-Checkout (`~/Code/pixi_app`) ist nicht angefasst, dort liegen offene Android-Änderungen. Es ist zwei Commits hinter GitHub und braucht ein `git pull`.
+- Nicht geprüft: echtes iPhone, Safari, PostHog-Zählung auf den neuen Seiten.
