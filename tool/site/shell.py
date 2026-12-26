@@ -50,7 +50,8 @@ FOOT_GUIDES = {
 }
 MORE_APPS = [('FocusVille', 'https://focusville.web.app/', 'Pomodoro focus game', 'Pomodoro-Fokusspiel'),
              ('Sprout', 'https://focusville.web.app/sprout', 'Pomodoro timer for ADHD', 'Pomodoro-Timer für ADHS'),
-             ('FocusTrain', 'https://focustrain.web.app/', 'Train journey focus timer', 'Fokus-Timer als Zugfahrt')]
+             ('FocusTrain', 'https://focustrain.web.app/', 'Train journey focus timer', 'Fokus-Timer als Zugfahrt'),
+             ('Push Up RPG', 'https://pushupville.web.app/', 'Push-up game with a pixel army', 'Liegestütz-Spiel mit Pixel-Armee')]
 PERSON = {'@type': 'Person', 'name': 'Caspar Baumeister', 'url': X_URL}
 
 
